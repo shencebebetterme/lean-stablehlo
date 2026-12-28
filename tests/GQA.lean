@@ -1,3 +1,4 @@
+import StableHLO.GQAInline
 import StableHLO.Binary32
 import StableHLO.Intervention
 import StableHLO.GQAExample
@@ -52,3 +53,14 @@ example : ¬Inside (3 * 2 ^ 148) 1 ∧ ¬Inside (3 * 2 ^ 148) 2 := by decide +ke
 example : (Sample.mk [(0x3f800000, 0x3f800000)] 1 1 0x3f800000).Correct :=
   Sample.correct _ (by decide +kernel)
 end StableHLO.Binary32
+
+def moveKeys : HoistRequest := ⟨1, 2, 7, 26, 64, .grouped⟩
+example : moveKeys.Correct := moveKeys.correct (by decide +kernel)
+example {α : Type} (x : moveKeys.Input α) : moveKeys.before x = moveKeys.after x := (moveKeys.correct (by decide +kernel)).2 _ x
+example : ¬({moveKeys with layout := .tiled}).Correct :=
+  (HoistRequest.different _ (by decide +kernel)).refutes
+example : (Qwen.scores 26 26).SingleInputs := (Qwen.scores 26 26).single_inputs (by decide +kernel)
+example : ¬badDot.SingleInputs := (badDot.mismatch (by decide +kernel)).refutes_single
+example : ¬({Qwen.scores 26 26 with batch := 2}).SingleInputs := by
+  intro invalid
+  exact (by decide : (2 : Nat) ≠ 1) invalid.1

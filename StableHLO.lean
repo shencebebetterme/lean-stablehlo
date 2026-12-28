@@ -10,3 +10,4 @@ import StableHLO.QKVExample
 import StableHLO.GQAExample
 import StableHLO.Intervention
 import StableHLO.Binary32
+import StableHLO.GQAInline

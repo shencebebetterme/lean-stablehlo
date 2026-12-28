@@ -94,6 +94,13 @@ import Lean
 #print axioms StableHLO.GQA.Qwen.decode
 #print axioms StableHLO.GQA.Qwen.both_products
 #print axioms StableHLO.GQA.Qwen.wrong_heads
+#print axioms StableHLO.GQA.replicate_at
+#print axioms StableHLO.GQA.exchange_at
+#print axioms StableHLO.GQA.HoistRequest.correct_iff
+#print axioms StableHLO.GQA.HoistRequest.Correct.in_context
+#print axioms StableHLO.GQA.HoistRequest.transpose_volume
+#print axioms StableHLO.GQA.Singleton.argument_eq
+#print axioms StableHLO.GQA.DotRequest.single_iff
 #print axioms StableHLO.Intervention.seek_spec
 #print axioms StableHLO.Intervention.neighbors
 #print axioms StableHLO.Intervention.isolate
