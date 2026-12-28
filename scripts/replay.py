@@ -115,6 +115,9 @@ def main():
                           ("Saturation", ["guards", "saturated"])):
         result = verify("examples/gather", module, ["checked", *extra])
         print(f"Gather {module}: {result} (independent export)")
+    for module, extra in (("gate_up", ["guarded"]), ("raw_pair", []), ("stale_output3", ["machine"])):
+        result = verify("examples/gather/qwen", module, ["checked", *extra])
+        print(f"Qwen Gather {module}: {result} (independent export)")
 
 
 if __name__ == "__main__":

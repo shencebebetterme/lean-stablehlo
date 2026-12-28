@@ -9,7 +9,7 @@ on:
         type: boolean
         default: false
       qwen:
-        description: Run pinned Qwen cache and grouped attention experiments
+        description: Run pinned Qwen cache, grouped attention and ordered integer projections
         type: boolean
         default: false
 permissions:
@@ -48,6 +48,8 @@ jobs:
         run: python3 tests/test_minilm.py
       - name: Exercise Qwen cache, GQA products and scalar injections with a local model
         run: python3 tests/test_qwen.py
+      - name: Exercise ONNX activation orders, XLA and IREE with a local four-group fixture
+        run: python3 tests/test_qwen_gather.py
       - name: Replay exported theorem proofs with Nanoda
         run: python3 scripts/replay.py
       - name: Check quantized MiniLM and classify held-out BANKING77 examples
@@ -59,3 +61,6 @@ jobs:
       - name: Run complete portable attention graphs in Qwen2.5 on both CPU backends
         if: github.event_name == 'workflow_dispatch' && inputs.qwen
         run: python3 tools/replay_qwen_attention.py --backend both --out qwen-attention
+      - name: Rebuild the ordered Qwen graph and replace all 168 integer projections
+        if: github.event_name == 'workflow_dispatch' && inputs.qwen
+        run: python3 tools/replay_qwen_gather.py --backend both --out qwen-gather

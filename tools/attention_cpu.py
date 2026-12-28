@@ -5,6 +5,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import tempfile
 
 import jax
 import ml_dtypes
@@ -61,7 +62,7 @@ class XLA(CPU):
 
 
 class IREE:
-    def __init__(self, data):
+    def __init__(self, data, *, phases=None):
         try:
             import iree.runtime as rt
         except ImportError as error:
@@ -69,8 +70,9 @@ class IREE:
         local = Path(sys.executable).with_name("iree-compile")
         compiler = str(local) if local.is_file() else shutil.which("iree-compile")
         require(compiler, "missing iree-compile, install requirements-iree.txt")
+        extra = [f"--dump-compilation-phases-to={phases}"] if phases else []
         result = subprocess.run(
-            [compiler, "-", "--iree-input-type=stablehlo", "--iree-hal-target-backends=llvm-cpu",
+            [compiler, "-", *extra, "--iree-input-type=stablehlo", "--iree-hal-target-backends=llvm-cpu",
              "--iree-llvmcpu-target-cpu=host", "-o", "-"], input=data, capture_output=True, timeout=180,
         )
         require(result.returncode == 0 and result.stdout,
@@ -86,9 +88,17 @@ class IREE:
         return tuple(np.asarray(x.to_host()).copy() for x in arrays)
 
 
-def compile_cpu(data, backend, artifact=None):
+def compile_cpu(data, backend, artifact=None, *, capture_flow=False):
     if backend == "iree":
-        runner = IREE(data)
+        if capture_flow:
+            require(artifact is not None, "Flow IR needs a destination")
+            with tempfile.TemporaryDirectory() as phases:
+                runner = IREE(data, phases=phases)
+                files = list(Path(phases).glob("*.flow.mlir"))
+                require(len(files) == 1, "expected one IREE Flow module")
+                artifact.with_suffix(".flow.mlir").write_bytes(files[0].read_bytes())
+        else:
+            runner = IREE(data)
         if artifact:
             artifact.with_suffix(".vmfb").write_bytes(runner.binary)
     else:

@@ -229,6 +229,10 @@ It validates both a new program and a new parameter ABI, including every
 stored row sum. `python3 tools/replay_gather.py --backend both` exercises
 the StableHLO interpreter, XLA and IREE on a three-cycle, stale weights and
 a corrupted sum. Use `requirements-iree.txt` for this combination.
+The [Qwen integration](qwen-gather.md) replaces all 168 integer projections
+in a digest-pinned order repair. Its offline test uses
+`python3 tests/test_qwen_gather.py` with the model dependencies.
+The optional adjacent-pair guard uses exit 3 for a local clipping witness.
 
 ## Grouped-query attention
 

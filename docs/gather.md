@@ -1,6 +1,6 @@
 # Eliminate an activation Gather with checked parameter packing
 
-[简体中文](gather.zh-CN.md) · [CLI](../tools/fuse_gather.py) · [Small example](../examples/gather/source.mlir)
+[简体中文](gather.zh-CN.md) · [CLI](../tools/fuse_gather.py) · [Small example](../examples/gather/source.mlir) · [Run all 168 Qwen projections](qwen-gather.md)
 
 A model converted for a particular CPU can reorder the last activation
 axis before several integer products. On a backend with exact signed

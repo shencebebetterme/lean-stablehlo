@@ -171,12 +171,16 @@ class Graph:
 
 
 class Partition:
-    """Run retained nodes in ORT. Only explicit Call outputs cross from XLA."""
+    """Run retained nodes in ORT. Only explicit Call outputs cross back from an external kernel."""
 
-    def __init__(self, graph, products=False, *, attention=False):
-        require(not (products and attention), "choose one partition boundary")
+    def __init__(self, graph, products=False, *, attention=False, projections=None):
+        require(sum((bool(products), bool(attention), projections is not None)) <= 1,
+                "choose one partition boundary")
         nodes = dict(graph.nodes)
         info = dict(graph.info)
+        if projections is not None:
+            self._assign(graph, nodes, info, list(projections), {})
+            return
         calls, early = [], {}
         for i, layer in enumerate(graph.layers):
             # Keep Q, K and V together at the first cut. This keeps shared
@@ -210,6 +214,9 @@ class Partition:
             else:
                 early[layer.query] = len(calls)
                 calls.append(Call("cache", i, layer.fresh, layer.present + layer.expanded))
+        self._assign(graph, nodes, info, calls, early)
+
+    def _assign(self, graph, nodes, info, calls, early):
         self.calls = calls
         replaced = {x for call in calls for x in call.outputs}
         # Reverse liveness assigns each retained node to the earliest cut

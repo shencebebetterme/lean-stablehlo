@@ -1,6 +1,6 @@
 # 消除激活 Gather，同时验证权重打包
 
-[English](gather.md) · [命令行工具](../tools/fuse_gather.py) · [小型原图](../examples/gather/source.mlir)
+[English](gather.md) · [命令行工具](../tools/fuse_gather.py) · [小型原图](../examples/gather/source.mlir) · [复现 Qwen 的 168 个投影](qwen-gather.zh-CN.md)
 
 有些面向特定 CPU 的图会在多个整数投影之前重排激活的最后一维。在使用有符号字节乘法和精确 i32 累加的后端上，可以把这次重排移到离线权重打包阶段。改写会改变参数接口，工具会同时检查**序列化后的程序和实际传入的权重字节**。
 

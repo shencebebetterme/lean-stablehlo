@@ -6,7 +6,8 @@ This Lean 4 project checks static StableHLO rewrites, produces
 coordinates for failures and emits Lean source certificates that the kernel
 can replay. It accepts JAX-exported MLIR pairs or JSON requests. Given one module,
 it can also propose a checked dot or convolution layout change, broadcast
-fusion, integer QKV packing, shard reduction or grouped-query attention rewrite.
+fusion, integer projection packing, activation Gather elimination, shard
+reduction or grouped-query attention rewrite.
 
 ## Rewrite an exported JAX attention graph
 
@@ -38,6 +39,24 @@ switches the largest output component from 0 to 1 on XLA. With test
 inputs the tool blocks publication on any bit difference by default.
 
 [Use your own module](docs/attention.md) · [Read the certificate](examples/attention/hoist.lean) · [Inspect the paired graphs](examples/attention/) · [Qwen measurements](examples/attention/qwen.json)
+
+## Can 96 activation Gathers move into the weights?
+
+On **Qwen2.5-0.5B-Instruct INT8**, XLA and IREE each ran the ordered
+and packed projections in all 24 layers. Packing reduces **168 dots
+to 96** and precomputes 304,128 weight sums. Each of the four runs
+matched the reference on **10,036,224** integer values and **4,624**
+boundary tensors across eight greedy steps.
+
+The [compiler gate](docs/gather.md) checks the emitted StableHLO and
+every packed byte. With the same graph and stale weights on one prefill
+call, both compilers changed the first word from “The” to “France”.
+An optional Lean check also finds **715** packed pairs that could clip
+under raw u8 × i8 signed-word accumulation. Centering the bytes at 128
+leaves zero such pairs. This distinction matters when choosing a CPU
+lowering.
+
+[Reproduce with Qwen](docs/qwen-gather.md) · [Run without weights](docs/gather.md#try-the-compiler-gate-without-a-model) · [XLA HLO and IREE Flow](examples/gather/qwen/) · [Measurements](examples/gather/qwen/summary.json)
 
 ## Can one rounding step change the next token?
 
@@ -287,8 +306,8 @@ numerical answer.
   emitted certificates using `decide +kernel`. No external Lean packages.
 - `python3 scripts/replay.py` rechecks public library theorem roots and
   dependencies together with the four-shard certificate using Nanoda.
-  Independent exports cover two MiniLM, seven GQA and five attention
-  certificates, including the concrete nearest-score proof.
+  Independent exports cover two MiniLM, seven GQA, five attention and
+  seven Gather certificates, including numerical and deployment counterexamples.
 - `scripts/check.sh --all` adds [192 layout pairs](tests/differential.py),
   including 50 counterexamples replayed on one-hot inputs, and
   [24 multi-axis dot pairs](tests/dot_differential.py) in
@@ -298,19 +317,22 @@ numerical answer.
   [24 convolution layout triples](tests/test_conv.py) on JAX CPU and
   compares both sides with independent integer results. It also runs the
   [QKV packing gate](tests/test_qkv.py), [GQA checks](tests/test_gqa.py)
-  and their interpreter and XLA replays, plus [attention validation](tests/test_attention.py).
+  and their interpreter and XLA replays, plus [attention validation](tests/test_attention.py)
+  and [Gather program and data checks](tests/test_gather.py).
 - With [IREE dependencies](requirements-iree.txt), CI compiles all three
-  attention formats on XLA and IREE CPU.
+  attention formats and the Gather examples on XLA and IREE CPU.
 - With [model dependencies](requirements-minilm.txt), `python3 tests/test_minilm.py`
-  and `python3 tests/test_qwen.py` check local two-block graphs without
-  downloading weights. The manual workflow offers `banking77` and `qwen`
+  and `python3 tests/test_qwen.py` check local two-block graphs.
+  `python3 tests/test_qwen_gather.py` adds four projection families and
+  rechecks the real parameter-free modules without downloading weights. The manual workflow offers `banking77` and `qwen`
   for the pinned public models.
 
 The handwritten semantics target [StableHLO 1.13.5](https://github.com/openxla/stablehlo/blob/v1.13.5/docs/spec.md).
 The supported static fragments include `reshape`, `transpose`,
 `broadcast_in_dim`, the ordered operand paths of a terminal `dot_general`,
 leading-axis `concatenate` and `reduce` with selected exact operations,
-integer projection packing with unit-stride `slice`, cache updates via
+integer projection packing with unit-stride `slice`, bijective last-axis
+`gather` for these projections, cache updates via
 `dynamic_update_slice`, grouped attention operands and dense 2-D
 `convolution` with a common evaluator. The projection model uses ordinary
 integer tensors. StableHLO quantized element types are outside its scope. This project is

@@ -1,0 +1,362 @@
+{
+  "revision": "22942cb7d7ba4cc81bb4673549ca4d4614469b5e",
+  "stock_sha256": "41834041ab1b29eff9fc592f1a29a1844133aea35832ea9fa91682be13016100",
+  "ordered_sha256": "f61d60c24759a3e10e814e873fc44601f9364bf41fc06cec486ac2285a127ef6",
+  "environment": {
+    "cpu": "AMD EPYC 9654 96-Core Processor",
+    "python": "3.13.2",
+    "jax": "0.8.2",
+    "jaxlib": "0.8.2",
+    "onnx": "1.20.1",
+    "onnxruntime": "1.24.4",
+    "numpy": "2.3.5",
+    "tokenizers": "0.22.2",
+    "iree-base-compiler": "3.15.0",
+    "iree-base-runtime": "3.15.0"
+  },
+  "graph": {
+    "ordered_nodes": 3360,
+    "ort_segments": 97,
+    "retained_nodes": 3096,
+    "eliminated_activation_gathers": 96,
+    "activation_bytes_per_token": 181248,
+    "source_dots": 168,
+    "packed_dots": 96,
+    "precomputed_i32_sums": 304128,
+    "unique_weight_bytes": 357826560,
+    "plans": 8,
+    "weight_checks": 192,
+    "pair_checks": 288,
+    "stock_matrix_checks": 168,
+    "executables": 32
+  },
+  "question": "What is the capital of France?",
+  "prompt_tokens": 26,
+  "stock_ids": [
+    785,
+    6722,
+    315,
+    9625,
+    374,
+    12095,
+    13,
+    151645
+  ],
+  "ordered_ids": [
+    785,
+    6722,
+    315,
+    9625,
+    374,
+    12095,
+    13,
+    151645
+  ],
+  "ordered_text": "The capital of France is Paris.",
+  "ordered_prefill_logits_sha256": "6803a42c60970157f9392a6f295ffbb7e90eacb0840fad3e3fa690ee42b2acce",
+  "stock_trace_equal": true,
+  "saturation_probe": {
+    "layer": 3,
+    "kind": "down",
+    "row": 25,
+    "channel": 62,
+    "zero": 253,
+    "k": 2246,
+    "activation": [
+      253,
+      253
+    ],
+    "weight": [
+      -7,
+      -127
+    ],
+    "ordered": {
+      "exact": 6,
+      "saturated": 6,
+      "clipped_pairs": []
+    },
+    "packed": {
+      "exact": 6,
+      "saturated": 1140,
+      "clipped_pairs": [
+        1123
+      ]
+    }
+  },
+  "adjacent_pairs": {
+    "ordered_raw": {
+      "pairs": 178913280,
+      "unsafe_pairs": 0,
+      "affected_rows": 0,
+      "unsafe_sites": 0
+    },
+    "packed_raw": {
+      "pairs": 178913280,
+      "unsafe_pairs": 715,
+      "affected_rows": 539,
+      "unsafe_sites": 76
+    },
+    "packed_centered": {
+      "pairs": 178913280,
+      "unsafe_pairs": 0,
+      "affected_rows": 0,
+      "unsafe_sites": 0
+    }
+  },
+  "controls": {
+    "stale_qkv0": {
+      "witness": {
+        "kind": "weight",
+        "source_k": 1,
+        "activation_k": 115,
+        "zero": 128,
+        "old": -2,
+        "new": -3,
+        "port": 0,
+        "channel": 0,
+        "packed_row": 0
+      },
+      "pulse": {
+        "xla": {
+          "source": -2,
+          "packed": -2,
+          "stale": -3
+        },
+        "iree": {
+          "source": -2,
+          "packed": -2,
+          "stale": -3
+        }
+      }
+    },
+    "stale_output3": {
+      "witness": {
+        "kind": "weight",
+        "source_k": 1,
+        "activation_k": 115,
+        "zero": 128,
+        "old": 1,
+        "new": 4,
+        "port": 0,
+        "channel": 0,
+        "packed_row": 0
+      },
+      "pulse": {
+        "xla": {
+          "source": 1,
+          "packed": 1,
+          "stale": 4
+        },
+        "iree": {
+          "source": 1,
+          "packed": 1,
+          "stale": 4
+        }
+      }
+    }
+  },
+  "gate_up_prefill": {
+    "xla_source": {
+      "gather": 1,
+      "reduce": 2,
+      "dot": 2,
+      "slice": 0
+    },
+    "xla_packed": {
+      "gather": 0,
+      "reduce": 0,
+      "dot": 1,
+      "slice": 2
+    },
+    "iree_source": {
+      "dispatches": [
+        "@main_dispatch_0::@main_dispatch_0_elementwise_broadcast_23296_i8",
+        "@main_dispatch_1::@main_dispatch_1_elementwise",
+        "@main_dispatch_2::@main_dispatch_2_reduction_4864x896_i8xi32",
+        "@main_dispatch_3::@main_dispatch_3_matmul_26x4864x896_i8xi8xi32",
+        "@main_dispatch_2::@main_dispatch_2_reduction_4864x896_i8xi32",
+        "@main_dispatch_3::@main_dispatch_3_matmul_26x4864x896_i8xi8xi32"
+      ],
+      "vmfb_bytes": 32936,
+      "vmfb_sha256": "92b26671cf1abfcedb6b167a78190b61f44d1db9fb6154f73678d598e5b99fb2"
+    },
+    "iree_packed": {
+      "dispatches": [
+        "@main_dispatch_0::@main_dispatch_0_elementwise_23296_i8",
+        "@main_dispatch_1::@main_dispatch_1_matmul_26x9728x896_i8xi8xi32",
+        "@main_dispatch_2::@main_dispatch_2_slow_memcpy",
+        "@main_dispatch_3::@main_dispatch_3_slow_memcpy"
+      ],
+      "vmfb_bytes": 25936,
+      "vmfb_sha256": "397f97d9d75031847328d458f7513e39bb1b191ede335654157596661e304d31"
+    }
+  },
+  "runs": {
+    "xla_source": {
+      "ids": [
+        785,
+        6722,
+        315,
+        9625,
+        374,
+        12095,
+        13,
+        151645
+      ],
+      "text": "The capital of France is Paris.",
+      "trace_equal": true,
+      "projection_sha256": "884e0652140c7b76d4a9db2e3233409f1a762c51e39c49e766d824fd062b1e4f",
+      "cut_tensors": 4624,
+      "projection_values": 10036224
+    },
+    "xla_packed": {
+      "ids": [
+        785,
+        6722,
+        315,
+        9625,
+        374,
+        12095,
+        13,
+        151645
+      ],
+      "text": "The capital of France is Paris.",
+      "trace_equal": true,
+      "projection_sha256": "884e0652140c7b76d4a9db2e3233409f1a762c51e39c49e766d824fd062b1e4f",
+      "cut_tensors": 4624,
+      "projection_values": 10036224
+    },
+    "xla_stale_qkv0": {
+      "ids": [
+        785,
+        6722,
+        315,
+        9625,
+        374,
+        12095,
+        13,
+        151645
+      ],
+      "text": "The capital of France is Paris.",
+      "trace_equal": false,
+      "projection_sha256": "c584befc53614360e4df37cf60191395d9084cf9db0c8a447b5e56eef1ba9431",
+      "cut_tensors": 0,
+      "projection_values": 10036224,
+      "prefill_logits": {
+        "elements": 3950336,
+        "bits_changed": 3950335,
+        "max_abs": 28.450359344482422
+      },
+      "prefill_projection_changed": 29938
+    },
+    "xla_stale_output3": {
+      "ids": [
+        49000,
+        594,
+        6722,
+        374,
+        12095,
+        13,
+        151645
+      ],
+      "text": "France's capital is Paris.",
+      "trace_equal": false,
+      "projection_sha256": "b02880e0b237042694a902b07887cbcd764e8e4784be41418aa2600538ee9490",
+      "cut_tensors": 0,
+      "projection_values": 9732096,
+      "prefill_logits": {
+        "elements": 3950336,
+        "bits_changed": 3950336,
+        "max_abs": 17.992219924926758
+      },
+      "prefill_projection_changed": 23288,
+      "old_minus_new_logit": {
+        "correct": 5.842424392700195,
+        "stale": -0.23923873901367188
+      }
+    },
+    "iree_source": {
+      "ids": [
+        785,
+        6722,
+        315,
+        9625,
+        374,
+        12095,
+        13,
+        151645
+      ],
+      "text": "The capital of France is Paris.",
+      "trace_equal": true,
+      "projection_sha256": "884e0652140c7b76d4a9db2e3233409f1a762c51e39c49e766d824fd062b1e4f",
+      "cut_tensors": 4624,
+      "projection_values": 10036224
+    },
+    "iree_packed": {
+      "ids": [
+        785,
+        6722,
+        315,
+        9625,
+        374,
+        12095,
+        13,
+        151645
+      ],
+      "text": "The capital of France is Paris.",
+      "trace_equal": true,
+      "projection_sha256": "884e0652140c7b76d4a9db2e3233409f1a762c51e39c49e766d824fd062b1e4f",
+      "cut_tensors": 4624,
+      "projection_values": 10036224
+    },
+    "iree_stale_qkv0": {
+      "ids": [
+        785,
+        6722,
+        315,
+        9625,
+        374,
+        12095,
+        13,
+        151645
+      ],
+      "text": "The capital of France is Paris.",
+      "trace_equal": false,
+      "projection_sha256": "c584befc53614360e4df37cf60191395d9084cf9db0c8a447b5e56eef1ba9431",
+      "cut_tensors": 0,
+      "projection_values": 10036224,
+      "prefill_logits": {
+        "elements": 3950336,
+        "bits_changed": 3950335,
+        "max_abs": 28.450359344482422
+      },
+      "prefill_projection_changed": 29938
+    },
+    "iree_stale_output3": {
+      "ids": [
+        49000,
+        594,
+        6722,
+        374,
+        12095,
+        13,
+        151645
+      ],
+      "text": "France's capital is Paris.",
+      "trace_equal": false,
+      "projection_sha256": "b02880e0b237042694a902b07887cbcd764e8e4784be41418aa2600538ee9490",
+      "cut_tensors": 0,
+      "projection_values": 9732096,
+      "prefill_logits": {
+        "elements": 3950336,
+        "bits_changed": 3950336,
+        "max_abs": 17.992219924926758
+      },
+      "prefill_projection_changed": 23288,
+      "old_minus_new_logit": {
+        "correct": 5.842424392700195,
+        "stale": -0.23923873901367188
+      }
+    }
+  }
+}
