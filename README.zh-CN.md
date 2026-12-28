@@ -1,60 +1,71 @@
 # lean-stablehlo
 
-[English](README.md)
+[English](README.md) · [证明模型](docs/model.md) · [命令行与 CI](docs/validator.md)
 
-这个 Lean 4 项目用来检查编译器改写前后的 StableHLO 布局操作。它回答的是一个可验证的问题。对每个输出位置，两段程序是否总会读取同一个输入位置？
+**注意力计算中的转置能安全删除吗？** 本项目用 Lean 4 检查 StableHLO 图改写，给出能复现错误的坐标，并能导出由 Lean 内核独立重放的证明。输入可以是 JAX 导出的两份 MLIR，或描述算子属性的 JSON。
 
-## 消去注意力掩码的一次转置
+## 验证 Q Kᵀ 的转置消除
 
-输入掩码为 `[4096, 4096]`。原程序先广播为 `[4, 32, 4096, 4096]`，再交换 head 与 query 维。改写后直接沿 `[1, 3]` 广播到 `[4, 4096, 32, 4096]`。两条路径在输出位置 `[batch, query, head, key]` 都读取 `[query, key]`。
-
-安装 [Elan](https://github.com/leanprover/elan) 后执行以下命令。
+安装 [Elan](https://github.com/leanprover/elan) 后运行以下命令。
 
 ```sh
 lake build
-.lake/build/bin/shlo-check --limit 0 examples/attention.json
-.lake/build/bin/shlo-check --emit-lean examples/attention.json > /tmp/Attention.lean
-lake env lean /tmp/Attention.lean
+.lake/build/bin/shlo-check --limit 0 examples/qkt.json
+.lake/build/bin/shlo-check --emit-lean examples/qkt.json > /tmp/QKT.lean
+lake env lean /tmp/QKT.lean
 ```
 
-第一条检查会报告 `equivalent`，判定方式为 `normalize`。输出空间有 **2,147,483,648** 个位置，检查器在扫描额度为零时就能完成符号证明，无需分配完整张量。之后可用 Lean 内核直接重放证书。少掉一次 IR 转置是否提升实际性能，仍取决于下游编译器和硬件。
+| [改写前](examples/mlir/qkt_before.mlir) | [改写后](examples/mlir/qkt_after.mlir) |
+| --- | --- |
+| 将 K 从 `[B,H,N,D]` 转置为 `[B,H,D,N]` | 直接使用 K |
+| `dot_general` 收缩 Q 的轴 3 和转置后 K 的轴 2 | 收缩 Q 的轴 3 和 K 的轴 3 |
 
-## 识别形状一致的错误优化
+对每个输出位置 `[b,h,m,n]` 和每个深度 `d`，两条路径都读取 `Q[b,h,m,d]` 与 `K[b,h,n,d]`。示例的输出形状为 `[2,16,2048,4096]`，深度为 64，共 **17,179,869,184 对有序操作数**。检查器在扫描额度为零时返回 `same_inputs`，无需分配或执行完整张量。
+
+[Lean 定理](StableHLO/DotImport.lean) 对两边使用的任意同一求值函数成立。浮点结果逐位一致还要求实际数值行为一致，包括累加顺序。后端可能选择不同的归约树。这个例子能验证消去一次 IR 转置，实际硬件加速和节省的内存需要另行测量。
+
+## 复现不会触发形状错误的误优化
+
+当键数量恰好等于深度时，删除转置却忘记更新 RHS 收缩轴，模型仍可能通过类型检查。
 
 ```sh
-.lake/build/bin/shlo-check examples/cycle.json
+.lake/build/bin/shlo-check examples/qkt-wrong.json   # 预期退出码 1
 ```
 
-连续两次使用置换 `[1, 2, 0]` 后，形状仍是 `[2, 2, 2]`。但在输出位置 `[0, 1, 0]`，原程序读取输入 `[1, 0, 0]`，直接删除两次转置的程序读取 `[0, 1, 0]`。把输入平铺偏移 4 处设为 1，其余位置设为 0，即可观察差异。检查器按预期返回退出码 1。一般的消去条件是两个置换互逆。
+在右操作数的规范坐标 `[0,0,1,0]`，原程序读取 K 的 `[0,0,1,0]`，错误改写读取 `[0,0,0,1]`。证书证明操作数确实不同。针对这个具体反例，[复现脚本](tools/replay_qkt.py) 还构造了仅含一个非零元素的 Q 和 K，在 JAX CPU 与 StableHLO 参考解释器观察最终数值。
 
-## 检查 JAX 导出的 StableHLO
+| 输出位置 `[0,0,0,1]` | 原程序 | 正确改写 | 错误改写 |
+| --- | ---: | ---: | ---: |
+| 小规模 f32 示例 | 1 | 1 | 0 |
+
+## 直接检查 JAX 导出的 StableHLO
 
 ```sh
 python3.13 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r requirements-mlir.txt
-python tools/check_mlir.py examples/mlir/mask_before.mlir examples/mlir/mask_after.mlir
-python tools/check_mlir.py --dump-json examples/mlir/cycle_before.mlir examples/mlir/cycle_after.mlir
+python tools/check_mlir.py examples/mlir/qkt_before.mlir examples/mlir/qkt_after.mlir
+python tools/replay_qkt.py
 scripts/check.sh --all
 ```
 
-[导入器](tools/check_mlir.py) 使用 MLIR 解析器、校验器和 SSA 依赖，限制为一个静态、单输入、单输出、线性使用的 `@main`。通过 `--dump-json` 可检查输入 Lean 的确切属性。通过 `--emit-lean` 可导出具体等价定理或含坐标的反例定理。
+[导入器](tools/check_mlir.py) 使用 MLIR 解析器、校验器和 SSA 依赖，支持一条独立布局链，或两条汇入同一末端 `dot_general` 的布局链。通过 `--dump-json` 可审阅送入 Lean 的属性，通过 `--emit-lean` 可导出对应的具体定理。解析、属性提取、编译器和设备运行时位于证明范围之外。
 
-| 退出码 | 结果 | 工程处理 |
-| ---: | --- | --- |
-| 0 | `equivalent` | 已验证全部输出位置 |
-| 1 | `different` | 用给出的坐标与输入偏移复现差异 |
-| 2 | `invalid` | 修正输入、形状或不支持的算子 |
-| 3 | `unknown` | 预算不足，不能据此接受改写 |
+## 其他案例
 
-默认扫描上限为 65,536 个位置。纯转置与广播组合可以直接按轴比较。对于混合 `reshape` 的链，若符号融合不足，检查器会逐一验证行主序位置。只通过前缀检查不会被判为等价。
+| 输入文件 | 可复现结果 |
+| --- | --- |
+| [attention.json](examples/attention.json) | 广播与转置合为一次广播，覆盖 2,147,483,648 个输出位置 |
+| [cycle.json](examples/cycle.json) | 三阶置换 `[1,2,0]` 连用两次会改变 2 × 2 × 2 立方体的值。一般消去条件是两个置换互逆 |
+| [mixed.json](examples/mixed.json) | 逐一核对转置加 reshape 的六个行主序位置 |
+| [mixed.json](examples/mixed.json) 配合 `--limit 5` | 返回 `unknown`，只通过前缀检查不能接受改写 |
 
-## 证明与测试范围
+退出码 **0** 表示通过，**1** 表示发现差异，**2** 表示输入无效或不支持，**3** 表示预算不足。对于 `dot_general`，收缩前的有序操作数不同，最终数值仍有可能相同。
 
-- [索引模型](StableHLO/Index.lean) 证明任意静态形状的索引与行主序偏移双射，并证明次序与规范的字典序一致。包含标量和零维长。
-- [算子](StableHLO/Axes.lean) 涵盖逆置换、置换合成、广播合成和广播与转置融合。
-- [判定器](StableHLO/Check.lean) 证明接受结果对任意元素类型和输入张量成立，拒绝时返回可区分两条路径的布尔输入。
-- [解释器差分测试](tests/differential.py) 固定种子 `20261228`，默认 192 对模块，142 对等价、50 对有差异。全部反例均用单点输入在 StableHLO 参考解释器复现。另有 JAX CPU 的缩小版掩码测试与三循环反例。
-- 模型手工对应 [StableHLO 1.13.5 规范](https://github.com/openxla/stablehlo/blob/v1.13.5/docs/spec.md)。MLIR 与 JSON 解析、属性提取、编译器和设备运行时均不在形式化证明内。量化元数据、动态形状和任意控制流不在检查范围。
+## 证明与测试
 
-仅运行 `scripts/check.sh` 即可用 Lean 4.35.0 与 Python 标准库完成核心构建、定理依赖审计、`leanchecker` 重放和 CLI 测试。
+- `scripts/check.sh` 用 Lean 4.35.0 和 Python 标准库完成构建、定理依赖审计、`leanchecker` 重放、命令行测试和具体证书的内核验证，无第三方 Lean 包依赖。
+- `python3 scripts/replay.py` 用独立内核 Nanoda 检查公开定理和传递依赖。
+- `scripts/check.sh --all` 增加 [192 对布局模块](tests/differential.py) 的参考解释器差分测试，含 50 个可用单点输入复现的反例，以及 [24 对多轴点积模块](tests/dot_differential.py) 和小规模 JAX CPU 测试。
+
+模型手工对应 [StableHLO 1.13.5 规范](https://github.com/openxla/stablehlo/blob/v1.13.5/docs/spec.md)。当前范围包括静态、非量化的 `reshape`、`transpose`、`broadcast_in_dim`，以及末端 `dot_general` 的有序操作数访问。这是独立项目，与 OpenXLA 无隶属关系。

@@ -15,6 +15,7 @@ import sys
 try:
     from jax.interpreters.mlir import make_ir_context
     from jaxlib.mlir import ir
+    from jaxlib.mlir.dialects import stablehlo
 except ImportError:
     sys.exit("Install the MLIR reader with python -m pip install -r requirements-mlir.txt")
 
@@ -75,8 +76,64 @@ def validate_attributes(module, fn):
                             f"unsupported function metadata: {attr.name}")
 
 
-def extract(text: str) -> Function:
-    """Require the entire body to be a single use chain ending in return."""
+@dataclass
+class DotFunction:
+    lhs_shape: list[int]
+    rhs_shape: list[int]
+    dtype: str
+    precision: str | None
+    plan: dict
+
+
+def layout(step, current, dtype):
+    name = step.operation.name
+    require(name in OPS, f"unsupported operation {name}")
+    require(len(step.operands) == len(step.results) == 1, f"invalid arity at {name}")
+    matches = [i for i, value in enumerate(current) if step.operands[0] == value]
+    require(len(matches) == 1, f"nonlinear SSA use at {name}")
+    source = matches[0]
+    current[source] = step.results[0]
+    dims, result_type = tensor(current[source].type)
+    require(dtype == result_type, f"element type change at {name}")
+    key = OPS[name]
+    expected = {key} if key else set()
+    require(set(step.attributes) == expected, f"unexpected attributes on {name}")
+    item = {"op": name.removeprefix("stablehlo."), "shape": dims}
+    if key:
+        item[key] = list(step.attributes[key])
+    return source, item
+
+
+def dot_plan(dot, current, paths, signatures):
+    require(dot.operation.name == "stablehlo.dot_general", "expected a terminal dot_general")
+    require(list(dot.operands) == current, "dot operands must consume the two paths in input order")
+    require(len(dot.results) == 1, "expected one dot result")
+    output, dtype = tensor(dot.results[0].type)
+    (lhs_shape, lhs_dtype), (rhs_shape, rhs_dtype) = signatures
+    require(lhs_dtype == rhs_dtype == dtype, "expected equal operand and result element types")
+    keys = set(dot.attributes)
+    require(keys in ({"dot_dimension_numbers"}, {"dot_dimension_numbers", "precision_config"}),
+            "unsupported dot attributes (including explicit dot algorithms)")
+    precision = str(dot.attributes["precision_config"]) if "precision_config" in keys else None
+    numbers = stablehlo.DotDimensionNumbers(dot.attributes["dot_dimension_numbers"])
+    plan = {
+        "lhs": {
+            "ops": paths[0],
+            "batching_dimensions": list(numbers.lhs_batching_dimensions),
+            "contracting_dimensions": list(numbers.lhs_contracting_dimensions),
+        },
+        "rhs": {
+            "ops": paths[1],
+            "batching_dimensions": list(numbers.rhs_batching_dimensions),
+            "contracting_dimensions": list(numbers.rhs_contracting_dimensions),
+        },
+        "shape": output,
+    }
+    return DotFunction(lhs_shape, rhs_shape, dtype, precision, plan)
+
+
+def extract(text: str) -> Function | DotFunction:
+    """Require a linear layout chain or two such chains feeding a final dot."""
     with make_ir_context():
         module = ir.Module.parse(text)
         require(module.operation.verify(), "MLIR verifier rejected the module")
@@ -88,36 +145,39 @@ def extract(text: str) -> Function:
         require(fn.name.value == "main", "expected @main")
         require(len(fn.body.blocks) == 1, "expected one basic block")
         block = fn.body.blocks[0]
-        require(len(block.arguments) == 1 and len(fn.type.results) == 1,
-                "expected one input and one result")
-        current = block.arguments[0]
-        shape, dtype = tensor(current.type)
+        current = list(block.arguments)
+        require(len(current) in (1, 2) and len(fn.type.results) == 1,
+                "expected one or two inputs and one result")
+        signatures = [tensor(value.type) for value in current]
+        paths = [[] for _ in current]
         ops = list(block.operations)
         require(ops and ops[-1].operation.name == "func.return", "expected func.return")
-        steps = []
-        for step in ops[:-1]:
-            name = step.operation.name
-            require(name in OPS, f"unsupported operation {name}")
-            require(len(step.operands) == len(step.results) == 1, f"invalid arity at {name}")
-            require(step.operands[0] == current, f"nonlinear SSA use at {name}")
-            current = step.results[0]
-            dims, result_type = tensor(current.type)
-            require(dtype == result_type, f"element type change at {name}")
-            key = OPS[name]
-            expected = {key} if key else set()
-            require(set(step.attributes) == expected, f"unexpected attributes on {name}")
-            item = {"op": name.removeprefix("stablehlo."), "shape": dims}
-            if key:
-                item[key] = list(step.attributes[key])
-            steps.append(item)
-        ret = ops[-1]
-        require(len(ret.operands) == 1 and ret.operands[0] == current, "unused final SSA value")
-        require(not len(ret.attributes), "unexpected return attributes")
-        return Function(shape, dtype, steps)
+        ret = ops.pop()
+        require(len(ret.operands) == 1 and not len(ret.attributes), "invalid return")
+        dot = None
+        if len(current) == 2:
+            require(ops, "two inputs require a dot_general")
+            dot = ops.pop()
+        for step in ops:
+            source, item = layout(step, current, signatures[0][1])
+            paths[source].append(item)
+        if dot is not None:
+            parsed = dot_plan(dot, current, paths, signatures)
+            require(ret.operands[0] == dot.results[0], "expected return of dot result")
+            return parsed
+        require(ret.operands[0] == current[0], "unused final SSA value")
+        return Function(*signatures[0], paths[0])
 
 
 def request(before: str, after: str) -> dict:
     lhs, rhs = extract(before), extract(after)
+    if isinstance(lhs, DotFunction) and isinstance(rhs, DotFunction):
+        require((lhs.lhs_shape, lhs.rhs_shape, lhs.dtype) ==
+                (rhs.lhs_shape, rhs.rhs_shape, rhs.dtype), "input signatures differ")
+        require(lhs.precision == rhs.precision, "dot precision_config changed")
+        return {"kind": "dot_general", "lhs_input": lhs.lhs_shape, "rhs_input": lhs.rhs_shape,
+                "before": lhs.plan, "after": rhs.plan}
+    require(isinstance(lhs, Function) and isinstance(rhs, Function), "function families differ")
     require(lhs.shape == rhs.shape and lhs.dtype == rhs.dtype, "input signatures differ")
     return {"input": lhs.shape, "before": lhs.steps, "after": rhs.steps}
 

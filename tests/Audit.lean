@@ -34,3 +34,9 @@ run_cmd do
   logInfo m!"Checked dependencies of {count} library theorem declarations (including generated lemmas)."
 #print axioms StableHLO.Request.equivalent_of_result
 #print axioms StableHLO.Request.different_of_result
+#print axioms StableHLO.Index.coords_join
+#print axioms StableHLO.Dot.argument_at
+#print axioms StableHLO.Dot.absorb_rhs_transpose
+#print axioms StableHLO.Dot.evaluate_congr
+#print axioms StableHLO.Dot.Request.same_of_result
+#print axioms StableHLO.Dot.Request.mismatch_of_result

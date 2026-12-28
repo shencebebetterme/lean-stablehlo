@@ -1,0 +1,116 @@
+# Integrating the validator
+
+Use the validator as a check on candidate rewrites. Keep the original graph
+unless the comparison is decisive and within the model's scope. Keep the
+extracted request with the source modules for review. The CLI does not
+modify MLIR files.
+
+## Input formats
+
+For a single shape-only path, use `examples/attention.json` as a template.
+The required fields are `input`, `before` and `after`. The input is a list
+of extents. Each path lists operators in execution order. An empty list
+denotes identity. Shape and axis entries are nonnegative integers up to
+2⁶³ − 1. Shapes have no dynamic extents.
+
+| Operator | Required fields in addition to `op` |
+| --- | --- |
+| `reshape` | `shape` |
+| `transpose` | `shape`, `permutation` |
+| `broadcast_in_dim` | `shape`, `broadcast_dimensions` |
+
+Every `shape` is the declared result shape. The validator rechecks it.
+Unknown fields are rejected. Use unique JSON object keys and ordinary
+decimal integers. The command uses Lean's bundled JSON parser, which can
+collapse repeated keys. Treat inputs as local compiler artifacts.
+
+For a contraction, see [qkt.json](../examples/qkt.json). Supply
+`kind = "dot_general"`, `lhs_input`, `rhs_input`, `before` and `after`.
+Each of the two programs has a result `shape` and a feed for each of
+`lhs` and `rhs`. Each feed supplies an `ops` array, `batching_dimensions`
+and `contracting_dimensions`. The dimension numbers apply **after** that
+feed's operators have run. Element and precision settings are absent from
+the JSON. Interpret the comparison under a common evaluator.
+
+## MLIR input boundary
+
+The optional reader accepts one public `func.func @main` in a module, one
+basic block, one return value and ordinary static ranked tensors. It handles
+a single unary path or two independent paths ending in `stablehlo.dot_general`.
+The first argument must feed the left operand, the second the right operand.
+Every operation must belong to the chain. The reader rejects unsupported
+operations, extra uses, tensor encodings, dynamic shapes, quantized metadata,
+unsupported attributes, different input types and changed dot precision.
+It permits single-device JAX partition/replica metadata and result labels.
+The dtype allowlist is in [check_mlir.py](../tools/check_mlir.py).
+
+```sh
+. .venv/bin/activate
+python tools/check_mlir.py --dump-json examples/mlir/qkt_before.mlir examples/mlir/qkt_after.mlir
+python tools/check_mlir.py --emit-lean examples/mlir/qkt_before.mlir examples/mlir/qkt_after.mlir > /tmp/CheckQKT.lean
+lake env lean -DwarningAsError=true /tmp/CheckQKT.lean
+```
+
+Review the `rewrite` definition before using the theorem as evidence. The
+`--dump-json` mode performs extraction only. Its exit status does not report
+equivalence. Regenerate all checked-in modules with
+`python tools/export_examples.py`.
+
+## CLI and statuses
+
+```text
+shlo-check [--emit-lean] [--limit N] FILE.json|-
+```
+
+Use `-` to read a single request from standard input. Standard output is a
+JSON record by default. `--limit` bounds the number of row-major positions
+examined per path comparison. The default is 65,536. There are two
+comparisons for a dot. Zero disables enumeration of nonempty spaces.
+Large symbolic cases can still be decisive. The limit is independent of
+the request size and the cost of parsing or normalizing it.
+
+| Exit | Status | Contract |
+| ---: | --- | --- |
+| 0 | `equivalent` | All output coordinates read the same input coordinate |
+| 0 | `same_inputs` | Both canonical operand paths agree, so the ordered arguments to each dot agree |
+| 1 | `different` | Output and two input coordinates identify a distinguishing one-hot tensor |
+| 1 | `operand_mismatch` | A canonical operand differs. Inspect the side and coordinates before drawing numerical conclusions |
+| 2 | `invalid` | The request, shape constraints or supported fragment checks failed |
+| 3 | `unknown` | An exhaustive check did not fit within the scan budget |
+
+The unary method is `normalize`, `axes` or `scan`. A reported offset counts
+elements in lexicographic order from zero, independently of the device layout.
+For decisive results `--emit-lean` prints a Lean definition and theorem instead
+of JSON and preserves the exit code. A negative certificate still exits 1.
+With a nondecisive result it prints JSON. Check the exit code before replay.
+Large finite scans may require more resources than a symbolic proof.
+
+## Verification and differential tests
+
+```sh
+scripts/check.sh
+python3 scripts/replay.py
+
+# Optional environment from the README
+. .venv/bin/activate
+scripts/check.sh --all
+python tests/differential.py --rounds 100 --seed 314159
+```
+
+The core script uses Lean 4.35.0 and Python 3.10+ without third-party
+Python packages. The MLIR tests use the pinned Python 3.13 environment.
+The [workflow](../.github/workflows/lean_action_ci.yml) exercises both.
+
+The default unary corpus uses eight families per round. Its 192 pairs include
+142 accepted candidates and 50 replayed mismatches under seed 20261228.
+A second run with seed 314159 and 100 rounds checks 800 pairs. For tiny
+tensors the reference interpreter receives unique integer labels, so an
+output value identifies the source position. The test checks the reported
+coordinates, offsets and a separate one-hot replay.
+
+The dot suite has two batch, two free and two contracting axes per input.
+For each of eight deterministic permutations, it tests an accepted rewrite,
+a one-sided reordering with changed numeric results and a joint reordering
+with equal integer results but changed access order. The numerical comparison
+uses both the reference interpreter and NumPy einsum. These are differential
+tests of finite examples. They do not prove the external implementations.

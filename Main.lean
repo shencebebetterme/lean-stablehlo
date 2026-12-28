@@ -66,8 +66,7 @@ def evaluate {s : Shape} (pair : StableHLO.Pair s) (limit : Nat) : UInt32 × Jso
     (3, Json.mkObj <| data ++ [("status", Json.str "unknown"), ("method", Json.str "scan"),
       ("positions_checked", toJson limit)])
 
-def parseRequest (input : String) : Except String Request := do
-  let data ← Json.parse input
+def parseRequest (data : Json) : Except String Request := do
   fields data ["input", "before", "after"]
   return ⟨← naturals data "input", ← decodeOps data "before", ← decodeOps data "after"⟩
 
@@ -94,31 +93,93 @@ def certificate (r : Request) (limit : Nat) : Option String :=
       s!"Different {out} {lhs} {rhs} :=\n  rewrite.different_of_result {limit} _ _ _" ++ proof)
   | .invalid | .unknown => none
 
+def parseFeed (j : Json) : Except String Dot.Feed := do
+  fields j ["ops", "batching_dimensions", "contracting_dimensions"]
+  return ⟨← decodeOps j "ops", ← naturals j "batching_dimensions",
+    ← naturals j "contracting_dimensions"⟩
+
+def parseDotOp (j : Json) : Except String Dot.Operation := do
+  fields j ["lhs", "rhs", "shape"]
+  return ⟨← parseFeed (← j.getObjVal? "lhs"), ← parseFeed (← j.getObjVal? "rhs"),
+    ← naturals j "shape"⟩
+
+def parseDot (j : Json) : Except String Dot.Request := do
+  fields j ["kind", "lhs_input", "rhs_input", "before", "after"]
+  unless (← j.getObjValAs? String "kind") == "dot_general" do
+    throw "expected kind 'dot_general'"
+  return ⟨← naturals j "lhs_input", ← naturals j "rhs_input",
+    ← parseDotOp (← j.getObjVal? "before"), ← parseDotOp (← j.getObjVal? "after")⟩
+
+def sideName : Dot.Side → String
+  | .lhs => "lhs"
+  | .rhs => "rhs"
+
+def evaluateDot {s t : Shape} (pair : Dot.Pair s t) (limit : Nat) : UInt32 × Json :=
+  let g := pair.geometry
+  let data := [("kind", Json.str "dot_general"), ("output_shape", toJson g.output),
+    ("contracting_shape", toJson g.contracting), ("ordered_pairs", toJson (g.output.prod *
+      g.contracting.prod))]
+  match pair.compare limit with
+  | .same => (0, Json.mkObj <| data ++ [("status", Json.str "same_inputs")])
+  | .mismatch side out lhs rhs =>
+    let witness := Json.mkObj [("side", toJson (sideName side)), ("canonical", toJson out),
+      ("before_input", toJson lhs), ("after_input", toJson rhs)]
+    (1, Json.mkObj <| data ++ [("status", Json.str "operand_mismatch"), ("witness", witness)])
+  | .unknown => (3, Json.mkObj <| data ++ [("status", Json.str "unknown")])
+  | .invalid => (2, Json.mkObj [("status", Json.str "invalid")])
+
+def printFeed (f : Dot.Feed) : String :=
+  s!"⟨{printOps f.ops}, {f.batching}, {f.contracting}⟩"
+
+def printDotOp (op : Dot.Operation) : String :=
+  s!"⟨{printFeed op.lhs},\n    {printFeed op.rhs},\n    {op.output}⟩"
+
+def dotCertificate (r : Dot.Request) (limit : Nat) : Option String :=
+  let intro := "import StableHLO\nopen StableHLO\n\n" ++
+    "def rewrite : Dot.Request :=\n" ++
+    s!"  ⟨{r.lhsInput}, {r.rhsInput},\n   {printDotOp r.before},\n   {printDotOp r.after}⟩\n\n" ++
+    "theorem checked : rewrite."
+  let proof := " (by decide +kernel)\n\n#print axioms checked"
+  match r.result limit with
+  | .same => some (intro ++ s!"SameInputs :=\n  rewrite.same_of_result {limit}" ++ proof)
+  | .mismatch side out lhs rhs =>
+    some (intro ++ s!"Mismatch .{sideName side} {out} {lhs} {rhs} :=\n" ++
+      s!"  rewrite.mismatch_of_result {limit} _ _ _ _" ++ proof)
+  | .invalid | .unknown => none
+
+def checkText (text : String) (limit : Nat) (emitLean : Bool) :
+    Except String (UInt32 × String) := do
+  let j ← Json.parse text
+  if (← j.getObj?).contains "kind" then
+    let request ← parseDot j
+    let (code, result) := evaluateDot (← request.lower) limit
+    if emitLean then
+      if let some src := dotCertificate request limit then return (code, src)
+    return (code, result.compress)
+  else
+    let request ← parseRequest j
+    let (code, result) := evaluate (← request.lower) limit
+    if emitLean then
+      if let some src := certificate request limit then return (code, src)
+    return (code, result.compress)
+
 def invalid (msg : String) : IO UInt32 := do
   IO.println (Json.mkObj [("status", Json.str "invalid"), ("error", toJson msg)]).compress
   return 2
 
 def process (text : String) (limit : Nat) (emitLean : Bool) : IO UInt32 := do
-  let request ← match parseRequest text with
-    | .error msg => return ← invalid msg
-    | .ok r => pure r
-  match request.lower with
+  match checkText text limit emitLean with
   | .error msg => invalid msg
-  | .ok pair =>
-    let (code, result) := evaluate pair limit
-    if emitLean then
-      if let some src := certificate request limit then
-        IO.println src
-        return code
-    IO.println result.compress
+  | .ok (code, result) =>
+    IO.println result
     return code
 
 def defaultLimit := 65536
 
 def usage := "Usage: shlo-check [--emit-lean] [--limit N] FILE.json|-\n" ++
-  "Compare static StableHLO layout chains. The default scan limit is 65536.\n" ++
+  "Compare static layout chains or dot_general operand paths. The default scan limit is 65536.\n" ++
   "--emit-lean prints a kernel-replayable Lean statement for a decisive result.\n" ++
-  "Exit codes: 0 equivalent, 1 different, 2 invalid, 3 unknown."
+  "Exit codes: 0 equal inputs, 1 mismatch, 2 invalid, 3 unknown."
 
 def run (file : String) (limit : Nat) (emitLean : Bool) : IO UInt32 := do
   try

@@ -1,0 +1,19 @@
+{
+  "kind": "dot_general",
+  "lhs_input": [1, 2, 3, 4],
+  "rhs_input": [1, 2, 4, 4],
+  "before": {
+    "lhs": {"ops": [], "batching_dimensions": [0, 1], "contracting_dimensions": [3]},
+    "rhs": {
+      "ops": [{"op": "transpose", "shape": [1, 2, 4, 4], "permutation": [0, 1, 3, 2]}],
+      "batching_dimensions": [0, 1],
+      "contracting_dimensions": [2]
+    },
+    "shape": [1, 2, 3, 4]
+  },
+  "after": {
+    "lhs": {"ops": [], "batching_dimensions": [0, 1], "contracting_dimensions": [3]},
+    "rhs": {"ops": [], "batching_dimensions": [0, 1], "contracting_dimensions": [2]},
+    "shape": [1, 2, 3, 4]
+  }
+}

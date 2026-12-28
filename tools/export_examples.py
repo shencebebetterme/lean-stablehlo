@@ -33,7 +33,29 @@ def lower(fn, shape, dtype):
     return str(jax.jit(fn).lower(arg).compiler_ir(dialect="stablehlo"))
 
 
+def qkt_before(q, k):
+    return lax.dot_general(q, lax.transpose(k, (0, 1, 3, 2)), (((3,), (2,)), ((0, 1), (0, 1))))
+
+
+def qkt_after(q, k):
+    return lax.dot_general(q, k, (((3,), (3,)), ((0, 1), (0, 1))))
+
+
+def qkt_wrong(q, k):
+    # Dropping the transpose without changing the contracting dimension.
+    return lax.dot_general(q, k, (((3,), (2,)), ((0, 1), (0, 1))))
+
+
+def lower_dot(fn, q_shape, k_shape, dtype=np.float32):
+    args = (jax.ShapeDtypeStruct(q_shape, dtype), jax.ShapeDtypeStruct(k_shape, dtype))
+    return str(jax.jit(fn).lower(*args).compiler_ir(dialect="stablehlo"))
+
+
 def examples():
+    for func in (qkt_before, qkt_after):
+        yield func.__name__, lower_dot(func, (2, 16, 2048, 64), (2, 16, 4096, 64))
+    for name, func in [("qkt_wrong_before", qkt_before), ("qkt_wrong_after", qkt_wrong)]:
+        yield name, lower_dot(func, (1, 2, 3, 4), (1, 2, 4, 4))
     for func in (mask_before, mask_after):
         yield func.__name__, lower(func, (4096, 4096), np.float16)
     for func in (cycle_before, cycle_after):

@@ -43,7 +43,9 @@ class Checker(unittest.TestCase):
         run = invoke(data, *args)
         self.assertEqual(run.returncode, code, run)
         report = json.loads(run.stdout)
-        self.assertEqual(report["status"], ["equivalent", "different", "invalid", "unknown"][code])
+        dot = isinstance(data, dict) and data.get("kind") == "dot_general"
+        decisive = ["same_inputs", "operand_mismatch"] if dot else ["equivalent", "different"]
+        self.assertEqual(report["status"], (decisive + ["invalid", "unknown"])[code])
         return report
 
     def test_attention_no_scan(self):
@@ -121,10 +123,52 @@ class Checker(unittest.TestCase):
                 if word:
                     self.assertIn(word, error)
 
+    def test_dot_symbolic_positive(self):
+        report = self.run_checker(fixture("qkt"), limit=0)
+        self.assertEqual(report["ordered_pairs"], 2**34)
+        self.assertEqual(report["output_shape"], [2, 16, 2048, 4096])
+        self.assertEqual(report["contracting_shape"], [64])
+
+    def test_dot_symbolic_negative(self):
+        report = self.run_checker(fixture("qkt-wrong"), code=1, limit=0)
+        self.assertEqual(report["witness"], {
+            "side": "rhs", "canonical": [0, 0, 1, 0],
+            "before_input": [0, 0, 1, 0], "after_input": [0, 0, 0, 1],
+        })
+
+    def test_dot_empty_and_outer_products(self):
+        def dot(a, b, shape, dims):
+            feed = {"ops": [], "batching_dimensions": [], "contracting_dimensions": dims}
+            op = {"lhs": feed, "rhs": feed, "shape": shape}
+            return {"kind": "dot_general", "lhs_input": a, "rhs_input": b, "before": op, "after": op}
+        for req, pairs in [
+            (dot([0], [0], [], [0]), 0), (dot([7], [5], [7, 5], []), 35),
+            (dot([], [], [], []), 1), (dot([0, 2], [4, 2], [0, 4], [1]), 0),
+        ]:
+            with self.subTest(req=req):
+                self.assertEqual(self.run_checker(req, limit=0)["ordered_pairs"], pairs)
+
+    def test_dot_reject_invalid_dimensions(self):
+        for field, value, msg in [
+            ("contracting_dimensions", [1], "transpose requires equal"),
+            ("batching_dimensions", [0, 1, 1], "transpose requires equal"),
+            ("batching_dimensions", [1, 0], "batching dimensions"),
+            ("contracting_dimensions", [2], "contracting dimensions"),
+            ("contracting_dimensions", [9], "outside rank"),
+        ]:
+            req = fixture("qkt")
+            req["after"]["rhs"][field] = value
+            with self.subTest(field=field, value=value):
+                self.assertIn(msg, self.run_checker(req, 2)["error"])
+        req = fixture("qkt")
+        req["after"]["shape"] = [2, 16, 4096, 2048]
+        self.assertIn("dot output", self.run_checker(req, 2)["error"])
+
     def test_replay_certificates(self):
         with tempfile.TemporaryDirectory() as folder:
             source = Path(folder) / "Proof.lean"
-            for name, code in [("attention", 0), ("cycle", 1), ("mixed", 0)]:
+            for name, code in [("attention", 0), ("cycle", 1), ("mixed", 0),
+                               ("qkt", 0), ("qkt-wrong", 1)]:
                 with self.subTest(name=name):
                     result = invoke(fixture(name), "--emit-lean")
                     self.assertEqual(result.returncode, code, result)

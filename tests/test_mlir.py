@@ -36,7 +36,8 @@ class Mlir(unittest.TestCase):
         self.assertEqual(stablehlo.get_current_version(), "1.13.5")
         for name, generated in examples.examples():
             self.assertEqual(check_mlir.extract(generated), check_mlir.extract(read(name)))
-        for name, source in [("mask", "attention"), ("cycle", "cycle")]:
+        for name, source in [("mask", "attention"), ("cycle", "cycle"),
+                             ("qkt", "qkt"), ("qkt_wrong", "qkt-wrong")]:
             got = check_mlir.request(read(f"{name}_before"), read(f"{name}_after"))
             self.assertEqual(got, json.loads((ROOT / f"examples/{source}.json").read_text()))
 
@@ -45,6 +46,19 @@ class Mlir(unittest.TestCase):
             run_result = run(name, "--limit", "0")
             self.assertEqual(run_result.returncode, code, run_result)
             self.assertEqual(json.loads(run_result.stdout)["status"], ["equivalent", "different"][code])
+
+    def test_dot_on_jax_modules(self):
+        for name, code in [("qkt", 0), ("qkt_wrong", 1)]:
+            run_result = run(name, "--limit", "0")
+            self.assertEqual(run_result.returncode, code, run_result)
+            status = json.loads(run_result.stdout)["status"]
+            self.assertEqual(status, ["same_inputs", "operand_mismatch"][code])
+
+    def test_dot_reject_precision_change(self):
+        before = read("qkt_before")
+        after = read("qkt_after").replace("DEFAULT", "HIGHEST")
+        with self.assertRaisesRegex(ValueError, "precision_config changed"):
+            check_mlir.request(before, after)
 
     def test_cpu_execution(self):
         # The 2^31-element example is lowered abstractly. Execute a smaller instance.
