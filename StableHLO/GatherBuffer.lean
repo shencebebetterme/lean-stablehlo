@@ -12,7 +12,7 @@ linear time in the payload size and run separately from kernel replay.
 namespace StableHLO.Gather
 open Reduction Projection
 
-@[inline] private def readByte (bytes : ByteArray) (i : Nat) : UInt8 :=
+@[inline] def readByte (bytes : ByteArray) (i : Nat) : UInt8 :=
   if h : i < bytes.size then bytes[i] else 0
 
 def weight (bytes : ByteArray) (d row : Nat) : Row d :=
@@ -22,11 +22,11 @@ def readSum (bytes : ByteArray) (row : Nat) : Int :=
   let word := fun i => (readByte bytes (4 * row + i)).toNat
   (UInt32.ofNat (word 0 + 256 * (word 1 + 256 * (word 2 + 256 * word 3)))).toInt32.toInt
 
-private def countDown (test : Nat → Bool) : Nat → Bool
+def countDown (test : Nat → Bool) : Nat → Bool
   | 0 => true
   | i+1 => test i && countDown test i
 
-private theorem countDown_eq (f : Nat → Bool) (n : Nat) :
+theorem countDown_eq (f : Nat → Bool) (n : Nat) :
     countDown f n = true ↔ ∀ i < n, f i = true := by
   induction n with
   | zero => simp [countDown]

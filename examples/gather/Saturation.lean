@@ -1,4 +1,4 @@
-import StableHLO.GatherBuffer
+import StableHLO.GatherPair
 
 /-!
 A four-column reduction of the observed Qwen failure. The first two packed
@@ -25,6 +25,10 @@ theorem checked :
     rewrite.Correct ∧ rewrite.verify #[0, 2, 1, 3] source packed sums = true :=
   ⟨rewrite.correct (by decide +kernel), by decide +kernel⟩
 
+theorem guards :
+    rewrite.scan .raw source = true ∧ rewrite.scan .raw packed = false ∧
+    rewrite.scan .centered packed = true := by decide +kernel
+
 theorem saturated :
     let old := weight source 4 0
     let new := weight packed 4 0
@@ -34,4 +38,5 @@ theorem saturated :
   decide +kernel
 
 #print axioms checked
+#print axioms guards
 #print axioms saturated

@@ -120,6 +120,11 @@ import Lean
 #print axioms StableHLO.Gather.Request.mismatch
 #print axioms StableHLO.Gather.Request.Mismatch.machine
 #print axioms StableHLO.Gather.Request.wrong_total
+#print axioms StableHLO.Gather.Lanes.safe_iff
+#print axioms StableHLO.Gather.Lanes.witness
+#print axioms StableHLO.Gather.Request.scan_iff
+#print axioms StableHLO.Gather.Request.RowsFit.in_bounds
+#print axioms StableHLO.Gather.Request.guarded
 
 open Lean Elab Command
 

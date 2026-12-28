@@ -20,6 +20,7 @@ from check_mlir import make_ir_context, ir
 import fuse_gather as cli
 import gather_gate as gate
 import gather_ir
+import gather_pairs
 from replay_gather import fixture
 from replay_qkv import lower
 
@@ -158,6 +159,46 @@ class Gather(unittest.TestCase):
         for args in ((self.x.astype(np.int8), self.z), (self.x, self.z.reshape(1))):
             with self.assertRaises(ValueError):
                 cli.execute(self.plan, self.weights, self.good.payload, args, "xla")
+
+    def test_every_coefficient_pair(self):
+        domain = np.arange(-128, 128, dtype=np.int8)
+        rows = np.stack((np.repeat(domain, 256), np.tile(domain, 256)), axis=1)
+        x = np.zeros((1, 1, 2), np.uint8)
+        before = lower(gate.producer((0, 1)), x, self.z, rows).encode()
+        plan = gate.Plan.check(before)
+        for mode, count, probe in (("raw", 16257, -65280), ("centered", 1, 32768)):
+            report = gather_pairs.audit(plan, rows, mode)
+            self.assertFalse(report["native_accepted"])
+            self.assertEqual(report["unsafe_pairs"], count)
+            self.assertEqual(report["first"]["exact"], probe)
+            self.assertIn("Lanes.witness", gather_pairs.counterexample(report))
+            safe = np.full_like(rows, 64)
+            self.assertTrue(gather_pairs.audit(plan, safe, mode)["native_accepted"])
+        odd = gate.Plan.check(lower(gate.producer((0,)), x[..., :1], self.z, rows[:, :1]).encode())
+        with self.assertRaisesRegex(ValueError, "even K"):
+            gather_pairs.audit(odd, rows[:, :1], "raw")
+
+    def test_pair_guard_distinguishes_raw_and_centered_bytes(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            src = root / "source.mlir"
+            # Placement v[p[i]] = w[i] makes the first packed pair [-7, -127].
+            w = np.array([[-127, 6, -7, 0], [0, 0, 0, 0]], np.int8)
+            src.write_bytes(self.data)
+            np.savez(root / "weights.npz", w0=w, w1=self.weights[1])
+            base = src, "--weights", root / "weights.npz"
+            code, _, report = command(*base, "--pair-guard", "raw", "--out", root / "blocked")
+            self.assertEqual(code, 3)
+            self.assertEqual(report["status"], "unsafe_pair")
+            self.assertEqual(report["pair_guard"]["first"]["weights"], [-7, -127])
+            self.assertFalse((root / "blocked").exists())
+            code, proof, _ = command(*base, "--pair-guard", "raw", "--emit-lean")
+            self.assertEqual(code, 3)
+            self.assertIn("Lanes.witness", proof)
+            code, proof, report = command(*base, "--pair-guard", "centered", "--emit-lean")
+            self.assertEqual(code, 0)
+            self.assertEqual(report["pair_guard"]["unsafe_pairs"], 0)
+            self.assertIn("rewrite.Guarded", proof)
 
     def test_cli_publication(self):
         with tempfile.TemporaryDirectory() as folder:

@@ -22,6 +22,7 @@ from attention_gate import digest
 from attention_ir import Container
 from check_mlir import ir, require
 from gather_gate import Plan, bind, read_arrays
+import gather_pairs
 
 
 def reference(plan, x, zero, weights):
@@ -82,6 +83,15 @@ def run(args):
     binding = bind(plan, weights, payload)
     report = {**plan.report(), "source_npz_sha256": digest(params), "data": binding.report,
               "status": "exact_signed_dot"}
+    if binding.payload is not None and args.pair_guard:
+        bank, _ = read_arrays(binding.payload, ("bank", "sums"))
+        audit = report["pair_guard"] = gather_pairs.audit(plan, bank, args.pair_guard)
+        if not audit["native_accepted"]:
+            proof = gather_pairs.counterexample(audit)
+            if args.emit_lean:
+                sys.stdout.write(proof)
+            return 3, {**report, "status": "unsafe_pair", "theorem": "Gather.Lanes.witness"}
+        report["theorem"] = "Gather.Request.Guarded"
     if args.emit_lean:
         sys.stdout.write(binding.proof)
     if binding.payload is None:
@@ -110,6 +120,8 @@ def main():
     dest.add_argument("--out", type=Path, help="write a new checked artifact directory")
     dest.add_argument("--check", action="store_true")
     dest.add_argument("--emit-lean", action="store_true")
+    parser.add_argument("--pair-guard", choices=("raw", "centered"),
+                        help="also require every adjacent pair in the packed bank to fit i16 for all inputs")
     parser.add_argument("--inputs", type=Path, help="run on an NPZ containing activation and zero")
     parser.add_argument("--backend", choices=("xla", "iree", "both"), help="CPU backend, defaults to XLA")
     try:

@@ -13,3 +13,4 @@ import StableHLO.Binary32
 import StableHLO.RoundingOrder
 import StableHLO.GQAInline
 import StableHLO.GatherBuffer
+import StableHLO.GatherPair

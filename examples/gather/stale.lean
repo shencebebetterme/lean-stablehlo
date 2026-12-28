@@ -1,4 +1,4 @@
-import StableHLO.GatherBuffer
+import StableHLO.GatherPair
 open StableHLO.Gather
 
 def rewrite : Request :=

@@ -55,7 +55,7 @@ contains a separate calling convention and is outside this interface.
 * One constant i32 permutation gathers along K. Each branch subtracts
   128 after conversion to i16, narrows to i8, computes a signed dot
   with i32 result and adds the broadcast zero-point correction.
-  The ordered sum of signed weights runs over K. Use two DEFAULT precision
+  The signed weights are summed over K. Use two DEFAULT precision
   entries or omit the precision on every dot. The checker preserves that
   distinction and rejects custom algorithms, sharding and other graph paths.
 * The new ABI takes the **raw** activation and zero point, followed by
@@ -76,8 +76,33 @@ contains a separate calling convention and is outside this interface.
 Read JSON on stderr. Exit 0 accepts the exact signed-dot contract. Exit 1
 identifies an actual mismatched coefficient or sum and constructs a local
 witness. Exit 2 means invalid input, unsupported IR or validation failure.
-Exit 4 reports a numerical mismatch during optional execution. Refusals
+Exit 3 rejects a requested signed-word pair check. Exit 4 reports a numerical mismatch during optional execution. Refusals
 publish no directory. Check data again whenever the parameters change.
+
+## Check a narrower CPU lowering
+
+If a candidate backend saturates each adjacent pair of products to a
+signed 16-bit word, add `--pair-guard raw` or `--pair-guard centered`.
+This optional check covers the **packed** bank, assumes even K and pairs
+`(0,1), (2,3), …` within each row. The two flags refer to the bytes used
+*before* any column-sum correction.
+
+| Product operands for weights a and b | Fits for all u8 activations x, y exactly when | Witness on refusal |
+| --- | --- | --- |
+| `raw` uses x, y | −128 ≤ a + b ≤ 128 | x = y = 255 |
+| `centered` uses x − 128, y − 128 | a and b are not both −128 | x = y = 0 |
+
+[GatherPair.lean](../StableHLO/GatherPair.lean) proves these conditions
+are necessary and sufficient and connects the native scan to every pair
+in the bank. NumPy cross-checks using the extrema of each product. A
+refusal identifies the row, port, K position, two weights, exact sum
+and clipped result. `--emit-lean` replays the local overflow witness.
+
+The guard only checks this one possible narrowing. It does not certify
+the backend's chosen pairing, compensation, remaining accumulator widths
+or implementation. The default StableHLO theorem assumes an exact signed
+dot. A backend that first rewrites the dot to use raw unsigned bytes
+would also need the corresponding change in zero-point correction.
 
 ## Why placement direction matters
 

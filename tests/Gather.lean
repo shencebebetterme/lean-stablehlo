@@ -1,4 +1,4 @@
-import StableHLO.GatherBuffer
+import StableHLO.GatherPair
 
 open StableHLO.Gather
 
@@ -25,3 +25,15 @@ example : ¬({plan with depth := 65536}).Formed := by decide +kernel
 example : ({plan with depth := 65535}).Formed := by decide +kernel
 example : readSum (ByteArray.mk #[0,0,0,128]) 0 = -(2^31) := by decide +kernel
 example : plan.WrongTotal (-10) 10 := plan.wrong_total (-10) 10 (by decide +kernel)
+
+-- Both ±128 sums fit for raw U8. The signed centered endpoints differ.
+example : Lanes.raw.safe 1 127 = true := by decide +kernel
+example : Lanes.raw.safe 2 127 = false := by decide +kernel
+example : Lanes.raw.safe (-127) (-1) = true := by decide +kernel
+example : Lanes.raw.safe (-127) (-2) = false := by decide +kernel
+example : Lanes.centered.safe (-128) (-128) = false := by decide +kernel
+example : Lanes.centered.safe (-127) (-128) = true := by decide +kernel
+example : plan.scan .raw bank = true := by decide +kernel
+example : plan.scan .centered bank = true := by decide +kernel
+example : plan.scan .centered (bank.set! 11 128) = false := by decide +kernel
+example : plan.scan .raw (bank.push 0) = false := by decide +kernel

@@ -101,7 +101,10 @@ def certificate(request, witness=None):
         arguments += f" ({witness['old']}) ({witness['new']})"
     machine = (f"theorem machine : rewrite.MachineMismatch{arguments} := checked.machine\n\n"
                if claim == "Mismatch" else "")
-    text = f"""import StableHLO.GatherBuffer
+    if claim == "Correct":
+        machine = ("theorem guarded (m : Lanes) : rewrite.Guarded m :=\n"
+                   "  rewrite.guarded m checked.1\n\n")
+    text = f"""import StableHLO.GatherPair
 open StableHLO.Gather
 
 def rewrite : Request :=

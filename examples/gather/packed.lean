@@ -1,4 +1,4 @@
-import StableHLO.GatherBuffer
+import StableHLO.GatherPair
 open StableHLO.Gather
 
 def rewrite : Request :=
@@ -6,5 +6,8 @@ def rewrite : Request :=
 
 theorem checked : rewrite.Correct :=
   rewrite.correct (by decide +kernel)
+
+theorem guarded (m : Lanes) : rewrite.Guarded m :=
+  rewrite.guarded m checked.1
 
 #print axioms checked

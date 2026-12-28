@@ -197,11 +197,32 @@ def checkPack (file input packed sums : String) : IO UInt32 := do
       return if ok then 0 else 1
   catch e => invalid e.toString
 
+/-- Optional local check on adjacent pairs in one concrete bank. -/
+def checkPairs (file mode packed : String) : IO UInt32 := do
+  try
+    match parsePack (← IO.FS.readFile file) with
+    | .error msg => invalid msg
+    | .ok (r, _) =>
+      unless r.Formed do return ← invalid "invalid gather plan"
+      unless r.depth % 2 = 0 do return ← invalid "pair check requires an even depth"
+      let lanes : Gather.Lanes ← match mode with
+        | "raw" => pure .raw
+        | "centered" => pure .centered
+        | _ => return ← invalid "expected raw or centered lanes"
+      let bank ← IO.FS.readBinFile packed
+      unless bank.size = r.widths.sum * r.depth do return ← invalid "incorrect bank size"
+      let ok := r.scan lanes bank
+      IO.println (Json.mkObj [("accepted", toJson ok), ("lanes", toJson mode),
+        ("pairs", toJson (bank.size / 2))]).compress
+      return if ok then 0 else 1
+  catch e => invalid e.toString
+
 def defaultLimit := 65536
 
 def usage := "Usage: shlo-check [--emit-lean] [--limit N] FILE.json|-\n" ++
   "Compare static layout chains or dot_general operand paths. The default scan limit is 65536.\n" ++
   "--pack-data PLAN.json SOURCE.bin BANK.bin SUMS.i32 verifies packed projection data.\n" ++
+  "--pack-pairs PLAN.json raw|centered BANK.bin checks adjacent signed-word partial sums.\n" ++
   "--emit-lean prints a kernel-replayable Lean statement for a decisive result.\n" ++
   "Exit codes: 0 equal inputs, 1 mismatch, 2 invalid, 3 unknown."
 
@@ -215,6 +236,7 @@ end CLI
 
 def main (args : List String) : IO UInt32 := do
   if let ["--pack-data", file, input, bank, sums] := args then return ← CLI.checkPack file input bank sums
+  if let ["--pack-pairs", file, mode, bank] := args then return ← CLI.checkPairs file mode bank
   let (emitLean, rest) := match args with
     | "--emit-lean" :: rest => (true, rest)
     | _ => (false, args)
