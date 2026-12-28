@@ -1,0 +1,77 @@
+{
+  "mode": "grouped",
+  "container": "text",
+  "portable_version": null,
+  "before_sha256": "c7908ef692f680befcffa0a0f5e5a0c13916ccfc5bc0d4dce87aac54121f412f",
+  "target_sha256": "ff7794d3e88de788004752468918f6fd898d8a60bffb5d038c802fd062415595",
+  "kernel_replay": true,
+  "stages": [
+    {
+      "pass": "hoist",
+      "before_sha256": "c7908ef692f680befcffa0a0f5e5a0c13916ccfc5bc0d4dce87aac54121f412f",
+      "after_sha256": "5592b084835a7cfab9ad27004c5dd5764fb65d91a050aede85258caabee2c595",
+      "context_sha256": "da957ebfca665accf4074d6c505dde4e76e3861c54e1670924488e92ae6547ad",
+      "sites": [
+        {
+          "rule": "hoist",
+          "dimensions": [
+            1,
+            2,
+            7,
+            26,
+            64
+          ],
+          "layout": "grouped",
+          "dtype": "f32",
+          "precision": null,
+          "before_start": 0,
+          "after_start": 0,
+          "theorem": "Correct"
+        }
+      ]
+    },
+    {
+      "pass": "group",
+      "before_sha256": "5592b084835a7cfab9ad27004c5dd5764fb65d91a050aede85258caabee2c595",
+      "after_sha256": "ff7794d3e88de788004752468918f6fd898d8a60bffb5d038c802fd062415595",
+      "context_sha256": "2b3d4644da0785f0ac6cb6a19022fd4217ca51d595f3d03e44a61d2444281bf7",
+      "sites": [
+        {
+          "rule": "matmul",
+          "dimensions": [
+            1,
+            2,
+            7,
+            26,
+            64,
+            26
+          ],
+          "layout": "grouped",
+          "dtype": "f32",
+          "precision": "[#stablehlo<precision DEFAULT>, #stablehlo<precision DEFAULT>]",
+          "before_start": 1,
+          "after_start": 1,
+          "theorem": "SingleInputs"
+        },
+        {
+          "rule": "matmul",
+          "dimensions": [
+            1,
+            2,
+            7,
+            26,
+            26,
+            64
+          ],
+          "layout": "grouped",
+          "dtype": "f32",
+          "precision": "[#stablehlo<precision DEFAULT>, #stablehlo<precision DEFAULT>]",
+          "before_start": 22,
+          "after_start": 20,
+          "theorem": "SingleInputs"
+        }
+      ]
+    }
+  ],
+  "status": "same_dot_inputs"
+}

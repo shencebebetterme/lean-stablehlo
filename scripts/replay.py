@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independently replay public library roots, calibration, MiniLM and GQA certificates."""
+"""Independently replay public roots and standalone certificates for the model examples."""
 
 import json
 import os
@@ -101,6 +101,13 @@ def main():
         requested = ["checked", "rejected"] if module.endswith("_tiled") else ["checked"]
         result = verify("examples/gqa", module, requested)
         print(f"GQA {module}: {result} (independent export)")
+    for module, specific in (
+        ("hoist", ["Region0.preserved"]),
+        ("grouped", ["Region0.preserved", "Region1.checked", "Region2.checked"]),
+        ("tiled", ["Region0.rejected"]),
+    ):
+        result = verify("examples/attention", module, ["checked", "Region0.checked", *specific])
+        print(f"Attention {module}: {result} (independent export)")
 
 
 if __name__ == "__main__":

@@ -33,10 +33,13 @@ jobs:
           cache-dependency-path: |
             requirements-mlir.txt
             requirements-minilm.txt
+            requirements-iree.txt
       - run: |
-          python -m pip install --only-binary=:all: -r requirements-minilm.txt
+          python -m pip install --only-binary=:all: -r requirements-minilm.txt -r requirements-iree.txt
       - name: Check Lean proofs and run layout, dot, reduction and convolution rewrites on CPU
         run: scripts/check.sh --all
+      - name: Compile JAX attention text and both bytecode formats with XLA and IREE CPU
+        run: python3 tools/replay_attention.py --backend both
       - name: Test the ONNX and XLA partition with a local two-block fixture
         run: python3 tests/test_minilm.py
       - name: Exercise Qwen cache, GQA products and scalar injections with a local model
@@ -49,3 +52,6 @@ jobs:
       - name: Replay Qwen2.5 generation and floating-point interventions
         if: github.event_name == 'workflow_dispatch' && inputs.qwen
         run: python3 tools/replay_qwen.py --download --out qwen-run
+      - name: Run complete portable attention graphs in Qwen2.5 on both CPU backends
+        if: github.event_name == 'workflow_dispatch' && inputs.qwen
+        run: python3 tools/replay_qwen_attention.py --backend both --out qwen-attention

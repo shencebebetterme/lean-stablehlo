@@ -173,14 +173,29 @@ class Graph:
 class Partition:
     """Run retained nodes in ORT. Only explicit Call outputs cross from XLA."""
 
-    def __init__(self, graph, products=False):
+    def __init__(self, graph, products=False, *, attention=False):
+        require(not (products and attention), "choose one partition boundary")
         nodes = dict(graph.nodes)
         info = dict(graph.info)
         calls, early = [], {}
         for i, layer in enumerate(graph.layers):
             # Keep Q, K and V together at the first cut. This keeps shared
             # quantizers local to one segment, even for the delayed V operand.
-            if products:
+            if attention:
+                # The JAX function takes compact pre-scaled keys. Move the
+                # scalar multiplication onto the raw key before replication
+                # and leave transpose, both products, bias and softmax to JAX.
+                prefix = f"/model/layers.{i}/self_attn/"
+                scale = prefix + "Mul_9"
+                bias = nodes[prefix + "Add_3"].input[1]
+                calls.append(Call("attention", i, (layer.query, layer.key, layer.present[1], bias),
+                                  (layer.product,)))
+                for name in (layer.redirect[0], scale):
+                    nodes[name] = deepcopy(nodes[name])
+                    nodes[name].input[0] = layer.present[0]
+                info[layer.key] = deepcopy(info[layer.present[0]])
+                info[layer.key].name = layer.key
+            elif products:
                 early[layer.present[1]] = len(calls)
                 calls.append(Call("qk", i, (layer.query, layer.key), (layer.scores,)))
                 calls.append(Call("pv", i, (layer.probabilities, layer.present[1]), (layer.product,)))

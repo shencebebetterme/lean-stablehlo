@@ -11,3 +11,7 @@ __pycache__/
 *.weights.hlo
 /qwen-cache/
 /qwen-run/
+/attention-run/
+/attention-optimized/
+/qwen-attention/
+*.vmfb

@@ -1,0 +1,339 @@
+{
+  "model_revision": "22942cb7d7ba4cc81bb4673549ca4d4614469b5e",
+  "environment": {
+    "cpu": "AMD EPYC 9654 96-Core Processor",
+    "python": "3.13.2",
+    "jax": "0.8.2",
+    "jaxlib": "0.8.2",
+    "onnx": "1.20.1",
+    "onnxruntime": "1.24.4",
+    "numpy": "2.3.5",
+    "tokenizers": "0.22.2",
+    "iree-base-compiler": "3.15.0",
+    "iree-base-runtime": "3.15.0"
+  },
+  "graph": {
+    "onnx_segments": 25,
+    "retained_nodes": 2568,
+    "boundaries": 218,
+    "attention_sites": 24
+  },
+  "specializations": 8,
+  "cases": {
+    "primary": {
+      "official": [
+        785,
+        6722,
+        315,
+        9625,
+        374,
+        12095,
+        13,
+        151645
+      ],
+      "question": "What is the capital of France?",
+      "prefill_source_minus_grouped": {},
+      "xla": {
+        "same_input_calls": 192,
+        "same_input_elements": 709632,
+        "changed_elements": {
+          "source_vs_ort": 428654,
+          "hoist": 0,
+          "grouped": 459531,
+          "tiled": 294911
+        },
+        "changed_calls": {
+          "source_vs_ort": 192,
+          "hoist": 0,
+          "grouped": 32,
+          "tiled": 192
+        },
+        "generated_ids": {
+          "source": [
+            785,
+            6722,
+            315,
+            9625,
+            374,
+            12095,
+            13,
+            151645
+          ],
+          "hoist": [
+            785,
+            6722,
+            315,
+            9625,
+            374,
+            12095,
+            13,
+            151645
+          ],
+          "grouped": [
+            785,
+            6722,
+            315,
+            9625,
+            374,
+            12095,
+            13,
+            151645
+          ],
+          "tiled": [
+            285,
+            264,
+            271,
+            105196,
+            45139,
+            20412,
+            9370,
+            271
+          ]
+        },
+        "prefill_logits_sha256": {
+          "source": "5b1b98bec2d8405a3d98685df61f77d019307c682fcefeacfb341c66b8600e6c",
+          "hoist": "5b1b98bec2d8405a3d98685df61f77d019307c682fcefeacfb341c66b8600e6c",
+          "grouped": "657fc416f0c4da7a101e9f95d21be2aa03b7646eccb5890c19347b7b08b22484",
+          "tiled": "a339d674bee5a1fa88e5b16d7bedb84bd149a898acc7bf8804f65a5e42f684d3"
+        },
+        "hoist_trace_hashes_match_source": true
+      },
+      "iree": {
+        "same_input_calls": 192,
+        "same_input_elements": 709632,
+        "changed_elements": {
+          "source_vs_ort": 428747,
+          "hoist": 0,
+          "grouped": 0,
+          "tiled": 294911
+        },
+        "changed_calls": {
+          "source_vs_ort": 192,
+          "hoist": 0,
+          "grouped": 0,
+          "tiled": 192
+        },
+        "generated_ids": {
+          "source": [
+            785,
+            6722,
+            315,
+            9625,
+            374,
+            12095,
+            13,
+            151645
+          ],
+          "hoist": [
+            785,
+            6722,
+            315,
+            9625,
+            374,
+            12095,
+            13,
+            151645
+          ],
+          "grouped": [
+            785,
+            6722,
+            315,
+            9625,
+            374,
+            12095,
+            13,
+            151645
+          ],
+          "tiled": [
+            285,
+            264,
+            271,
+            105196,
+            45139,
+            20412,
+            9370,
+            271
+          ]
+        },
+        "prefill_logits_sha256": {
+          "source": "5b1b98bec2d8405a3d98685df61f77d019307c682fcefeacfb341c66b8600e6c",
+          "hoist": "5b1b98bec2d8405a3d98685df61f77d019307c682fcefeacfb341c66b8600e6c",
+          "grouped": "5b1b98bec2d8405a3d98685df61f77d019307c682fcefeacfb341c66b8600e6c",
+          "tiled": "a339d674bee5a1fa88e5b16d7bedb84bd149a898acc7bf8804f65a5e42f684d3"
+        },
+        "hoist_trace_hashes_match_source": true
+      }
+    },
+    "diagnostic": {
+      "official": [
+        785
+      ],
+      "question": "How do you pronounce this word?",
+      "prefill_source_minus_grouped": {},
+      "xla": {
+        "same_input_calls": 24,
+        "same_input_elements": 559104,
+        "changed_elements": {
+          "source_vs_ort": 288589,
+          "hoist": 0,
+          "grouped": 461761,
+          "tiled": 230400
+        },
+        "changed_calls": {
+          "source_vs_ort": 24,
+          "hoist": 0,
+          "grouped": 24,
+          "tiled": 24
+        },
+        "generated_ids": {
+          "source": [
+            785
+          ],
+          "hoist": [
+            785
+          ],
+          "grouped": [
+            785
+          ],
+          "tiled": [
+            56568
+          ]
+        },
+        "prefill_logits_sha256": {
+          "source": "c5614e6aa342951dbb1d606341a91f8789b7d3d0af6c07aa81ea1686ad0d0c83",
+          "hoist": "c5614e6aa342951dbb1d606341a91f8789b7d3d0af6c07aa81ea1686ad0d0c83",
+          "grouped": "0923e7b95080e8510664a0aa5abe15b586aa0da74d591dadc8b47fe54380284e",
+          "tiled": "424a78baec4811873243594abd6c5e69f1dd9813551b191b2ca83fad0dc995e8"
+        },
+        "hoist_trace_hashes_match_source": true
+      },
+      "iree": {
+        "same_input_calls": 24,
+        "same_input_elements": 559104,
+        "changed_elements": {
+          "source_vs_ort": 288589,
+          "hoist": 0,
+          "grouped": 0,
+          "tiled": 230400
+        },
+        "changed_calls": {
+          "source_vs_ort": 24,
+          "hoist": 0,
+          "grouped": 0,
+          "tiled": 24
+        },
+        "generated_ids": {
+          "source": [
+            785
+          ],
+          "hoist": [
+            785
+          ],
+          "grouped": [
+            785
+          ],
+          "tiled": [
+            56568
+          ]
+        },
+        "prefill_logits_sha256": {
+          "source": "c5614e6aa342951dbb1d606341a91f8789b7d3d0af6c07aa81ea1686ad0d0c83",
+          "hoist": "c5614e6aa342951dbb1d606341a91f8789b7d3d0af6c07aa81ea1686ad0d0c83",
+          "grouped": "c5614e6aa342951dbb1d606341a91f8789b7d3d0af6c07aa81ea1686ad0d0c83",
+          "tiled": "424a78baec4811873243594abd6c5e69f1dd9813551b191b2ca83fad0dc995e8"
+        },
+        "hoist_trace_hashes_match_source": true
+      }
+    },
+    "music": {
+      "official": [
+        40
+      ],
+      "question": "What do you think of music?",
+      "prefill_source_minus_grouped": {
+        "xla": {
+          "tokens": [
+            2121,
+            40
+          ],
+          "source": 1.4891242980957031,
+          "grouped": -0.4110851287841797
+        }
+      },
+      "xla": {
+        "same_input_calls": 24,
+        "same_input_elements": 559104,
+        "changed_elements": {
+          "source_vs_ort": 290639,
+          "hoist": 0,
+          "grouped": 458229,
+          "tiled": 230399
+        },
+        "changed_calls": {
+          "source_vs_ort": 24,
+          "hoist": 0,
+          "grouped": 24,
+          "tiled": 24
+        },
+        "generated_ids": {
+          "source": [
+            2121
+          ],
+          "hoist": [
+            2121
+          ],
+          "grouped": [
+            40
+          ],
+          "tiled": [
+            37285
+          ]
+        },
+        "prefill_logits_sha256": {
+          "source": "26b7fa52f0f1bc8a84ed162d493917e724c3fa5c933c779f7df162011625c427",
+          "hoist": "26b7fa52f0f1bc8a84ed162d493917e724c3fa5c933c779f7df162011625c427",
+          "grouped": "ef4a880dff447a60b887f56de2ed3e3fce8ed48848405da411916724d1a0e375",
+          "tiled": "d179f01a6257479ae6079d9a5c6b129e445d9c55b87f71e573e935ab2def76da"
+        },
+        "hoist_trace_hashes_match_source": true
+      },
+      "iree": {
+        "same_input_calls": 24,
+        "same_input_elements": 559104,
+        "changed_elements": {
+          "source_vs_ort": 290639,
+          "hoist": 0,
+          "grouped": 0,
+          "tiled": 230399
+        },
+        "changed_calls": {
+          "source_vs_ort": 24,
+          "hoist": 0,
+          "grouped": 0,
+          "tiled": 24
+        },
+        "generated_ids": {
+          "source": [
+            2121
+          ],
+          "hoist": [
+            2121
+          ],
+          "grouped": [
+            2121
+          ],
+          "tiled": [
+            37285
+          ]
+        },
+        "prefill_logits_sha256": {
+          "source": "26b7fa52f0f1bc8a84ed162d493917e724c3fa5c933c779f7df162011625c427",
+          "hoist": "26b7fa52f0f1bc8a84ed162d493917e724c3fa5c933c779f7df162011625c427",
+          "grouped": "26b7fa52f0f1bc8a84ed162d493917e724c3fa5c933c779f7df162011625c427",
+          "tiled": "d179f01a6257479ae6079d9a5c6b129e445d9c55b87f71e573e935ab2def76da"
+        },
+        "hoist_trace_hashes_match_source": true
+      }
+    }
+  }
+}

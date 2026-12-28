@@ -1,0 +1,371 @@
+{
+  "versions": {
+    "jax": "0.8.2",
+    "jaxlib": "0.8.2",
+    "numpy": "2.3.5",
+    "iree-base-compiler": "3.15.0",
+    "iree-base-runtime": "3.15.0"
+  },
+  "formats": {
+    "text": {
+      "xla": {
+        "hoist": {
+          "shape": [
+            1,
+            14,
+            26,
+            64
+          ],
+          "dtype": "float32",
+          "elements": 23296,
+          "changed": 0,
+          "before_sha256": "85687e1af5bf115af50e3abf7d462cc52d7d7a6f9522dcc11a6083173cca0ffd",
+          "after_sha256": "85687e1af5bf115af50e3abf7d462cc52d7d7a6f9522dcc11a6083173cca0ffd"
+        },
+        "grouped": {
+          "shape": [
+            1,
+            14,
+            26,
+            64
+          ],
+          "dtype": "float32",
+          "elements": 23296,
+          "changed": 12501,
+          "before_sha256": "85687e1af5bf115af50e3abf7d462cc52d7d7a6f9522dcc11a6083173cca0ffd",
+          "after_sha256": "48a4b041b1418977bb8b20ffa226f263cb1c08ba1be2ac789d799f6c8174533f",
+          "first_index": [
+            0,
+            0,
+            2,
+            1
+          ],
+          "first_bytes": [
+            "2964c53b",
+            "2464c53b"
+          ],
+          "max_abs_finite": 6.854534149169922e-06,
+          "nonfinite_pairs": 0
+        },
+        "tiled": {
+          "shape": [
+            1,
+            14,
+            26,
+            64
+          ],
+          "dtype": "float32",
+          "elements": 23296,
+          "changed": 9600,
+          "before_sha256": "85687e1af5bf115af50e3abf7d462cc52d7d7a6f9522dcc11a6083173cca0ffd",
+          "after_sha256": "ef2a92b89d8f4e00766b1606564c096cee1218c04598a41de3074802d14e2371",
+          "first_index": [
+            0,
+            1,
+            1,
+            0
+          ],
+          "first_bytes": [
+            "a43d09c0",
+            "1baf0cc0"
+          ],
+          "max_abs_finite": 5.091267883777618,
+          "nonfinite_pairs": 0
+        }
+      },
+      "iree": {
+        "hoist": {
+          "shape": [
+            1,
+            14,
+            26,
+            64
+          ],
+          "dtype": "float32",
+          "elements": 23296,
+          "changed": 0,
+          "before_sha256": "85687e1af5bf115af50e3abf7d462cc52d7d7a6f9522dcc11a6083173cca0ffd",
+          "after_sha256": "85687e1af5bf115af50e3abf7d462cc52d7d7a6f9522dcc11a6083173cca0ffd"
+        },
+        "grouped": {
+          "shape": [
+            1,
+            14,
+            26,
+            64
+          ],
+          "dtype": "float32",
+          "elements": 23296,
+          "changed": 0,
+          "before_sha256": "85687e1af5bf115af50e3abf7d462cc52d7d7a6f9522dcc11a6083173cca0ffd",
+          "after_sha256": "85687e1af5bf115af50e3abf7d462cc52d7d7a6f9522dcc11a6083173cca0ffd"
+        },
+        "tiled": {
+          "shape": [
+            1,
+            14,
+            26,
+            64
+          ],
+          "dtype": "float32",
+          "elements": 23296,
+          "changed": 9600,
+          "before_sha256": "85687e1af5bf115af50e3abf7d462cc52d7d7a6f9522dcc11a6083173cca0ffd",
+          "after_sha256": "ef2a92b89d8f4e00766b1606564c096cee1218c04598a41de3074802d14e2371",
+          "first_index": [
+            0,
+            1,
+            1,
+            0
+          ],
+          "first_bytes": [
+            "a43d09c0",
+            "1baf0cc0"
+          ],
+          "max_abs_finite": 5.091267883777618,
+          "nonfinite_pairs": 0
+        }
+      }
+    },
+    "bytecode": {
+      "xla": {
+        "hoist": {
+          "shape": [
+            1,
+            14,
+            26,
+            64
+          ],
+          "dtype": "float32",
+          "elements": 23296,
+          "changed": 0,
+          "before_sha256": "85687e1af5bf115af50e3abf7d462cc52d7d7a6f9522dcc11a6083173cca0ffd",
+          "after_sha256": "85687e1af5bf115af50e3abf7d462cc52d7d7a6f9522dcc11a6083173cca0ffd"
+        },
+        "grouped": {
+          "shape": [
+            1,
+            14,
+            26,
+            64
+          ],
+          "dtype": "float32",
+          "elements": 23296,
+          "changed": 12501,
+          "before_sha256": "85687e1af5bf115af50e3abf7d462cc52d7d7a6f9522dcc11a6083173cca0ffd",
+          "after_sha256": "48a4b041b1418977bb8b20ffa226f263cb1c08ba1be2ac789d799f6c8174533f",
+          "first_index": [
+            0,
+            0,
+            2,
+            1
+          ],
+          "first_bytes": [
+            "2964c53b",
+            "2464c53b"
+          ],
+          "max_abs_finite": 6.854534149169922e-06,
+          "nonfinite_pairs": 0
+        },
+        "tiled": {
+          "shape": [
+            1,
+            14,
+            26,
+            64
+          ],
+          "dtype": "float32",
+          "elements": 23296,
+          "changed": 9600,
+          "before_sha256": "85687e1af5bf115af50e3abf7d462cc52d7d7a6f9522dcc11a6083173cca0ffd",
+          "after_sha256": "ef2a92b89d8f4e00766b1606564c096cee1218c04598a41de3074802d14e2371",
+          "first_index": [
+            0,
+            1,
+            1,
+            0
+          ],
+          "first_bytes": [
+            "a43d09c0",
+            "1baf0cc0"
+          ],
+          "max_abs_finite": 5.091267883777618,
+          "nonfinite_pairs": 0
+        }
+      },
+      "iree": {
+        "hoist": {
+          "shape": [
+            1,
+            14,
+            26,
+            64
+          ],
+          "dtype": "float32",
+          "elements": 23296,
+          "changed": 0,
+          "before_sha256": "85687e1af5bf115af50e3abf7d462cc52d7d7a6f9522dcc11a6083173cca0ffd",
+          "after_sha256": "85687e1af5bf115af50e3abf7d462cc52d7d7a6f9522dcc11a6083173cca0ffd"
+        },
+        "grouped": {
+          "shape": [
+            1,
+            14,
+            26,
+            64
+          ],
+          "dtype": "float32",
+          "elements": 23296,
+          "changed": 0,
+          "before_sha256": "85687e1af5bf115af50e3abf7d462cc52d7d7a6f9522dcc11a6083173cca0ffd",
+          "after_sha256": "85687e1af5bf115af50e3abf7d462cc52d7d7a6f9522dcc11a6083173cca0ffd"
+        },
+        "tiled": {
+          "shape": [
+            1,
+            14,
+            26,
+            64
+          ],
+          "dtype": "float32",
+          "elements": 23296,
+          "changed": 9600,
+          "before_sha256": "85687e1af5bf115af50e3abf7d462cc52d7d7a6f9522dcc11a6083173cca0ffd",
+          "after_sha256": "ef2a92b89d8f4e00766b1606564c096cee1218c04598a41de3074802d14e2371",
+          "first_index": [
+            0,
+            1,
+            1,
+            0
+          ],
+          "first_bytes": [
+            "a43d09c0",
+            "1baf0cc0"
+          ],
+          "max_abs_finite": 5.091267883777618,
+          "nonfinite_pairs": 0
+        }
+      }
+    },
+    "portable": {
+      "xla": {
+        "hoist": {
+          "shape": [
+            1,
+            14,
+            26,
+            64
+          ],
+          "dtype": "float32",
+          "elements": 23296,
+          "changed": 0,
+          "before_sha256": "85687e1af5bf115af50e3abf7d462cc52d7d7a6f9522dcc11a6083173cca0ffd",
+          "after_sha256": "85687e1af5bf115af50e3abf7d462cc52d7d7a6f9522dcc11a6083173cca0ffd"
+        },
+        "grouped": {
+          "shape": [
+            1,
+            14,
+            26,
+            64
+          ],
+          "dtype": "float32",
+          "elements": 23296,
+          "changed": 12501,
+          "before_sha256": "85687e1af5bf115af50e3abf7d462cc52d7d7a6f9522dcc11a6083173cca0ffd",
+          "after_sha256": "48a4b041b1418977bb8b20ffa226f263cb1c08ba1be2ac789d799f6c8174533f",
+          "first_index": [
+            0,
+            0,
+            2,
+            1
+          ],
+          "first_bytes": [
+            "2964c53b",
+            "2464c53b"
+          ],
+          "max_abs_finite": 6.854534149169922e-06,
+          "nonfinite_pairs": 0
+        },
+        "tiled": {
+          "shape": [
+            1,
+            14,
+            26,
+            64
+          ],
+          "dtype": "float32",
+          "elements": 23296,
+          "changed": 9600,
+          "before_sha256": "85687e1af5bf115af50e3abf7d462cc52d7d7a6f9522dcc11a6083173cca0ffd",
+          "after_sha256": "ef2a92b89d8f4e00766b1606564c096cee1218c04598a41de3074802d14e2371",
+          "first_index": [
+            0,
+            1,
+            1,
+            0
+          ],
+          "first_bytes": [
+            "a43d09c0",
+            "1baf0cc0"
+          ],
+          "max_abs_finite": 5.091267883777618,
+          "nonfinite_pairs": 0
+        }
+      },
+      "iree": {
+        "hoist": {
+          "shape": [
+            1,
+            14,
+            26,
+            64
+          ],
+          "dtype": "float32",
+          "elements": 23296,
+          "changed": 0,
+          "before_sha256": "85687e1af5bf115af50e3abf7d462cc52d7d7a6f9522dcc11a6083173cca0ffd",
+          "after_sha256": "85687e1af5bf115af50e3abf7d462cc52d7d7a6f9522dcc11a6083173cca0ffd"
+        },
+        "grouped": {
+          "shape": [
+            1,
+            14,
+            26,
+            64
+          ],
+          "dtype": "float32",
+          "elements": 23296,
+          "changed": 0,
+          "before_sha256": "85687e1af5bf115af50e3abf7d462cc52d7d7a6f9522dcc11a6083173cca0ffd",
+          "after_sha256": "85687e1af5bf115af50e3abf7d462cc52d7d7a6f9522dcc11a6083173cca0ffd"
+        },
+        "tiled": {
+          "shape": [
+            1,
+            14,
+            26,
+            64
+          ],
+          "dtype": "float32",
+          "elements": 23296,
+          "changed": 9600,
+          "before_sha256": "85687e1af5bf115af50e3abf7d462cc52d7d7a6f9522dcc11a6083173cca0ffd",
+          "after_sha256": "ef2a92b89d8f4e00766b1606564c096cee1218c04598a41de3074802d14e2371",
+          "first_index": [
+            0,
+            1,
+            1,
+            0
+          ],
+          "first_bytes": [
+            "a43d09c0",
+            "1baf0cc0"
+          ],
+          "max_abs_finite": 5.091267883777618,
+          "nonfinite_pairs": 0
+        }
+      }
+    }
+  }
+}

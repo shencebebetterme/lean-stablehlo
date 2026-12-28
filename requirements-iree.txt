@@ -1,0 +1,5 @@
+-r requirements-mlir.txt
+# Optional second CPU compiler for tools/rewrite_attention.py. Python 3.13.
+iree-base-compiler==3.15.0
+iree-base-core==3.15.0
+iree-base-runtime==3.15.0

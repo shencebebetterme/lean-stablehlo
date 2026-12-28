@@ -24,6 +24,7 @@ from qwen_kernels import Cache, Kernels
 from gqa_score import rounded, sample
 from qwen_rounding import instrument, scale_only
 from replay_qwen import Experiment
+from replay_qwen_attention import Attention
 
 
 GEOMETRY = q.Geometry(layers=2, kv=2, groups=3, width=4, vocab=24)
@@ -61,7 +62,8 @@ def fixture():
     x = op("embed", "Gather", [weight("table", (g.vocab, k*d)), "input_ids"], [1, "s", k*d], axis=0)
     for name, data in {"scale": np.array([0.5], np.float32), "key_shape": [0, 0, k, d],
                        "query_shape": [0, 0, h, d], "insert": [2], "repeat": [1, k, g.groups, 1, d],
-                       "flatten": [1, h, -1, d], "merge": [1, -1, h*d], "axis": np.int64(2)}.items():
+                       "flatten": [1, h, -1, d], "merge": [1, -1, h*d], "axis": np.int64(2),
+                       "mask_axes": [1, 2], "query_axes": [1, 3]}.items():
         constant(name, data)
     for i in range(g.layers):
         prefix = f"/model/layers.{i}/self_attn/"
@@ -82,7 +84,12 @@ def fixture():
                                [1, h, "t", d], allowzero=0))
         time = op("Shape", "Shape", [expanded[0]], [4], dtype=T.INT64)
         length = op("Gather", "Gather", [time, "axis"], [], dtype=T.INT64, axis=0)
-        bias = op("Cast", "Cast", [length], [], to=T.FLOAT)
+        shift = op("Cast", "Cast", [length], [], to=T.FLOAT)
+        cols = op("mask", "Unsqueeze", ["attention_mask", "mask_axes"], [1, 1, 1, "t"], dtype=T.INT64)
+        rows = op("positions", "Unsqueeze", ["position_ids", "query_axes"], [1, 1, "s", 1], dtype=T.INT64)
+        indices = op("indices", "Add", [rows, cols], [1, 1, "s", "t"], dtype=T.INT64)
+        base = op("floats", "Cast", [indices], [1, 1, "s", "t"], to=T.FLOAT)
+        bias = op("bias", "Add", [base, shift], [1, 1, "s", "t"])
         transpose = op("Transpose_3", "Transpose", [expanded[0]], [1, h, d, "t"], perm=[0, 1, 3, 2])
         scaled = op("Mul_9", "Mul", [transpose, "scale"], [1, h, d, "t"])
         scores = op("MatMul", "MatMul", [query, scaled], [1, h, "s", "t"])
@@ -129,6 +136,19 @@ class Qwen(unittest.TestCase):
             self.assertEqual(len(k["sites"]), 4)
         for steps in case["products"]["traces"].values():
             self.assertEqual(len(steps), 3)
+
+    def test_portable_attention_in_the_loop(self):
+        graph = Graph(fixture(), GEOMETRY)
+        app = Attention(graph, "xla")
+        case = app.run({"test": ([1, 4, 2], 2)})["test"]
+        self.assertEqual(set(app.specializations), {"attention_3_3", "attention_1_4"})
+        self.assertEqual(len(case["isolated"]), 2)
+        self.assertEqual(len(case["isolated"][0]), GEOMETRY.layers)
+        self.assertGreater(case["isolated"][0][0]["xla"]["tiled"]["changed"], 0)
+        for steps in case["traces"]["xla"].values():
+            self.assertEqual([s["live_length"] for s in steps], [3, 4])
+        with self.assertRaisesRegex(ValueError, "boundary"):
+            Partition(graph, products=True, attention=True)
 
     def test_two_independent_interventions(self):
         graph = Graph(fixture(), GEOMETRY)
