@@ -136,6 +136,16 @@ import Lean
 #print axioms StableHLO.Gather.Census.scan_iff
 #print axioms StableHLO.Gather.Request.counted
 
+#print axioms StableHLO.DivMul.truncation
+#print axioms StableHLO.DivMul.preserve
+#print axioms StableHLO.DivMul.rejected
+#print axioms StableHLO.Binary32.Reciprocal.Window.rounded
+#print axioms StableHLO.Binary32.Reciprocal.Rounded.flip
+#print axioms StableHLO.Binary32.Reciprocal.Code.nearest
+#print axioms StableHLO.Binary32.Reciprocal.Sample.correct
+#print axioms StableHLO.Projection.activation_delta
+#print axioms StableHLO.Projection.weight_delta
+
 open Lean Elab Command
 
 /- Check the transitive axioms of all library theorems (including private

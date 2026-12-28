@@ -126,6 +126,9 @@ def main():
     for module in ("ordered", "decoder", "refused"):
         result = verify("examples/census/qwen", module, ["checked"])
         print(f"Qwen census {module}: {result} (independent export)")
+    for module in ("Small",):
+        result = verify("examples/reciprocal", module, ["checked"])
+        print(f"Reciprocal {module}: {result} (independent export)")
 
 
 if __name__ == "__main__":

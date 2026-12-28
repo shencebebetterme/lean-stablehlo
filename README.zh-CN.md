@@ -30,6 +30,13 @@ lake env lean attention-optimized/certificate.lean
 
 [接入自己的图](docs/attention.zh-CN.md) · [重放证书](examples/attention/hoist.lean) · [改写前后的图](examples/attention/) · [Qwen 实测](examples/attention/qwen.json)
 
+## 冻结量化尺度会改变哪些字节？
+
+**91 / 14** 在冻结除数后，XLA 改成乘以舍入后的倒数，最近偶数取整从 6 变成 7。
+32,512 组输入中，7,886 个 f32 结果和 **4 个 i8 编码**发生变化。
+StableHLO 解释器、IREE 和两条动态尺度路径均保留了直接除法的结果。
+[CPU 对照](docs/divmul.zh-CN.md)还覆盖 i32、i64 各 65,280 对输入，并证明可用 select 安全消除整数除法。
+
 ## 一对乘积饱和，足以改变首词
 
 Qwen2.5 第 7 层的注意力输出投影含 **401,408 对权重，只有一对有风险**。输入 “How do you pronounce this word?”，单个 i32 从 −15,152 变成 −13,668。两个 CPU 编译器的首词均从 “The” 变成 “To”。在完整 ONNX 图中只替换这一个标量，逐位复现了全部 logits 与 48 个缓存张量。

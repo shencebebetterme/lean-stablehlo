@@ -16,6 +16,8 @@ lake env lean -DwarningAsError=true tests/Gather.lean
 lake env lean -DwarningAsError=true tests/Census.lean
 lake env lean -DwarningAsError=true examples/census/Intervention.lean
 lake env lean -DwarningAsError=true examples/gather/Saturation.lean
+lake env lean -DwarningAsError=true tests/Reciprocal.lean
+lake env lean -DwarningAsError=true examples/reciprocal/Small.lean
 lake env leanchecker StableHLO
 python3 tests/test_cli.py
 if [[ ${1:-} == --all ]]; then
@@ -40,4 +42,5 @@ if [[ ${1:-} == --all ]]; then
     python3 tools/replay_gqa.py
     python3 tools/replay_gather.py
     python3 tools/replay_census.py
+    python3 tools/replay_divmul.py
 fi

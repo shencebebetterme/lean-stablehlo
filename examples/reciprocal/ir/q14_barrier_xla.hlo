@@ -1,0 +1,26 @@
+HloModule jit_quantize, is_scheduled=true, entry_computation_layout={(f32[256]{0})->(f32[256]{0}, s8[256]{0})}
+
+%fused_computation (param_0.2: f32[256]) -> s8[256] {
+  %constant.1 = f32[] constant(-128)
+  %broadcast.1 = f32[256]{0} broadcast(%constant.1), dimensions={}, metadata={source_file="-" source_line=10 source_end_line=10 source_column=10 source_end_column=10}
+  %param_0.2 = f32[256]{0} parameter(0)
+  %round-nearest-even.0 = f32[256]{0} round-nearest-even(%param_0.2), metadata={source_file="-" source_line=7 source_end_line=7 source_column=10 source_end_column=10}
+  %constant.0 = f32[] constant(127)
+  %broadcast.0 = f32[256]{0} broadcast(%constant.0), dimensions={}, metadata={source_file="-" source_line=11 source_end_line=11 source_column=10 source_end_column=10}
+  %clamp.0 = f32[256]{0} clamp(%broadcast.1, %round-nearest-even.0, %broadcast.0), metadata={source_file="-" source_line=12 source_end_line=12 source_column=10 source_end_column=10}
+  ROOT %convert.0 = s8[256]{0} convert(%clamp.0), metadata={source_file="-" source_line=13 source_end_line=13 source_column=10 source_end_column=10}
+}
+
+%fused_computation.1 (param_0.3: f32[256]) -> f32[256] {
+  %param_0.3 = f32[256]{0} parameter(0)
+  %constant.2 = f32[] constant(14)
+  %broadcast.2 = f32[256]{0} broadcast(%constant.2), dimensions={}, metadata={source_file="-" source_line=5 source_end_line=5 source_column=10 source_end_column=10}
+  ROOT %divide.0 = f32[256]{0} divide(%param_0.3, %broadcast.2), metadata={source_file="-" source_line=6 source_end_line=6 source_column=10 source_end_column=10}
+}
+
+ENTRY %main.1 (Arg_0.1: f32[256]) -> (f32[256], s8[256]) {
+  %Arg_0.1 = f32[256]{0} parameter(0)
+  %broadcast_divide_fusion = f32[256]{0} fusion(%Arg_0.1), kind=kLoop, calls=%fused_computation.1, metadata={source_file="-" source_line=6 source_end_line=6 source_column=10 source_end_column=10}
+  %clamp_convert_fusion = s8[256]{0} fusion(%broadcast_divide_fusion), kind=kLoop, calls=%fused_computation, metadata={source_file="-" source_line=13 source_end_line=13 source_column=10 source_end_column=10}
+  ROOT %tuple.1 = (f32[256]{0}, s8[256]{0}) tuple(%broadcast_divide_fusion, %clamp_convert_fusion)
+}

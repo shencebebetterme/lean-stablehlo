@@ -1,0 +1,1143 @@
+{
+  "versions": {
+    "jax": "0.8.2",
+    "jaxlib": "0.8.2",
+    "numpy": "2.3.5",
+    "iree-base-compiler": "3.15.0",
+    "iree-base-runtime": "3.15.0",
+    "onnx": "1.20.1",
+    "onnxruntime": "1.24.4"
+  },
+  "stablehlo_consumers": [
+    "interpreter",
+    "xla",
+    "iree"
+  ],
+  "divmul": {
+    "int32_sweep": {
+      "elements": 65280,
+      "value_changes": 32257,
+      "rank_changed": false,
+      "inputs_sha256": [
+        "a252b610d064a50404ece8bbb71a06b931f3f93d11223fa806d535f2c684aea7",
+        "c9c2fe297a7bb6ff9db2e0ea56f09312181978989f14ffb7b7f7537c41c2c57c"
+      ],
+      "stablehlo": {
+        "original": {
+          "shape": [
+            65280
+          ],
+          "dtype": "int32",
+          "sha256": "a7ee7d92a1854f628d7e53c8d2a0b818a2fad6fc368ebc4de43365cdfcaf3986"
+        },
+        "divide": {
+          "shape": [
+            65280
+          ],
+          "dtype": "int32",
+          "sha256": "578243ab6a59ee941ac36b2637d87892ee03234558ce894f6bdc6ed5697129a6"
+        },
+        "select": {
+          "shape": [
+            65280
+          ],
+          "dtype": "int32",
+          "sha256": "a7ee7d92a1854f628d7e53c8d2a0b818a2fad6fc368ebc4de43365cdfcaf3986"
+        }
+      },
+      "onnx": {
+        "off": {
+          "matches": [
+            "original"
+          ],
+          "nodes": [
+            "Div",
+            "Mul"
+          ],
+          "shape": [
+            65280
+          ],
+          "dtype": "int32",
+          "sha256": "a7ee7d92a1854f628d7e53c8d2a0b818a2fad6fc368ebc4de43365cdfcaf3986"
+        },
+        "all": {
+          "matches": [
+            "divide"
+          ],
+          "nodes": [
+            "Div"
+          ],
+          "shape": [
+            65280
+          ],
+          "dtype": "int32",
+          "sha256": "578243ab6a59ee941ac36b2637d87892ee03234558ce894f6bdc6ed5697129a6"
+        },
+        "skip": {
+          "matches": [
+            "original"
+          ],
+          "nodes": [
+            "Div",
+            "Mul"
+          ],
+          "shape": [
+            65280
+          ],
+          "dtype": "int32",
+          "sha256": "a7ee7d92a1854f628d7e53c8d2a0b818a2fad6fc368ebc4de43365cdfcaf3986"
+        }
+      }
+    },
+    "int32_winner": {
+      "elements": 2,
+      "value_changes": 1,
+      "rank_changed": false,
+      "inputs_sha256": [
+        "eca75f8497701d6223817cde38bf42cdd1124e01ef6b705bcfe9a584f7b42f0f",
+        "34fb5c825de7ca4aea6e712f19d439c1da0c92c37b423936c5f618545ca4fa1f"
+      ],
+      "stablehlo": {
+        "original": {
+          "shape": [
+            2
+          ],
+          "dtype": "int32",
+          "sha256": "7c9fa136d4413fa6173637e883b6998d32e1d675f88cddff9dcbcf331820f4b8",
+          "values": [
+            1,
+            0
+          ],
+          "argmax": 0
+        },
+        "divide": {
+          "shape": [
+            2
+          ],
+          "dtype": "int32",
+          "sha256": "34fb5c825de7ca4aea6e712f19d439c1da0c92c37b423936c5f618545ca4fa1f",
+          "values": [
+            1,
+            2
+          ],
+          "argmax": 1
+        },
+        "select": {
+          "shape": [
+            2
+          ],
+          "dtype": "int32",
+          "sha256": "7c9fa136d4413fa6173637e883b6998d32e1d675f88cddff9dcbcf331820f4b8",
+          "values": [
+            1,
+            0
+          ],
+          "argmax": 0
+        }
+      },
+      "onnx": {
+        "off": {
+          "matches": [
+            "original"
+          ],
+          "nodes": [
+            "Div",
+            "Mul",
+            "ArgMax"
+          ],
+          "shape": [
+            2
+          ],
+          "dtype": "int32",
+          "sha256": "7c9fa136d4413fa6173637e883b6998d32e1d675f88cddff9dcbcf331820f4b8",
+          "values": [
+            1,
+            0
+          ],
+          "argmax": 0
+        },
+        "all": {
+          "matches": [
+            "divide"
+          ],
+          "nodes": [
+            "Div",
+            "ArgMax"
+          ],
+          "shape": [
+            2
+          ],
+          "dtype": "int32",
+          "sha256": "34fb5c825de7ca4aea6e712f19d439c1da0c92c37b423936c5f618545ca4fa1f",
+          "values": [
+            1,
+            2
+          ],
+          "argmax": 1
+        },
+        "skip": {
+          "matches": [
+            "original"
+          ],
+          "nodes": [
+            "Div",
+            "Mul",
+            "ArgMax"
+          ],
+          "shape": [
+            2
+          ],
+          "dtype": "int32",
+          "sha256": "7c9fa136d4413fa6173637e883b6998d32e1d675f88cddff9dcbcf331820f4b8",
+          "values": [
+            1,
+            0
+          ],
+          "argmax": 0
+        }
+      }
+    },
+    "int32_rank": {
+      "elements": 2,
+      "value_changes": 2,
+      "rank_changed": true,
+      "inputs_sha256": [
+        "e31674c55859188970b907f05e82a3fb985b9e0a9bb415c467d5ce21c8012feb",
+        "5821e0d4c400650dd06f099d465f0aa8d18a53da3f106272a1ab49035f253b04"
+      ],
+      "stablehlo": {
+        "original": {
+          "shape": [
+            1,
+            1,
+            2
+          ],
+          "dtype": "int32",
+          "sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+          "values": [
+            [
+              [
+                0,
+                0
+              ]
+            ]
+          ]
+        },
+        "divide": {
+          "shape": [
+            2
+          ],
+          "dtype": "int32",
+          "sha256": "41d805e613efbe1acb36eaa0127a35da4a1faa1ac97985d078e50d1fd96055fd",
+          "values": [
+            2,
+            2
+          ]
+        },
+        "preserve": {
+          "shape": [
+            1,
+            1,
+            2
+          ],
+          "dtype": "int32",
+          "sha256": "41d805e613efbe1acb36eaa0127a35da4a1faa1ac97985d078e50d1fd96055fd",
+          "values": [
+            [
+              [
+                2,
+                2
+              ]
+            ]
+          ]
+        },
+        "select": {
+          "shape": [
+            1,
+            1,
+            2
+          ],
+          "dtype": "int32",
+          "sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+          "values": [
+            [
+              [
+                0,
+                0
+              ]
+            ]
+          ]
+        }
+      },
+      "onnx": {
+        "off": {
+          "matches": [
+            "original"
+          ],
+          "nodes": [
+            "Div",
+            "Mul"
+          ],
+          "shape": [
+            1,
+            1,
+            2
+          ],
+          "dtype": "int32",
+          "sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+          "values": [
+            [
+              [
+                0,
+                0
+              ]
+            ]
+          ]
+        },
+        "all": {
+          "matches": [
+            "divide"
+          ],
+          "nodes": [
+            "Div"
+          ],
+          "shape": [
+            2
+          ],
+          "dtype": "int32",
+          "sha256": "41d805e613efbe1acb36eaa0127a35da4a1faa1ac97985d078e50d1fd96055fd",
+          "values": [
+            2,
+            2
+          ]
+        },
+        "skip": {
+          "matches": [
+            "original"
+          ],
+          "nodes": [
+            "Div",
+            "Mul"
+          ],
+          "shape": [
+            1,
+            1,
+            2
+          ],
+          "dtype": "int32",
+          "sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+          "values": [
+            [
+              [
+                0,
+                0
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "int64_sweep": {
+      "elements": 65280,
+      "value_changes": 32257,
+      "rank_changed": false,
+      "inputs_sha256": [
+        "37bce709caec53891c68742c4d636c8c9584da2f98d54966c216e7c7e5316b9c",
+        "47356ade6b90339cd5b11eef77df0515fe3afea7567c5b6a9e3e291b0d113546"
+      ],
+      "stablehlo": {
+        "original": {
+          "shape": [
+            65280
+          ],
+          "dtype": "int64",
+          "sha256": "4a27c1abd0dc2d68a574c3e99aaf80686d3464cc5580d5565e7218dc76029771"
+        },
+        "divide": {
+          "shape": [
+            65280
+          ],
+          "dtype": "int64",
+          "sha256": "8e8533239b94cc9ebfbf82f1719241b2739adb87f5a9180535c2615da7edb314"
+        },
+        "select": {
+          "shape": [
+            65280
+          ],
+          "dtype": "int64",
+          "sha256": "4a27c1abd0dc2d68a574c3e99aaf80686d3464cc5580d5565e7218dc76029771"
+        }
+      },
+      "onnx": {
+        "off": {
+          "matches": [
+            "original"
+          ],
+          "nodes": [
+            "Div",
+            "Mul"
+          ],
+          "shape": [
+            65280
+          ],
+          "dtype": "int64",
+          "sha256": "4a27c1abd0dc2d68a574c3e99aaf80686d3464cc5580d5565e7218dc76029771"
+        },
+        "all": {
+          "matches": [
+            "divide"
+          ],
+          "nodes": [
+            "Div"
+          ],
+          "shape": [
+            65280
+          ],
+          "dtype": "int64",
+          "sha256": "8e8533239b94cc9ebfbf82f1719241b2739adb87f5a9180535c2615da7edb314"
+        },
+        "skip": {
+          "matches": [
+            "original"
+          ],
+          "nodes": [
+            "Div",
+            "Mul"
+          ],
+          "shape": [
+            65280
+          ],
+          "dtype": "int64",
+          "sha256": "4a27c1abd0dc2d68a574c3e99aaf80686d3464cc5580d5565e7218dc76029771"
+        }
+      }
+    },
+    "int64_winner": {
+      "elements": 2,
+      "value_changes": 1,
+      "rank_changed": false,
+      "inputs_sha256": [
+        "e716a168cd65de1488a49d997610a642f97d64f655d2ca95d15c89ae0b4dc358",
+        "0c730b69905c5ef7a4ca5269f72365400bde2dd2c04eaf9bbb3d1c4a265a0131"
+      ],
+      "stablehlo": {
+        "original": {
+          "shape": [
+            2
+          ],
+          "dtype": "int64",
+          "sha256": "4cbbd8ca5215b8d161aec181a74b694f4e24b001d5b081dc0030ed797a8973e0",
+          "values": [
+            1,
+            0
+          ],
+          "argmax": 0
+        },
+        "divide": {
+          "shape": [
+            2
+          ],
+          "dtype": "int64",
+          "sha256": "0c730b69905c5ef7a4ca5269f72365400bde2dd2c04eaf9bbb3d1c4a265a0131",
+          "values": [
+            1,
+            2
+          ],
+          "argmax": 1
+        },
+        "select": {
+          "shape": [
+            2
+          ],
+          "dtype": "int64",
+          "sha256": "4cbbd8ca5215b8d161aec181a74b694f4e24b001d5b081dc0030ed797a8973e0",
+          "values": [
+            1,
+            0
+          ],
+          "argmax": 0
+        }
+      },
+      "onnx": {
+        "off": {
+          "matches": [
+            "original"
+          ],
+          "nodes": [
+            "Div",
+            "Mul",
+            "ArgMax"
+          ],
+          "shape": [
+            2
+          ],
+          "dtype": "int64",
+          "sha256": "4cbbd8ca5215b8d161aec181a74b694f4e24b001d5b081dc0030ed797a8973e0",
+          "values": [
+            1,
+            0
+          ],
+          "argmax": 0
+        },
+        "all": {
+          "matches": [
+            "divide"
+          ],
+          "nodes": [
+            "Div",
+            "ArgMax"
+          ],
+          "shape": [
+            2
+          ],
+          "dtype": "int64",
+          "sha256": "0c730b69905c5ef7a4ca5269f72365400bde2dd2c04eaf9bbb3d1c4a265a0131",
+          "values": [
+            1,
+            2
+          ],
+          "argmax": 1
+        },
+        "skip": {
+          "matches": [
+            "original"
+          ],
+          "nodes": [
+            "Div",
+            "Mul",
+            "ArgMax"
+          ],
+          "shape": [
+            2
+          ],
+          "dtype": "int64",
+          "sha256": "4cbbd8ca5215b8d161aec181a74b694f4e24b001d5b081dc0030ed797a8973e0",
+          "values": [
+            1,
+            0
+          ],
+          "argmax": 0
+        }
+      }
+    },
+    "int64_rank": {
+      "elements": 2,
+      "value_changes": 2,
+      "rank_changed": true,
+      "inputs_sha256": [
+        "9e54f85a3a0cf72632f4099451c1b64049fd4a1c6f7e36825a199677252f54f7",
+        "8576369844afdb7e80fea2849c13f95a3aa34dcd953dd05b467b403690a5a884"
+      ],
+      "stablehlo": {
+        "original": {
+          "shape": [
+            1,
+            1,
+            2
+          ],
+          "dtype": "int64",
+          "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb",
+          "values": [
+            [
+              [
+                0,
+                0
+              ]
+            ]
+          ]
+        },
+        "divide": {
+          "shape": [
+            2
+          ],
+          "dtype": "int64",
+          "sha256": "fa7c63f601691b958793c6d5ebe2ec4456e1a35b2b448b4f3e55cd1f86787673",
+          "values": [
+            2,
+            2
+          ]
+        },
+        "preserve": {
+          "shape": [
+            1,
+            1,
+            2
+          ],
+          "dtype": "int64",
+          "sha256": "fa7c63f601691b958793c6d5ebe2ec4456e1a35b2b448b4f3e55cd1f86787673",
+          "values": [
+            [
+              [
+                2,
+                2
+              ]
+            ]
+          ]
+        },
+        "select": {
+          "shape": [
+            1,
+            1,
+            2
+          ],
+          "dtype": "int64",
+          "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb",
+          "values": [
+            [
+              [
+                0,
+                0
+              ]
+            ]
+          ]
+        }
+      },
+      "onnx": {
+        "off": {
+          "matches": [
+            "original"
+          ],
+          "nodes": [
+            "Div",
+            "Mul"
+          ],
+          "shape": [
+            1,
+            1,
+            2
+          ],
+          "dtype": "int64",
+          "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb",
+          "values": [
+            [
+              [
+                0,
+                0
+              ]
+            ]
+          ]
+        },
+        "all": {
+          "matches": [
+            "divide"
+          ],
+          "nodes": [
+            "Div"
+          ],
+          "shape": [
+            2
+          ],
+          "dtype": "int64",
+          "sha256": "fa7c63f601691b958793c6d5ebe2ec4456e1a35b2b448b4f3e55cd1f86787673",
+          "values": [
+            2,
+            2
+          ]
+        },
+        "skip": {
+          "matches": [
+            "original"
+          ],
+          "nodes": [
+            "Div",
+            "Mul"
+          ],
+          "shape": [
+            1,
+            1,
+            2
+          ],
+          "dtype": "int64",
+          "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb",
+          "values": [
+            [
+              [
+                0,
+                0
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "int64_high_bits": {
+      "elements": 3,
+      "value_changes": 1,
+      "rank_changed": false,
+      "inputs_sha256": [
+        "380a3c0145605eab92fe87f7f9c82cd2a6e5a0c08d659e565eda2d09285dc659",
+        "973a3b349d0f43c64b5acae29831ca6955c56519a6a90f3c5323a413c41879b1"
+      ],
+      "stablehlo": {
+        "original": {
+          "shape": [
+            3
+          ],
+          "dtype": "int64",
+          "sha256": "9d908ecfb6b256def8b49a7c504e6c889c4b0e41fe6ce3e01863dd7b61a20aa0",
+          "values": [
+            0,
+            0,
+            0
+          ]
+        },
+        "divide": {
+          "shape": [
+            3
+          ],
+          "dtype": "int64",
+          "sha256": "d0fc4fa3e55d982f4f0c2ef9b1a937262f9d693f0d196730a71075d8b85ecb85",
+          "values": [
+            0,
+            0,
+            5726623063
+          ]
+        },
+        "select": {
+          "shape": [
+            3
+          ],
+          "dtype": "int64",
+          "sha256": "9d908ecfb6b256def8b49a7c504e6c889c4b0e41fe6ce3e01863dd7b61a20aa0",
+          "values": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "onnx": {
+        "off": {
+          "matches": [
+            "original"
+          ],
+          "nodes": [
+            "Div",
+            "Mul"
+          ],
+          "shape": [
+            3
+          ],
+          "dtype": "int64",
+          "sha256": "9d908ecfb6b256def8b49a7c504e6c889c4b0e41fe6ce3e01863dd7b61a20aa0",
+          "values": [
+            0,
+            0,
+            0
+          ]
+        },
+        "all": {
+          "matches": [
+            "divide"
+          ],
+          "nodes": [
+            "Div"
+          ],
+          "shape": [
+            3
+          ],
+          "dtype": "int64",
+          "sha256": "d0fc4fa3e55d982f4f0c2ef9b1a937262f9d693f0d196730a71075d8b85ecb85",
+          "values": [
+            0,
+            0,
+            5726623063
+          ]
+        },
+        "skip": {
+          "matches": [
+            "original"
+          ],
+          "nodes": [
+            "Div",
+            "Mul"
+          ],
+          "shape": [
+            3
+          ],
+          "dtype": "int64",
+          "sha256": "9d908ecfb6b256def8b49a7c504e6c889c4b0e41fe6ce3e01863dd7b61a20aa0",
+          "values": [
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "float32_fraction": {
+      "elements": 1,
+      "value_changes": 1,
+      "rank_changed": false,
+      "inputs_sha256": [
+        "fca31f1667a6aa1bba12fca4e4ea1becd503379d80da3213af07f6cc5702828d",
+        "ea2845900b5856c9bf354b1aa9761b5aa6888e5ed61738fe9579ca42bc0f6054"
+      ],
+      "stablehlo": {
+        "original": {
+          "shape": [
+            1
+          ],
+          "dtype": "float32",
+          "sha256": "7cb83a6a21aab23906cf8b0308059d54f790e5a2b113ed7ec5ba6a7e29d96d95",
+          "values": [
+            1.6666667461395264
+          ],
+          "bits": [
+            "0x3fd55556"
+          ]
+        },
+        "divide": {
+          "shape": [
+            1
+          ],
+          "dtype": "float32",
+          "sha256": "102dcb97d4eb352605efc893a5ebdb8dbf573451bafe020be880d31989216143",
+          "values": [
+            1.6666666269302368
+          ],
+          "bits": [
+            "0x3fd55555"
+          ]
+        }
+      },
+      "onnx": {
+        "off": {
+          "matches": [
+            "original"
+          ],
+          "nodes": [
+            "Div",
+            "Mul"
+          ],
+          "shape": [
+            1
+          ],
+          "dtype": "float32",
+          "sha256": "7cb83a6a21aab23906cf8b0308059d54f790e5a2b113ed7ec5ba6a7e29d96d95",
+          "values": [
+            1.6666667461395264
+          ],
+          "bits": [
+            "0x3fd55556"
+          ]
+        },
+        "all": {
+          "matches": [
+            "divide"
+          ],
+          "nodes": [
+            "Div"
+          ],
+          "shape": [
+            1
+          ],
+          "dtype": "float32",
+          "sha256": "102dcb97d4eb352605efc893a5ebdb8dbf573451bafe020be880d31989216143",
+          "values": [
+            1.6666666269302368
+          ],
+          "bits": [
+            "0x3fd55555"
+          ]
+        },
+        "skip": {
+          "matches": [
+            "original"
+          ],
+          "nodes": [
+            "Div",
+            "Mul"
+          ],
+          "shape": [
+            1
+          ],
+          "dtype": "float32",
+          "sha256": "7cb83a6a21aab23906cf8b0308059d54f790e5a2b113ed7ec5ba6a7e29d96d95",
+          "values": [
+            1.6666667461395264
+          ],
+          "bits": [
+            "0x3fd55556"
+          ]
+        }
+      }
+    },
+    "float32_rank": {
+      "elements": 2,
+      "value_changes": 0,
+      "rank_changed": true,
+      "inputs_sha256": [
+        "27e6a26a9a250b893984a3c8bfb57fda151bbe876db2f79568770921b627aa9a",
+        "703303c93f1dce84eb9fbab65211b54cb1d28dd42ce1ccaff572575e466190b6"
+      ],
+      "stablehlo": {
+        "original": {
+          "shape": [
+            1,
+            1,
+            2
+          ],
+          "dtype": "float32",
+          "sha256": "ad02908e7dc8436bd2b7894ec3c745e38daae971187ca817c60e44c5af471827",
+          "values": [
+            [
+              [
+                2.0,
+                2.0
+              ]
+            ]
+          ],
+          "bits": [
+            "0x40000000",
+            "0x40000000"
+          ]
+        },
+        "divide": {
+          "shape": [
+            2
+          ],
+          "dtype": "float32",
+          "sha256": "ad02908e7dc8436bd2b7894ec3c745e38daae971187ca817c60e44c5af471827",
+          "values": [
+            2.0,
+            2.0
+          ],
+          "bits": [
+            "0x40000000",
+            "0x40000000"
+          ]
+        },
+        "preserve": {
+          "shape": [
+            1,
+            1,
+            2
+          ],
+          "dtype": "float32",
+          "sha256": "ad02908e7dc8436bd2b7894ec3c745e38daae971187ca817c60e44c5af471827",
+          "values": [
+            [
+              [
+                2.0,
+                2.0
+              ]
+            ]
+          ],
+          "bits": [
+            "0x40000000",
+            "0x40000000"
+          ]
+        }
+      },
+      "onnx": {
+        "off": {
+          "matches": [
+            "original"
+          ],
+          "nodes": [
+            "Div",
+            "Mul"
+          ],
+          "shape": [
+            1,
+            1,
+            2
+          ],
+          "dtype": "float32",
+          "sha256": "ad02908e7dc8436bd2b7894ec3c745e38daae971187ca817c60e44c5af471827",
+          "values": [
+            [
+              [
+                2.0,
+                2.0
+              ]
+            ]
+          ],
+          "bits": [
+            "0x40000000",
+            "0x40000000"
+          ]
+        },
+        "all": {
+          "matches": [
+            "divide"
+          ],
+          "nodes": [
+            "Div"
+          ],
+          "shape": [
+            2
+          ],
+          "dtype": "float32",
+          "sha256": "ad02908e7dc8436bd2b7894ec3c745e38daae971187ca817c60e44c5af471827",
+          "values": [
+            2.0,
+            2.0
+          ],
+          "bits": [
+            "0x40000000",
+            "0x40000000"
+          ]
+        },
+        "skip": {
+          "matches": [
+            "original"
+          ],
+          "nodes": [
+            "Div",
+            "Mul"
+          ],
+          "shape": [
+            1,
+            1,
+            2
+          ],
+          "dtype": "float32",
+          "sha256": "ad02908e7dc8436bd2b7894ec3c745e38daae971187ca817c60e44c5af471827",
+          "values": [
+            [
+              [
+                2.0,
+                2.0
+              ]
+            ]
+          ],
+          "bits": [
+            "0x40000000",
+            "0x40000000"
+          ]
+        }
+      }
+    }
+  },
+  "quantize": {
+    "grid": {
+      "elements": 32512,
+      "reciprocal_changes": 7886,
+      "code_changes": [
+        [
+          -91,
+          14,
+          -6,
+          -7
+        ],
+        [
+          -75,
+          30,
+          -2,
+          -3
+        ],
+        [
+          75,
+          30,
+          2,
+          3
+        ],
+        [
+          91,
+          14,
+          6,
+          7
+        ]
+      ],
+      "observed": {
+        "interpreter_dynamic": "direct",
+        "xla_dynamic": "direct",
+        "iree_dynamic": "direct",
+        "interpreter_frozen": "direct",
+        "xla_frozen": "reciprocal",
+        "iree_frozen": "direct",
+        "interpreter_barrier": "direct",
+        "xla_barrier": "direct",
+        "iree_barrier": "direct",
+        "interpreter_reciprocal": "reciprocal",
+        "xla_reciprocal": "reciprocal",
+        "iree_reciprocal": "reciprocal"
+      }
+    },
+    "3": {
+      "elements": 256,
+      "reciprocal_changes": 84,
+      "code_changes": [],
+      "observed": {
+        "interpreter_dynamic": "direct",
+        "xla_dynamic": "direct",
+        "iree_dynamic": "direct",
+        "interpreter_frozen": "direct",
+        "xla_frozen": "reciprocal",
+        "iree_frozen": "direct",
+        "interpreter_barrier": "direct",
+        "xla_barrier": "direct",
+        "iree_barrier": "direct",
+        "interpreter_reciprocal": "reciprocal",
+        "xla_reciprocal": "reciprocal",
+        "iree_reciprocal": "reciprocal"
+      }
+    },
+    "14": {
+      "elements": 256,
+      "reciprocal_changes": 138,
+      "code_changes": [
+        [
+          -91,
+          14,
+          -6,
+          -7
+        ],
+        [
+          91,
+          14,
+          6,
+          7
+        ]
+      ],
+      "observed": {
+        "interpreter_dynamic": "direct",
+        "xla_dynamic": "direct",
+        "iree_dynamic": "direct",
+        "interpreter_frozen": "direct",
+        "xla_frozen": "reciprocal",
+        "iree_frozen": "direct",
+        "interpreter_barrier": "direct",
+        "xla_barrier": "direct",
+        "iree_barrier": "direct",
+        "interpreter_reciprocal": "reciprocal",
+        "xla_reciprocal": "reciprocal",
+        "iree_reciprocal": "reciprocal"
+      }
+    },
+    "30": {
+      "elements": 256,
+      "reciprocal_changes": 166,
+      "code_changes": [
+        [
+          -75,
+          30,
+          -2,
+          -3
+        ],
+        [
+          75,
+          30,
+          2,
+          3
+        ]
+      ],
+      "observed": {
+        "interpreter_dynamic": "direct",
+        "xla_dynamic": "direct",
+        "iree_dynamic": "direct",
+        "interpreter_frozen": "direct",
+        "xla_frozen": "reciprocal",
+        "iree_frozen": "direct",
+        "interpreter_barrier": "direct",
+        "xla_barrier": "direct",
+        "iree_barrier": "direct",
+        "interpreter_reciprocal": "reciprocal",
+        "xla_reciprocal": "reciprocal",
+        "iree_reciprocal": "reciprocal"
+      }
+    }
+  }
+}

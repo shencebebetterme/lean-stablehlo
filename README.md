@@ -40,6 +40,15 @@ inputs the tool blocks publication on any bit difference by default.
 
 [Use your own module](docs/attention.md) · [Read the certificate](examples/attention/hoist.lean) · [Inspect the paired graphs](examples/attention/) · [Qwen measurements](examples/attention/qwen.json)
 
+## When does freezing a scale change the quantized byte?
+
+For **91 / 14**, XLA multiplied by the rounded reciprocal after the scale
+became constant. Rounding to nearest even changed the output from 6 to 7.
+Among 32,512 inputs, XLA changed 7,886 f32 results and **four i8 codes**.
+The StableHLO interpreter, IREE and both dynamic-scale runs retained direct
+division. The [CPU experiment](docs/divmul.md) also compares an integer
+Div/Mul pattern on 65,280 pairs per width and proves a safe select rewrite.
+
 ## One clipped pair can change a generated word
 
 On Qwen2.5, layer 7's output projection has **one risky pair in

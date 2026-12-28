@@ -15,3 +15,6 @@ import StableHLO.GQAInline
 import StableHLO.GatherBuffer
 import StableHLO.GatherPair
 import StableHLO.GatherCensus
+import StableHLO.DivMul
+import StableHLO.Reciprocal
+import StableHLO.ProjectionDelta

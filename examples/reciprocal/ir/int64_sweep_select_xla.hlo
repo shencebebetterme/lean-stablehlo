@@ -1,0 +1,23 @@
+HloModule jit_program, is_scheduled=true, entry_computation_layout={(s64[65280]{0}, s64[65280]{0})->s64[65280]{0}}
+
+%fused_computation (param_0.1: s64[65280], param_1.2: s64[65280]) -> s64[65280] {
+  %param_1.2 = s64[65280]{0} parameter(1)
+  %constant.2 = s64[] constant(1)
+  %broadcast.2 = s64[65280]{0} broadcast(%constant.2), dimensions={}, metadata={source_file="-" source_line=4 source_end_line=4 source_column=10 source_end_column=10}
+  %compare.1 = pred[65280]{0} compare(%param_1.2, %broadcast.2), direction=EQ, metadata={source_file="-" source_line=5 source_end_line=5 source_column=10 source_end_column=10}
+  %constant.1 = s64[] constant(-1)
+  %broadcast.1 = s64[65280]{0} broadcast(%constant.1), dimensions={}, metadata={source_file="-" source_line=6 source_end_line=6 source_column=10 source_end_column=10}
+  %compare.0 = pred[65280]{0} compare(%param_1.2, %broadcast.1), direction=EQ, metadata={source_file="-" source_line=7 source_end_line=7 source_column=10 source_end_column=10}
+  %or.0 = pred[65280]{0} or(%compare.1, %compare.0), metadata={source_file="-" source_line=8 source_end_line=8 source_column=10 source_end_column=10}
+  %constant.0 = s64[] constant(0)
+  %broadcast.0 = s64[65280]{0} broadcast(%constant.0), dimensions={}, metadata={source_file="-" source_line=10 source_end_line=10 source_column=10 source_end_column=10}
+  %select.0 = s64[65280]{0} select(%or.0, %param_1.2, %broadcast.0), metadata={source_file="-" source_line=11 source_end_line=11 source_column=10 source_end_column=10}
+  %param_0.1 = s64[65280]{0} parameter(0)
+  ROOT %multiply.0 = s64[65280]{0} multiply(%select.0, %param_0.1), metadata={source_file="-" source_line=12 source_end_line=12 source_column=10 source_end_column=10}
+}
+
+ENTRY %main.1 (Arg_0.1: s64[65280], Arg_1.1: s64[65280]) -> s64[65280] {
+  %Arg_0.1 = s64[65280]{0} parameter(0)
+  %Arg_1.1 = s64[65280]{0} parameter(1)
+  ROOT %select_multiply_fusion = s64[65280]{0} fusion(%Arg_0.1, %Arg_1.1), kind=kLoop, calls=%fused_computation, metadata={source_file="-" source_line=12 source_end_line=12 source_column=10 source_end_column=10}, backend_config={"outer_dimension_partitions":["3"]}
+}

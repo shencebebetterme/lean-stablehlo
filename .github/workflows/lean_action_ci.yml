@@ -55,6 +55,8 @@ jobs:
         run: python3 tests/test_qwen.py
       - name: Exercise ONNX activation orders, XLA and IREE with a local four-group fixture
         run: python3 tests/test_qwen_gather.py
+      - name: Compare signed reciprocal products and quantizers on XLA, IREE and ONNX Runtime
+        run: python3 tools/replay_divmul.py --backend both --onnx
       - name: Replay exported theorem proofs with Nanoda
         run: python3 scripts/replay.py
       - name: Check quantized MiniLM and classify held-out BANKING77 examples
