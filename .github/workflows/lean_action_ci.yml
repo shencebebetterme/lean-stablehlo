@@ -3,13 +3,18 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      banking77:
+        description: Run pinned MiniLM on all BANKING77 examples
+        type: boolean
+        default: false
 permissions:
   contents: read
 
 jobs:
   proof:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -21,10 +26,17 @@ jobs:
         with:
           python-version: "3.13"
           cache: pip
-          cache-dependency-path: requirements-mlir.txt
+          cache-dependency-path: |
+            requirements-mlir.txt
+            requirements-minilm.txt
       - run: |
-          python -m pip install --only-binary=:all: -r requirements-mlir.txt
+          python -m pip install --only-binary=:all: -r requirements-minilm.txt
       - name: Check Lean proofs and run layout, dot, reduction and convolution rewrites on CPU
         run: scripts/check.sh --all
+      - name: Test the ONNX and XLA partition with a local two-block fixture
+        run: python3 tests/test_minilm.py
       - name: Replay exported theorem proofs with Nanoda
         run: python3 scripts/replay.py
+      - name: Check quantized MiniLM and classify held-out BANKING77 examples
+        if: github.event_name == 'workflow_dispatch' && inputs.banking77
+        run: python3 tools/replay_minilm.py --download --banking77 --freeze --out minilm-run

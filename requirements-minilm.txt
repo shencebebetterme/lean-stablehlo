@@ -1,0 +1,4 @@
+-r requirements-mlir.txt
+onnx==1.20.1
+onnxruntime==1.24.4
+tokenizers==0.22.2

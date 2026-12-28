@@ -55,7 +55,7 @@ def certificate(site, starts, mismatch):
         statement, method = "CorrectAffine", "correct_affine"
     else:
         statement, method = "Correct", "correct"
-    proof = f"""import StableHLO.QKV
+    proof = f"""import StableHLO.QKVContext
 open StableHLO.QKV
 
 def rewrite : Request :=
@@ -65,6 +65,12 @@ theorem checked : rewrite.{statement} := rewrite.{method} (by decide +kernel)
 """
     if mismatch is not None:
         proof += "theorem rejected : ¬rewrite.Correct := checked.refutes\n"
+    elif statement == "CorrectAffine":
+        proof += """
+theorem preserved {β : Type} (context : rewrite.Kernel → β) {f : rewrite.Kernel}
+    (fits : rewrite.Realizes f) : context f = context rewrite.reference :=
+  checked.in_context context fits
+"""
     return proof + "\n#print axioms checked\n", statement
 
 

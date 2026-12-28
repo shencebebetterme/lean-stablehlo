@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independently replay public library roots and a generated calibration certificate."""
+"""Independently replay public library roots, calibration and two MiniLM certificates."""
 
 import json
 import os
@@ -63,31 +63,39 @@ def confirm(stream, requested):
         raise ValueError("missing theorem records: " + ", ".join(".".join(t) for t in sorted(missing)))
 
 
-def main():
-    out = invoke("lean", "-DwarningAsError=true", "tests/ReplayRoots.lean")
-    roots = sorted(out.decode().splitlines())
-    if not roots or any(not name.startswith(MODULE + ".") for name in roots):
-        raise SystemExit("expected fully qualified project theorem names")
+def verify(directory, module, requested):
+    # Export standalone generated modules separately. They reuse the names
+    # rewrite and checked, so each stream has its own checked statement.
     with tempfile.TemporaryDirectory() as tmp:
-        # This generated module imports the whole library. Export it and the
-        # library roots together so the concrete request is independently checked.
-        invoke("lean", "-DwarningAsError=true", "-R", "examples", "-o",
-               str(Path(tmp) / "Calibration.olean"), "examples/Calibration.lean")
-        requested = [*roots, "checked"]
+        invoke("lean", "-DwarningAsError=true", "-R", directory, "-o",
+               str(Path(tmp) / f"{module}.olean"), f"{directory}/{module}.lean")
         config = Path(tmp) / "nanoda.json"
         config.write_text(json.dumps(CONFIG), encoding="utf-8")
         with tempfile.TemporaryFile() as stream:
-            invoke("leanexport", "Calibration", "--", *requested, stdout=stream, lean_path=tmp)
+            invoke("leanexport", module, "--", *requested, stdout=stream, lean_path=tmp)
             stream.seek(0)
             confirm(stream, requested)
             stream.seek(0)
             result = invoke("nanoda_bin", str(config), stdin=stream).decode()
     match = re.search(r"Checked ([0-9]+) declarations with no errors", result)
     if not match or int(match[1]) < len(requested):
-        raise SystemExit(f"Incomplete Nanoda replay: {result[-1000:]}")
+        raise SystemExit(f"Incomplete Nanoda replay for {module}: {result[-1000:]}")
+    return match[0]
+
+
+def main():
+    out = invoke("lean", "-DwarningAsError=true", "tests/ReplayRoots.lean")
+    roots = sorted(out.decode().splitlines())
+    if not roots or any(not name.startswith(MODULE + ".") for name in roots):
+        raise SystemExit("expected fully qualified project theorem names")
+    # Calibration imports the whole library. Check all library roots in this export.
+    result = verify("examples", "Calibration", [*roots, "checked"])
     print(f"{MODULE}: confirmed {len(roots)} theorem records including generated lemmas")
     print("Calibration: confirmed the generated four-shard proof")
-    print(f"Nanoda: {match[0]} (including transitive dependencies)")
+    print(f"Nanoda: {result} (including transitive dependencies)")
+    for module, extra in (("fused", "preserved"), ("swapped", "rejected")):
+        result = verify("examples/minilm", module, ["checked", extra])
+        print(f"MiniLM {module}: {result} (independent export)")
 
 
 if __name__ == "__main__":

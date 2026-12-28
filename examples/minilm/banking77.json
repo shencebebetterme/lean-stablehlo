@@ -1,0 +1,801 @@
+{
+  "dataset": {
+    "repository": "PolyAI-LDN/task-specific-datasets",
+    "revision": "57ec275d8078af65b7731c2a98be812d844a6d6b",
+    "sha256": {
+      "banking_data/test.csv": "d12d6e3bc4c3103966ae786dc435913c0c563dfa328f5a3646d0e62cfeeb474d",
+      "banking_data/train.csv": "b06e26ac675513959a63135f11b94ea7786ed02da65db93a5650d8838cbc664b"
+    }
+  },
+  "first_layer_timing": {
+    "affinity_cpus": 8,
+    "milliseconds": {
+      "fused": {
+        "median": 2.08294,
+        "p95": 2.669223
+      },
+      "original": {
+        "median": 2.180388,
+        "p95": 2.720029
+      }
+    },
+    "repeats": 101,
+    "warmup": 5
+  },
+  "first_query": {
+    "activation_u8_sha256": "008e810c7a828c40c28d63d28230f72970512e7afca038ebd02d3a1150c04f87",
+    "activation_zero": 136,
+    "external_sample_verified": false,
+    "name": "/encoder/layer.0/attention/self/query/MatMul_quant",
+    "output_i32_sha256": "469b82bf4f732d9ecd638c83c90d9b65768477dad4a63f8f4cecdd2290637624",
+    "weight_i8_sha256": "66232d12644762139290fca59aba1bbc762629cf0be068e01444d11d23634dee"
+  },
+  "frozen_weights": true,
+  "intent": {
+    "classes": 77,
+    "method": "cosine_to_normalized_training_centroids",
+    "predictions": {
+      "fused": {
+        "accuracy": 0.8461038961038961,
+        "changed_from_reference": 0,
+        "correct": 2606
+      },
+      "original": {
+        "accuracy": 0.8461038961038961,
+        "changed_from_reference": 0,
+        "correct": 2606
+      },
+      "reference": {
+        "accuracy": 0.8461038961038961,
+        "changed_from_reference": 0,
+        "correct": 2606
+      },
+      "swapped": {
+        "accuracy": 0.1418831168831169,
+        "changed_from_reference": 2628,
+        "correct": 437
+      }
+    },
+    "test_rows": 3080,
+    "training_rows": 10003
+  },
+  "model": {
+    "repository": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "sha256": {
+      "onnx/model_qint8_avx512_vnni.onnx": "4278337fd0ff3c68bfb6291042cad8ab363e1d9fbc43dcb499fe91c871902474",
+      "tokenizer.json": "be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037"
+    }
+  },
+  "modules": [
+    {
+      "compiled": {
+        "fused": {
+          "stablehlo_dot_general": 1,
+          "xla_concatenates": 0,
+          "xla_dot_rhs_constants": 1,
+          "xla_reduces": 0,
+          "xla_s32_dot_shapes": [
+            "1024,1152"
+          ]
+        },
+        "original": {
+          "stablehlo_dot_general": 3,
+          "xla_concatenates": 0,
+          "xla_dot_rhs_constants": 3,
+          "xla_reduces": 0,
+          "xla_s32_dot_shapes": [
+            "1024,384",
+            "1024,384",
+            "1024,384"
+          ]
+        },
+        "swapped": {
+          "stablehlo_dot_general": 1,
+          "xla_concatenates": 0,
+          "xla_dot_rhs_constants": 1,
+          "xla_reduces": 0,
+          "xla_s32_dot_shapes": [
+            "1024,1152"
+          ]
+        }
+      },
+      "proof_gate": {
+        "fused": {
+          "before_sha256": "5ebe4a4b9f6abd6846438318dda541278453f71cbc2cebaf671dfad6d22e6c41",
+          "function": "qkv",
+          "input": [
+            16,
+            64,
+            384
+          ],
+          "kernel_replay": true,
+          "sites": 1,
+          "starts": [
+            0,
+            384,
+            768
+          ],
+          "status": "equivalent",
+          "target_sha256": "7a267c6a0f6c8fd4f4f6a94a8b7fdac17c3f1f728c8336f4a37fffbaeefd6cb5",
+          "theorem": "CorrectAffine",
+          "widths": [
+            384,
+            384,
+            384
+          ]
+        },
+        "swapped": {
+          "before_sha256": "5ebe4a4b9f6abd6846438318dda541278453f71cbc2cebaf671dfad6d22e6c41",
+          "function": "qkv",
+          "input": [
+            16,
+            64,
+            384
+          ],
+          "kernel_replay": true,
+          "sites": 1,
+          "starts": [
+            384,
+            0,
+            768
+          ],
+          "status": "different",
+          "target_sha256": "cf388bcf0e016653e65171af9cf6ae4b9227597ceac1938b6c0325536d34756b",
+          "theorem": "Different .query",
+          "widths": [
+            384,
+            384,
+            384
+          ],
+          "witness": {
+            "activation_one": [
+              0,
+              0,
+              0
+            ],
+            "all_other_entries": 0,
+            "output_index": [
+              0,
+              0,
+              0
+            ],
+            "port": "query",
+            "source_value": 1,
+            "target_value": 0,
+            "weight_one": [
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "compiled": {
+        "fused": {
+          "stablehlo_dot_general": 1,
+          "xla_concatenates": 0,
+          "xla_dot_rhs_constants": 1,
+          "xla_reduces": 0,
+          "xla_s32_dot_shapes": [
+            "1024,1152"
+          ]
+        },
+        "original": {
+          "stablehlo_dot_general": 3,
+          "xla_concatenates": 0,
+          "xla_dot_rhs_constants": 3,
+          "xla_reduces": 0,
+          "xla_s32_dot_shapes": [
+            "1024,384",
+            "1024,384",
+            "1024,384"
+          ]
+        },
+        "swapped": {
+          "stablehlo_dot_general": 1,
+          "xla_concatenates": 0,
+          "xla_dot_rhs_constants": 1,
+          "xla_reduces": 0,
+          "xla_s32_dot_shapes": [
+            "1024,1152"
+          ]
+        }
+      },
+      "proof_gate": {
+        "fused": {
+          "before_sha256": "3e594f7c22eb37e5692c6505ec6bd43b12f799e7777b0b95bd05595f01717a56",
+          "function": "qkv",
+          "input": [
+            16,
+            64,
+            384
+          ],
+          "kernel_replay": true,
+          "sites": 1,
+          "starts": [
+            0,
+            384,
+            768
+          ],
+          "status": "equivalent",
+          "target_sha256": "2ceaf732e2c7c3b80bcea65e7bb0c144e4c6032fcc5bff0cf4d7bceff9cb4445",
+          "theorem": "CorrectAffine",
+          "widths": [
+            384,
+            384,
+            384
+          ]
+        },
+        "swapped": {
+          "before_sha256": "3e594f7c22eb37e5692c6505ec6bd43b12f799e7777b0b95bd05595f01717a56",
+          "function": "qkv",
+          "input": [
+            16,
+            64,
+            384
+          ],
+          "kernel_replay": true,
+          "sites": 1,
+          "starts": [
+            384,
+            0,
+            768
+          ],
+          "status": "different",
+          "target_sha256": "3e35a2a6b54f6c2c93a5cb3b8a08a5485e8b34d4cb994d6fdc58f320adc263dd",
+          "theorem": "Different .query",
+          "widths": [
+            384,
+            384,
+            384
+          ],
+          "witness": {
+            "activation_one": [
+              0,
+              0,
+              0
+            ],
+            "all_other_entries": 0,
+            "output_index": [
+              0,
+              0,
+              0
+            ],
+            "port": "query",
+            "source_value": 1,
+            "target_value": 0,
+            "weight_one": [
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "compiled": {
+        "fused": {
+          "stablehlo_dot_general": 1,
+          "xla_concatenates": 0,
+          "xla_dot_rhs_constants": 1,
+          "xla_reduces": 0,
+          "xla_s32_dot_shapes": [
+            "1024,1152"
+          ]
+        },
+        "original": {
+          "stablehlo_dot_general": 3,
+          "xla_concatenates": 0,
+          "xla_dot_rhs_constants": 3,
+          "xla_reduces": 0,
+          "xla_s32_dot_shapes": [
+            "1024,384",
+            "1024,384",
+            "1024,384"
+          ]
+        },
+        "swapped": {
+          "stablehlo_dot_general": 1,
+          "xla_concatenates": 0,
+          "xla_dot_rhs_constants": 1,
+          "xla_reduces": 0,
+          "xla_s32_dot_shapes": [
+            "1024,1152"
+          ]
+        }
+      },
+      "proof_gate": {
+        "fused": {
+          "before_sha256": "a59605f514e794c268ff2c75b23a63e261f7ab559998edcbfddb95b6e41d9742",
+          "function": "qkv",
+          "input": [
+            16,
+            64,
+            384
+          ],
+          "kernel_replay": true,
+          "sites": 1,
+          "starts": [
+            0,
+            384,
+            768
+          ],
+          "status": "equivalent",
+          "target_sha256": "3945d0d2d2dec0497ed8b14bec9fccff06aec65d2ffd6e215b3d9a6899af6022",
+          "theorem": "CorrectAffine",
+          "widths": [
+            384,
+            384,
+            384
+          ]
+        },
+        "swapped": {
+          "before_sha256": "a59605f514e794c268ff2c75b23a63e261f7ab559998edcbfddb95b6e41d9742",
+          "function": "qkv",
+          "input": [
+            16,
+            64,
+            384
+          ],
+          "kernel_replay": true,
+          "sites": 1,
+          "starts": [
+            384,
+            0,
+            768
+          ],
+          "status": "different",
+          "target_sha256": "e7dfd4732c9fcc06fcf593d6d5bbbb02fed016242a37af1fd9be3ec88cb5de16",
+          "theorem": "Different .query",
+          "widths": [
+            384,
+            384,
+            384
+          ],
+          "witness": {
+            "activation_one": [
+              0,
+              0,
+              0
+            ],
+            "all_other_entries": 0,
+            "output_index": [
+              0,
+              0,
+              0
+            ],
+            "port": "query",
+            "source_value": 1,
+            "target_value": 0,
+            "weight_one": [
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "compiled": {
+        "fused": {
+          "stablehlo_dot_general": 1,
+          "xla_concatenates": 0,
+          "xla_dot_rhs_constants": 1,
+          "xla_reduces": 0,
+          "xla_s32_dot_shapes": [
+            "1024,1152"
+          ]
+        },
+        "original": {
+          "stablehlo_dot_general": 3,
+          "xla_concatenates": 0,
+          "xla_dot_rhs_constants": 3,
+          "xla_reduces": 0,
+          "xla_s32_dot_shapes": [
+            "1024,384",
+            "1024,384",
+            "1024,384"
+          ]
+        },
+        "swapped": {
+          "stablehlo_dot_general": 1,
+          "xla_concatenates": 0,
+          "xla_dot_rhs_constants": 1,
+          "xla_reduces": 0,
+          "xla_s32_dot_shapes": [
+            "1024,1152"
+          ]
+        }
+      },
+      "proof_gate": {
+        "fused": {
+          "before_sha256": "883afe71daf669e70d1cf3448ea0c23bc7f50b4d5173fe41a2e4a38a3cdc30a8",
+          "function": "qkv",
+          "input": [
+            16,
+            64,
+            384
+          ],
+          "kernel_replay": true,
+          "sites": 1,
+          "starts": [
+            0,
+            384,
+            768
+          ],
+          "status": "equivalent",
+          "target_sha256": "17e05923aa7042fbfe0e834602accdc6265ab84da4ba3374c9f3286e477cc250",
+          "theorem": "CorrectAffine",
+          "widths": [
+            384,
+            384,
+            384
+          ]
+        },
+        "swapped": {
+          "before_sha256": "883afe71daf669e70d1cf3448ea0c23bc7f50b4d5173fe41a2e4a38a3cdc30a8",
+          "function": "qkv",
+          "input": [
+            16,
+            64,
+            384
+          ],
+          "kernel_replay": true,
+          "sites": 1,
+          "starts": [
+            384,
+            0,
+            768
+          ],
+          "status": "different",
+          "target_sha256": "99d8d9297885fa3d67bc72b4e698451d7f1a18f1008d5f6aaf9b3634ac1581c4",
+          "theorem": "Different .query",
+          "widths": [
+            384,
+            384,
+            384
+          ],
+          "witness": {
+            "activation_one": [
+              0,
+              0,
+              0
+            ],
+            "all_other_entries": 0,
+            "output_index": [
+              0,
+              0,
+              0
+            ],
+            "port": "query",
+            "source_value": 1,
+            "target_value": 0,
+            "weight_one": [
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "compiled": {
+        "fused": {
+          "stablehlo_dot_general": 1,
+          "xla_concatenates": 0,
+          "xla_dot_rhs_constants": 1,
+          "xla_reduces": 0,
+          "xla_s32_dot_shapes": [
+            "1024,1152"
+          ]
+        },
+        "original": {
+          "stablehlo_dot_general": 3,
+          "xla_concatenates": 0,
+          "xla_dot_rhs_constants": 3,
+          "xla_reduces": 0,
+          "xla_s32_dot_shapes": [
+            "1024,384",
+            "1024,384",
+            "1024,384"
+          ]
+        },
+        "swapped": {
+          "stablehlo_dot_general": 1,
+          "xla_concatenates": 0,
+          "xla_dot_rhs_constants": 1,
+          "xla_reduces": 0,
+          "xla_s32_dot_shapes": [
+            "1024,1152"
+          ]
+        }
+      },
+      "proof_gate": {
+        "fused": {
+          "before_sha256": "ed44d95f51b775b3971fa32e77e8debcf6a70d6c68d882b6d729bde42c92fbfe",
+          "function": "qkv",
+          "input": [
+            16,
+            64,
+            384
+          ],
+          "kernel_replay": true,
+          "sites": 1,
+          "starts": [
+            0,
+            384,
+            768
+          ],
+          "status": "equivalent",
+          "target_sha256": "c18ee913b2855e70c83ffe00849ada2d8897fe97de74f05f57a7f7015a3be342",
+          "theorem": "CorrectAffine",
+          "widths": [
+            384,
+            384,
+            384
+          ]
+        },
+        "swapped": {
+          "before_sha256": "ed44d95f51b775b3971fa32e77e8debcf6a70d6c68d882b6d729bde42c92fbfe",
+          "function": "qkv",
+          "input": [
+            16,
+            64,
+            384
+          ],
+          "kernel_replay": true,
+          "sites": 1,
+          "starts": [
+            384,
+            0,
+            768
+          ],
+          "status": "different",
+          "target_sha256": "ab5bb7c347ec0816dab3854e1abc643fd3398170c1fb48cc6b3d71f3dbe65130",
+          "theorem": "Different .query",
+          "widths": [
+            384,
+            384,
+            384
+          ],
+          "witness": {
+            "activation_one": [
+              0,
+              0,
+              0
+            ],
+            "all_other_entries": 0,
+            "output_index": [
+              0,
+              0,
+              0
+            ],
+            "port": "query",
+            "source_value": 1,
+            "target_value": 0,
+            "weight_one": [
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "compiled": {
+        "fused": {
+          "stablehlo_dot_general": 1,
+          "xla_concatenates": 0,
+          "xla_dot_rhs_constants": 1,
+          "xla_reduces": 0,
+          "xla_s32_dot_shapes": [
+            "1024,1152"
+          ]
+        },
+        "original": {
+          "stablehlo_dot_general": 3,
+          "xla_concatenates": 0,
+          "xla_dot_rhs_constants": 3,
+          "xla_reduces": 0,
+          "xla_s32_dot_shapes": [
+            "1024,384",
+            "1024,384",
+            "1024,384"
+          ]
+        },
+        "swapped": {
+          "stablehlo_dot_general": 1,
+          "xla_concatenates": 0,
+          "xla_dot_rhs_constants": 1,
+          "xla_reduces": 0,
+          "xla_s32_dot_shapes": [
+            "1024,1152"
+          ]
+        }
+      },
+      "proof_gate": {
+        "fused": {
+          "before_sha256": "f172b7762bedf83d659d4e4c0b73b83257c4b8345b2eae08ccff24d364f82767",
+          "function": "qkv",
+          "input": [
+            16,
+            64,
+            384
+          ],
+          "kernel_replay": true,
+          "sites": 1,
+          "starts": [
+            0,
+            384,
+            768
+          ],
+          "status": "equivalent",
+          "target_sha256": "09876f12b755b935905c2b7aa6288317abc64e2d5da0f306fa29710f3ed0f6c5",
+          "theorem": "CorrectAffine",
+          "widths": [
+            384,
+            384,
+            384
+          ]
+        },
+        "swapped": {
+          "before_sha256": "f172b7762bedf83d659d4e4c0b73b83257c4b8345b2eae08ccff24d364f82767",
+          "function": "qkv",
+          "input": [
+            16,
+            64,
+            384
+          ],
+          "kernel_replay": true,
+          "sites": 1,
+          "starts": [
+            384,
+            0,
+            768
+          ],
+          "status": "different",
+          "target_sha256": "115eddba89ef8582224a23d66f095cdcdec24f21bac7e38eba9077fa28455f3c",
+          "theorem": "Different .query",
+          "widths": [
+            384,
+            384,
+            384
+          ],
+          "witness": {
+            "activation_one": [
+              0,
+              0,
+              0
+            ],
+            "all_other_entries": 0,
+            "output_index": [
+              0,
+              0,
+              0
+            ],
+            "port": "query",
+            "source_value": 1,
+            "target_value": 0,
+            "weight_one": [
+              0,
+              0
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "results": {
+    "fused": {
+      "different_hidden": 0,
+      "different_i32": 0,
+      "embedding_cosine_mean": 1.0,
+      "embedding_cosine_min": 0.9999999999999996,
+      "hidden_f32_sha256": "c6b805d3286e5b5428ca08df1c961c5c1a00018a09dac207a9a7d8e6c24b362e",
+      "max_hidden_abs_error": 0.0,
+      "projection_i32_sha256": "46334da79756fbb51e449526b07c898f093761cf9dd9f14fe736ab7feab84f22",
+      "top1_changes": 0
+    },
+    "original": {
+      "different_hidden": 0,
+      "different_i32": 0,
+      "embedding_cosine_mean": 1.0,
+      "embedding_cosine_min": 0.9999999999999996,
+      "hidden_f32_sha256": "c6b805d3286e5b5428ca08df1c961c5c1a00018a09dac207a9a7d8e6c24b362e",
+      "max_hidden_abs_error": 0.0,
+      "projection_i32_sha256": "46334da79756fbb51e449526b07c898f093761cf9dd9f14fe736ab7feab84f22",
+      "top1_changes": 0
+    },
+    "reference": {
+      "different_hidden": 0,
+      "different_i32": 0,
+      "embedding_cosine_mean": 1.0,
+      "embedding_cosine_min": 0.9999999999999996,
+      "hidden_f32_sha256": "c6b805d3286e5b5428ca08df1c961c5c1a00018a09dac207a9a7d8e6c24b362e",
+      "max_hidden_abs_error": 0.0,
+      "projection_i32_sha256": "46334da79756fbb51e449526b07c898f093761cf9dd9f14fe736ab7feab84f22",
+      "top1_changes": 0
+    },
+    "swapped": {
+      "different_hidden": 75890688,
+      "different_i32": 1290088168,
+      "different_i32_by_layer_qkv": [
+        [
+          75890030,
+          75890030,
+          0
+        ],
+        [
+          75889681,
+          75889718,
+          75875420
+        ],
+        [
+          75888715,
+          75888795,
+          75882890
+        ],
+        [
+          75889278,
+          75889261,
+          75883344
+        ],
+        [
+          75889817,
+          75889891,
+          75885711
+        ],
+        [
+          75890007,
+          75890058,
+          75885522
+        ]
+      ],
+      "embedding_cosine_mean": 0.13054708227782172,
+      "embedding_cosine_min": -0.08747141673566275,
+      "hidden_f32_sha256": "f9a192011decf54b8c11979a4a5ddebbf85a1dafa2f7bb0cd9bff13e9ace4e61",
+      "max_hidden_abs_error": 7.243013381958008,
+      "projection_i32_sha256": "565453790e04be6f0f1d60e1992435383b7ff0a82c3713450a9bb2b8921de27d",
+      "top1_changes": 2567
+    }
+  },
+  "versions": {
+    "jax": "0.8.2",
+    "jaxlib": "0.8.2",
+    "numpy": "2.3.5",
+    "onnx": "1.20.1",
+    "onnxruntime": "1.24.4",
+    "tokenizers": "0.22.2"
+  },
+  "workload": {
+    "batch": 16,
+    "batches": 193,
+    "boundary_tensors_checked_per_batch": 45,
+    "hidden_f32_per_variant": 75890688,
+    "input_rows": 3080,
+    "input_sha256": {
+      "attention_mask": "4c7591cfa6fcdf9e6908ad75540ba74a5f263dba80a757fcb0aa3f9104bc91a7",
+      "input_ids": "825fd9c9759280c6166db870c66f10ae5c176c249ab99bd95d44f5e07c8a1cc9",
+      "token_type_ids": "6ebeddb61c5af9538cea3a3a2143903842dc4eb5765884c049547541f494f75e"
+    },
+    "nonpad_tokens": 46355,
+    "ort_nodes": 975,
+    "ort_segments": [
+      30,
+      183,
+      149,
+      149,
+      149,
+      149,
+      148
+    ],
+    "padded_rows": 8,
+    "projection_i32_per_variant": 1366032384,
+    "replaced_nodes": 18,
+    "search_mode": "leave_one_out",
+    "search_queries": 3080,
+    "sequence": 64
+  }
+}

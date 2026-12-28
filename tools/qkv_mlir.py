@@ -35,6 +35,10 @@ def select(text, function):
     The surrounding graph is outside the fragment. Retain it, in generic
     MLIR form, for an exact comparison on both sides of the gate.
     """
+    # Resource blobs can live outside a function's printed body. This gate
+    # compares bodies independently, so reject modules with external resources.
+    require("dense_resource<" not in text and "{-#" not in text,
+            "resource-backed constants and metadata are unsupported")
     module = ir.Module.parse(text)
     require(module.operation.verify(), "MLIR verifier rejected the module")
     body = list(module.body.operations)

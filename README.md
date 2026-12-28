@@ -2,20 +2,40 @@
 
 [简体中文](README.zh-CN.md) · [How the proofs work](docs/model.md) · [CLI and CI](docs/validator.md)
 
-**Can we drop a transpose from attention without changing which values get
-multiplied?** This Lean 4 project checks static StableHLO rewrites, produces
+This Lean 4 project checks static StableHLO rewrites, produces
 coordinates for failures and emits Lean source certificates that the kernel
 can replay. It accepts JAX-exported MLIR pairs or JSON requests. Given one module,
 it can also propose a checked dot or convolution layout change, broadcast
 fusion, integer QKV packing or shard reduction.
 
-![A single nonzero key at row 1, depth 0 distinguishes axis 3 from axis 2. A type-correct fold can read row 0, depth 1 and return 0 instead of 1.](docs/attention-axis.svg)
+## Would packing three projections change the predicted intent?
+
+We replaced the 18 integer Q/K/V nodes of the released quantized
+**all-MiniLM-L6-v2** encoder. Seven ONNX Runtime segments exchange real
+activations with six JAX → StableHLO → XLA CPU projection calls. A
+well-typed query/key swap serves as a negative control.
+
+| BANKING77, 3,080 held-out queries | ONNX | XLA, three dots | XLA, one checked dot | Q/K swapped |
+| --- | ---: | ---: | ---: | ---: |
+| Changed integer projection values | 0 | 0 | **0** | 1,290,088,168 |
+| Changed intent predictions | 0 | 0 | **0** | 2,628 |
+| Correct predictions using fixed training centroids | 2,606 | 2,606 | **2,606** | 437 |
+
+All **1,366,032,384** integer results and the final hidden-state bytes
+matched the original graph in both correct runs. Lean proves the integer
+rewrite and its composition under explicit assumptions. The end-to-end
+results are measurements. With constant weights XLA produced one wider
+dot per layer and eliminated runtime concatenation.
+
+[Reproduce the model experiment](docs/minilm.md) · [Inspect the report](examples/minilm/banking77.json) · [Check the proof](examples/minilm/fused.lean) · [Replay the counterexample](examples/minilm/swapped.lean)
 
 [Pack signed-byte Q/K/V projections](docs/qkv.md) and check the exact
 slice offsets. A query/key swap has a Lean counterexample that both the
 StableHLO interpreter and XLA CPU reproduce.
 
 ## Verify Q Kᵀ in four commands
+
+![A single nonzero key at row 1, depth 0 distinguishes axis 3 from axis 2. A type-correct fold can read row 0, depth 1 and return 0 instead of 1.](docs/attention-axis.svg)
 
 With [Elan](https://github.com/leanprover/elan) installed, run the following.
 
@@ -213,6 +233,7 @@ numerical answer.
   emitted certificates using `decide +kernel`. No external Lean packages.
 - `python3 scripts/replay.py` rechecks public library theorem roots and
   dependencies together with the four-shard certificate using Nanoda.
+  It also independently exports and checks both MiniLM certificates.
 - `scripts/check.sh --all` adds [192 layout pairs](tests/differential.py),
   including 50 counterexamples replayed on one-hot inputs, and
   [24 multi-axis dot pairs](tests/dot_differential.py) in
@@ -220,11 +241,17 @@ numerical answer.
   It also checks [36 five-operation fusion paths](tests/test_fuse.py)
   and [30 reduction pairs](tools/replay_reduce.py). It checks
   [24 convolution layout triples](tests/test_conv.py) on JAX CPU and
-  compares both sides with independent integer results.
+  compares both sides with independent integer results. It also runs the
+  [QKV packing gate](tests/test_qkv.py) and its interpreter and XLA replays.
+- With [model dependencies](requirements-minilm.txt), `python3 tests/test_minilm.py`
+  checks the full partition on a local two-block graph without downloading
+  weights. The manual workflow's `banking77` option runs the public model.
 
 The handwritten semantics target [StableHLO 1.13.5](https://github.com/openxla/stablehlo/blob/v1.13.5/docs/spec.md).
-The supported static, unquantized fragments include `reshape`, `transpose`,
+The supported static fragments include `reshape`, `transpose`,
 `broadcast_in_dim`, the ordered operand paths of a terminal `dot_general`,
 leading-axis `concatenate` and `reduce` with selected exact operations,
-and dense 2-D `convolution` with a common evaluator. This project is
+integer projection packing with unit-stride `slice`, and dense 2-D
+`convolution` with a common evaluator. The projection model uses ordinary
+integer tensors. StableHLO quantized element types are outside its scope. This project is
 independent of OpenXLA.

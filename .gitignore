@@ -2,3 +2,10 @@
 /.venv/
 __pycache__/
 *.pyc
+*.onnx
+*.npz
+*.safetensors
+/minilm-run/
+/minilm-cache/
+*.weights.mlir
+*.weights.hlo

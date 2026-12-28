@@ -1,0 +1,159 @@
+{
+  "nodes": 975,
+  "segments": [
+    {
+      "nodes": 30,
+      "inputs": [
+        "input_ids",
+        "token_type_ids"
+      ],
+      "outputs": [
+        "/Gather_output_0",
+        "/embeddings/LayerNorm/Add_1_output_0",
+        "/embeddings/LayerNorm/Add_1_output_0_quantized",
+        "/embeddings/LayerNorm/Add_1_output_0_scale",
+        "/embeddings/LayerNorm/Add_1_output_0_zero_point"
+      ],
+      "sha256": "5156043b83d99bf3c6e5c9acd1d4849323bfe349a90578a8e383521965ecd4e2"
+    },
+    {
+      "nodes": 183,
+      "inputs": [
+        "/Gather_output_0",
+        "/embeddings/LayerNorm/Add_1_output_0",
+        "/embeddings/LayerNorm/Add_1_output_0_scale",
+        "/encoder/layer.0/attention/self/key/MatMul_output_0_output_quantized",
+        "/encoder/layer.0/attention/self/query/MatMul_output_0_output_quantized",
+        "/encoder/layer.0/attention/self/value/MatMul_output_0_output_quantized",
+        "attention_mask"
+      ],
+      "outputs": [
+        "/Where_1_output_0",
+        "/encoder/layer.0/output/LayerNorm/Add_1_output_0",
+        "/encoder/layer.0/output/LayerNorm/Add_1_output_0_quantized",
+        "/encoder/layer.0/output/LayerNorm/Add_1_output_0_scale",
+        "/encoder/layer.0/output/LayerNorm/Add_1_output_0_zero_point"
+      ],
+      "sha256": "7a241b36a29fc95b97781da197c816c5c51b4f9fb6908463f538db92e37dcd7d"
+    },
+    {
+      "nodes": 149,
+      "inputs": [
+        "/Where_1_output_0",
+        "/encoder/layer.0/output/LayerNorm/Add_1_output_0",
+        "/encoder/layer.0/output/LayerNorm/Add_1_output_0_scale",
+        "/encoder/layer.1/attention/self/key/MatMul_output_0_output_quantized",
+        "/encoder/layer.1/attention/self/query/MatMul_output_0_output_quantized",
+        "/encoder/layer.1/attention/self/value/MatMul_output_0_output_quantized"
+      ],
+      "outputs": [
+        "/encoder/layer.1/output/LayerNorm/Add_1_output_0",
+        "/encoder/layer.1/output/LayerNorm/Add_1_output_0_quantized",
+        "/encoder/layer.1/output/LayerNorm/Add_1_output_0_scale",
+        "/encoder/layer.1/output/LayerNorm/Add_1_output_0_zero_point"
+      ],
+      "sha256": "d47af6ec65a784709ed6d60a55a31b5d104c062defd151b5fba432be545a2d4a"
+    },
+    {
+      "nodes": 149,
+      "inputs": [
+        "/Where_1_output_0",
+        "/encoder/layer.1/output/LayerNorm/Add_1_output_0",
+        "/encoder/layer.1/output/LayerNorm/Add_1_output_0_scale",
+        "/encoder/layer.2/attention/self/key/MatMul_output_0_output_quantized",
+        "/encoder/layer.2/attention/self/query/MatMul_output_0_output_quantized",
+        "/encoder/layer.2/attention/self/value/MatMul_output_0_output_quantized"
+      ],
+      "outputs": [
+        "/encoder/layer.2/output/LayerNorm/Add_1_output_0",
+        "/encoder/layer.2/output/LayerNorm/Add_1_output_0_quantized",
+        "/encoder/layer.2/output/LayerNorm/Add_1_output_0_scale",
+        "/encoder/layer.2/output/LayerNorm/Add_1_output_0_zero_point"
+      ],
+      "sha256": "4f74011bd4a1c74edd6d0c51e0625dece94573dd01d0d03065c31a59a4f6a5d0"
+    },
+    {
+      "nodes": 149,
+      "inputs": [
+        "/Where_1_output_0",
+        "/encoder/layer.2/output/LayerNorm/Add_1_output_0",
+        "/encoder/layer.2/output/LayerNorm/Add_1_output_0_scale",
+        "/encoder/layer.3/attention/self/key/MatMul_output_0_output_quantized",
+        "/encoder/layer.3/attention/self/query/MatMul_output_0_output_quantized",
+        "/encoder/layer.3/attention/self/value/MatMul_output_0_output_quantized"
+      ],
+      "outputs": [
+        "/encoder/layer.3/output/LayerNorm/Add_1_output_0",
+        "/encoder/layer.3/output/LayerNorm/Add_1_output_0_quantized",
+        "/encoder/layer.3/output/LayerNorm/Add_1_output_0_scale",
+        "/encoder/layer.3/output/LayerNorm/Add_1_output_0_zero_point"
+      ],
+      "sha256": "db7490d6e9e2e0f11c18963f3f37288837dce07a3fc85734c0ffb49d2fa630cf"
+    },
+    {
+      "nodes": 149,
+      "inputs": [
+        "/Where_1_output_0",
+        "/encoder/layer.3/output/LayerNorm/Add_1_output_0",
+        "/encoder/layer.3/output/LayerNorm/Add_1_output_0_scale",
+        "/encoder/layer.4/attention/self/key/MatMul_output_0_output_quantized",
+        "/encoder/layer.4/attention/self/query/MatMul_output_0_output_quantized",
+        "/encoder/layer.4/attention/self/value/MatMul_output_0_output_quantized"
+      ],
+      "outputs": [
+        "/encoder/layer.4/output/LayerNorm/Add_1_output_0",
+        "/encoder/layer.4/output/LayerNorm/Add_1_output_0_quantized",
+        "/encoder/layer.4/output/LayerNorm/Add_1_output_0_scale",
+        "/encoder/layer.4/output/LayerNorm/Add_1_output_0_zero_point"
+      ],
+      "sha256": "31e30f25fa95ae9561d246830f8d79cb775d7278d80dfa478fc7e754137e778a"
+    },
+    {
+      "nodes": 148,
+      "inputs": [
+        "/Where_1_output_0",
+        "/encoder/layer.4/output/LayerNorm/Add_1_output_0",
+        "/encoder/layer.4/output/LayerNorm/Add_1_output_0_scale",
+        "/encoder/layer.5/attention/self/key/MatMul_output_0_output_quantized",
+        "/encoder/layer.5/attention/self/query/MatMul_output_0_output_quantized",
+        "/encoder/layer.5/attention/self/value/MatMul_output_0_output_quantized"
+      ],
+      "outputs": [
+        "last_hidden_state"
+      ],
+      "sha256": "228252e84cf590a7d2a059abac9b6acd2a2f8a7a9aa9105f920fe01f281afeac"
+    }
+  ],
+  "projections": [
+    [
+      "/encoder/layer.0/attention/self/query/MatMul_quant",
+      "/encoder/layer.0/attention/self/key/MatMul_quant",
+      "/encoder/layer.0/attention/self/value/MatMul_quant"
+    ],
+    [
+      "/encoder/layer.1/attention/self/query/MatMul_quant",
+      "/encoder/layer.1/attention/self/key/MatMul_quant",
+      "/encoder/layer.1/attention/self/value/MatMul_quant"
+    ],
+    [
+      "/encoder/layer.2/attention/self/query/MatMul_quant",
+      "/encoder/layer.2/attention/self/key/MatMul_quant",
+      "/encoder/layer.2/attention/self/value/MatMul_quant"
+    ],
+    [
+      "/encoder/layer.3/attention/self/query/MatMul_quant",
+      "/encoder/layer.3/attention/self/key/MatMul_quant",
+      "/encoder/layer.3/attention/self/value/MatMul_quant"
+    ],
+    [
+      "/encoder/layer.4/attention/self/query/MatMul_quant",
+      "/encoder/layer.4/attention/self/key/MatMul_quant",
+      "/encoder/layer.4/attention/self/value/MatMul_quant"
+    ],
+    [
+      "/encoder/layer.5/attention/self/query/MatMul_quant",
+      "/encoder/layer.5/attention/self/key/MatMul_quant",
+      "/encoder/layer.5/attention/self/value/MatMul_quant"
+    ]
+  ]
+}

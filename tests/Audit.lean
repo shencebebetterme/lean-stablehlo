@@ -67,6 +67,10 @@ import Lean
 #print axioms StableHLO.QKV.Request.fused_argument
 #print axioms StableHLO.QKV.Request.correct_iff
 #print axioms StableHLO.QKV.Request.correct_affine
+#print axioms StableHLO.QKV.Request.realizes_ordered
+#print axioms StableHLO.QKV.Request.CorrectAffine.kernel_eq
+#print axioms StableHLO.QKV.Request.CorrectAffine.in_context
+#print axioms StableHLO.QKV.MiniLM.preserved
 #print axioms StableHLO.QKV.MiniLM.checked
 #print axioms StableHLO.QKV.MiniLM.witness
 #print axioms StableHLO.QKV.MiniLM.rejected

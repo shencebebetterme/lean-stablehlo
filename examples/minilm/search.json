@@ -1,0 +1,22 @@
+{
+  "queries": [
+    "How can I get my money back after being billed twice?",
+    "My parcel is still on its way. Can I send it to my office instead?",
+    "How do I make sure an update won't erase my files?",
+    "The battery in my new phone runs out by lunchtime.",
+    "Can my colleague send invoices without seeing payroll?",
+    "I changed my number and can no longer sign in."
+  ],
+  "documents": [
+    "Request a refund for a duplicate charge on your statement.",
+    "Redirect a delivery to a different address before it arrives.",
+    "Create a full backup of your device before upgrading the operating system.",
+    "Troubleshoot rapid power drain on a mobile device.",
+    "Grant a team member limited access to the billing workspace.",
+    "Recover access to an account when verification codes go to an old phone.",
+    "Change the office address printed on all invoices.",
+    "Update the phone number displayed on your public contact page.",
+    "Check whether a new battery is covered by the warranty.",
+    "Permanently erase files from the recycle bin."
+  ]
+}
