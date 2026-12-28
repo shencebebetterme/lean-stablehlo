@@ -129,6 +129,9 @@ import Lean
 #print axioms StableHLO.Gather.Narrow.clean_eq
 #print axioms StableHLO.Gather.Request.lowered
 #print axioms StableHLO.Gather.Census.decode_eq
+#print axioms StableHLO.Gather.Census.affine_decode
+#print axioms StableHLO.Gather.Census.complete
+#print axioms StableHLO.Gather.Census.exact_iff
 #print axioms StableHLO.Gather.Census.measured
 #print axioms StableHLO.Gather.Census.scan_iff
 #print axioms StableHLO.Gather.Request.counted

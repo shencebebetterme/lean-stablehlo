@@ -195,6 +195,17 @@ then runs the extracted data predicate on the actual buffers using
 compiled Lean. A [four-term counterexample](../examples/gather/Saturation.lean)
 shows why a signed 16-bit pair saturation would violate the contract.
 
+[GatherNarrow](../StableHLO/GatherNarrow.lean) makes the saturating
+operation explicit. Two strided byte slices feed exact i32 products,
+a signed-word clamp, an arbitrary i32 addition tree and zero-point
+compensation. Both the ordered and packed layouts preserve affine
+semantics when the coefficient scan on the respective layout succeeds.
+[GatherCensus](../StableHLO/GatherCensus.lean) proves the converse.
+In this model, matching all physical window probes is equivalent to
+agreement for all U8 activations and zero points. Its decoder uses signed
+remainders and sums at most 130 windows. The [model experiment](census.md)
+compares both layouts to all 168 projections in one ONNX export.
+
 ## Trust boundary
 
 Lean checks theorems about these definitions. The library imports only Lean's

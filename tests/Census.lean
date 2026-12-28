@@ -35,3 +35,8 @@ example : Narrow.partialSum 255 255 (-128) 0 = -32640 := by decide +kernel
 example : 127 * Narrow.clip (255 * 129) + 128 * Narrow.clip (-255 * 129)
     - 255 * (-129) = 0 := by decide +kernel
 example : Census.decode 32768 = 254 ∧ Census.decode 127 = 1 := by decide +kernel
+
+example : ¬∀ (x : Fin 4 → UInt8) (z : UInt8),
+    Narrow.ideal x z (weight bank 4 0) = StableHLO.Projection.affine x z (weight bank 4 0) := by
+  rw [← Census.exact_iff _ (by decide +kernel)]
+  decide +kernel

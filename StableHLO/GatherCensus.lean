@@ -169,6 +169,45 @@ theorem zero_iff (w : Row d) : unsafeCount w = 0 ↔ Clean w := by
   rw [unsafeCount, (nonnegative _ (mark w) (by intro i; unfold mark; split <;> omega)).2]
   simp [mark, Lanes.safe_iff, Clean]
 
+/-- Exact U8×I8 projection outputs on the binary probe are multiples of 255. -/
+theorem affine_decode (select : Nat → Bool) (w : Row d) :
+    decode (affine (probe select) 255 w) = 0 := by
+  let f := fun i : Fin d => if select (i.val / 2) then (0 : Int) else -(w i).toInt
+  have each (i : Fin d) :
+      (((probe select i).toNat : Int) - ((255 : UInt8).toNat : Int)) * (w i).toInt = 255 * f i := by
+    simp only [probe, f]
+    split <;> simp <;> omega
+  have eq : affine (probe select) 255 w = 255 * (List.ofFn f).sum := by
+    rw [← sum_mul, affine]
+    simp only [each]
+    rfl
+  rw [decode_eq, eq]
+  omega
+
+/-- A finite set of byte probes characterizes exactness on every activation
+    and zero point. A nonzero count proves a real output discrepancy even
+    if some clipped terms cancel on the all-255 anchor. -/
+theorem complete (w : Row d) (even : d % 2 = 0) :
+    (∀ r : Fin (windows d), ideal (probe (active r.val)) 255 w =
+      affine (probe (active r.val)) 255 w) ↔
+    ∀ (x : Fin d → UInt8) (z : UInt8), ideal x z w = affine x z w := by
+  refine ⟨?_, fun h _ => h _ _⟩
+  intro probes x z
+  apply clean_eq even
+  rw [← zero_iff, ← covers]
+  simp only [probes, affine_decode]
+  exact zeros _
+
+theorem exact_iff (w : Row d) (even : d % 2 = 0) :
+    unsafeCount w = 0 ↔ ∀ (x : Fin d → UInt8) (z : UInt8), ideal x z w = affine x z w := by
+  constructor
+  · intro h x z
+    exact clean_eq even x z w ((zero_iff w).mp h)
+  · intro h
+    rw [← covers]
+    simp only [h, affine_decode]
+    exact zeros _
+
 def readout (w : Row d) (t : Fin (windows d) → Schedule Int) (r : Fin (windows d)) : Int :=
   decode (Narrow.execute 255 (t r) (columnSum w))
 
@@ -243,16 +282,22 @@ def Counted (r : Request) : Prop :=
     ∀ (bank : ByteArray) (results : Fin r.widths.sum → Int),
       bank.size = r.widths.sum * r.depth → Census.Observed r bank results →
       (∀ j, results j = Census.unsafeCount (weight bank r.depth j.val)) ∧
-      (r.scan .raw bank = true ↔ ∀ j, results j = 0)
+      (r.scan .raw bank = true ↔ ∀ j, results j = 0) ∧
+      ∀ j, results j = 0 ↔ ∀ (x : Fin r.depth → UInt8) (z : UInt8),
+        let w := weight bank r.depth j.val
+        Narrow.ideal x z w = Projection.affine x z w
 
 theorem counted (r : Request)
     (h : r.Formed ∧ r.depth % 2 = 0 ∧ r.frame = [1, 2 + Census.windows r.depth]) :
     r.Counted := by
   refine ⟨r.correct h.1, h.2.1, h.2.2, ?_⟩
   intro bank results size seen
-  refine ⟨?_, Census.scan_iff r h.1 h.2.1 _ size _ seen⟩
+  have eq (j : Fin r.widths.sum) : results j = Census.unsafeCount (weight bank r.depth j.val) := by
+    obtain ⟨t, u, rows, order, value⟩ := seen j
+    exact value.trans (Census.measured _ h.2.1 h.1.2.2.1 t rows u order).2.2
+  refine ⟨eq, Census.scan_iff r h.1 h.2.1 _ size _ seen, ?_⟩
   intro j
-  obtain ⟨t, u, rows, order, value⟩ := seen j
-  exact value.trans (Census.measured _ h.2.1 h.1.2.2.1 t rows u order).2.2
+  rw [eq]
+  exact Census.exact_iff _ h.2.1
 
 end StableHLO.Gather.Request

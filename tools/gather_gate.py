@@ -49,18 +49,22 @@ def proposal(spec):
                  shape((spec.total, spec.depth), np.int8), shape((spec.total,), np.int32)).encode()
 
 
+def preserve_metadata(original, target):
+    for old, new in ((original.operation, target.operation),
+                     (original.body.operations[0], target.body.operations[0])):
+        for key in list(new.attributes):
+            if key != "function_type":
+                del new.attributes[key]
+        for key in old.attributes:
+            if key not in ("function_type", "arg_attrs"):
+                new.attributes[key] = old.attributes[key]
+
+
 def translate(before, spec):
     with make_ir_context() as ctx:
         _, original, _ = read(before, ctx)
         _, target, ops = read(proposal(spec), ctx)
-        for old, new in ((original.operation, target.operation),
-                         (original.body.operations[0], target.body.operations[0])):
-            for key in list(new.attributes):
-                if key != "function_type":
-                    del new.attributes[key]
-            for key in old.attributes:
-                if key not in ("function_type", "arg_attrs"):
-                    new.attributes[key] = old.attributes[key]
+        preserve_metadata(original, target)
         if spec.precision == "omitted":
             for op in ops:
                 if op.operation.name == "stablehlo.dot_general" and "precision_config" in op.attributes:
@@ -84,13 +88,18 @@ def swaps(indices):
     return result
 
 
-def certificate(request, witness=None):
+def literal(request):
     # Only decimal integers are inserted into Lean syntax.
     moves = request["swaps"]
     groups = [str(moves[start:start+64]) for start in range(0, len(moves), 64)]
     changes = "[" + ",\n    ".join(groups) + "].flatten"
     data = ", ".join([str(list(request["frame"])), str(request["depth"]),
                       str(list(request["widths"])), str(list(request["starts"])), changes])
+    return data
+
+
+def certificate(request, witness=None):
+    data = literal(request)
     claim, method, arguments = "Correct", "correct", ""
     if witness:
         if witness["kind"] == "weight":

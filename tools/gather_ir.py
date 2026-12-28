@@ -53,9 +53,10 @@ def typed(value, shape, dtype):
     require(tensor(value.type) == (list(shape), dtype), f"expected {shape} x {dtype}")
 
 
-class Reader:
-    def __init__(self, data, ctx):
-        self.container, self.module, ops = read(data, ctx)
+class SSA:
+    """Shared, closed-world SSA walk for standalone projection and diagnostic programs."""
+    def __init__(self, data, ctx, read_module=read):
+        self.container, self.module, ops = read_module(data, ctx)
         self.fn = self.module.body.operations[0]
         if "arg_attrs" in self.fn.attributes:
             require(all(not len(entry) for entry in self.fn.attributes["arg_attrs"]),
@@ -63,16 +64,9 @@ class Reader:
         block = self.fn.body.blocks[0]
         self.args = list(block.arguments)
         self.outputs = list(list(block.operations)[-1].operands)
-        require(len(self.args) >= 3 and self.outputs, "expected activation, scalar zero point and weights")
-        self.x, self.z = self.args[:2]
-        shape, dtype = tensor(self.x.type)
-        require(len(shape) == 3 and dtype == "ui8" and shape[2] <= 65535, "expected u8[B,M,K], K ≤ 65535")
-        typed(self.z, (), "ui8")
-        self.frame, self.depth = tuple(shape[:2]), shape[2]
         require(all(len(op.results) == 1 for op in ops), "expected single-result SSA operations")
         self.ops = {op.result: op for op in ops}
         self.seen = set()
-        self.precision = None
 
     def metadata(self):
         def attrs(op):
@@ -100,6 +94,18 @@ class Reader:
         op = self.op(x, "broadcast_in_dim", shape, dtype)
         require(list(op.attributes["broadcast_dimensions"]) == axes, f"wrong broadcast axes, expected {axes}")
         return op.operands[0]
+
+
+class Reader(SSA):
+    def __init__(self, data, ctx, read_module=read):
+        super().__init__(data, ctx, read_module)
+        require(len(self.args) >= 3 and self.outputs, "expected activation, scalar zero point and weights")
+        self.x, self.z = self.args[:2]
+        shape, dtype = tensor(self.x.type)
+        require(len(shape) == 3 and dtype == "ui8" and shape[2] <= 65535, "expected u8[B,M,K], K ≤ 65535")
+        typed(self.z, (), "ui8")
+        self.frame, self.depth = tuple(shape[:2]), shape[2]
+        self.precision = None
 
     def gather(self, x):
         op = self.op(x, "gather", (*self.frame, self.depth), "ui8")
@@ -180,7 +186,7 @@ class Reader:
         return Spec(self.container, self.frame, self.depth, tuple(widths), indices,
                     self.precision, self.metadata())
 
-    def target(self, spec):
+    def output_slices(self, spec):
         require(self.container == spec.container and self.metadata() == spec.metadata,
                 "changed container, target version or metadata")
         require(len(self.args) == 4 and (self.frame, self.depth) == (spec.frame, spec.depth),
@@ -200,10 +206,15 @@ class Reader:
             packed = op.operands[0]
             starts.append(start[2])
         require(tuple(starts) == spec.starts, "changed output channel order")
+        return packed, tuple(starts)
+
+    def target(self, spec):
+        packed, starts = self.output_slices(spec)
+        weight, sums = self.args[2:]
         require(self.projection(packed, weight, spec.total, sums) == self.x, "target must consume the raw input")
         require(self.precision == spec.precision, "changed dot precision encoding")
         self.done()
-        return tuple(starts)
+        return starts
 
 
 def inspect(before, after=None):

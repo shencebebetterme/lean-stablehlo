@@ -30,6 +30,14 @@ lake env lean attention-optimized/certificate.lean
 
 [接入自己的图](docs/attention.zh-CN.md) · [重放证书](examples/attention/hoist.lean) · [改写前后的图](examples/attention/) · [Qwen 实测](examples/attention/qwen.json)
 
+## 一对乘积饱和，足以改变首词
+
+Qwen2.5 第 7 层的注意力输出投影含 **401,408 对权重，只有一对有风险**。输入 “How do you pronounce this word?”，单个 i32 从 −15,152 变成 −13,668。两个 CPU 编译器的首词均从 “The” 变成 “To”。在完整 ONNX 图中只替换这一个标量，逐位复现了全部 logits 与 48 个缓存张量。
+
+[逐对饱和改写工具](tools/lower_pairs.py)能拒绝危险的消除，或自动保留原 Gather。无需校准数据，编译后的解码器在 168 个投影中找出 **715 对**风险，修复后 **1,388,544 个**实测 i32 输出全部恢复。这里在图中显式模拟饱和，普通宽点积与参考一致。
+
+[无需权重的示例](docs/census.zh-CN.md) · [Qwen 实测](examples/census/qwen/summary.json) · [重放标量证明](examples/census/Intervention.lean) · [编译产物](examples/census/qwen/)
+
 ## 96 处激活 Gather 能否移入权重？
 
 在 **Qwen2.5-0.5B-Instruct INT8** 的全部 24 层上，XLA 和 IREE 分别执行原始与打包后的整数投影。
@@ -218,9 +226,9 @@ python tools/replay_conv.py
 ## 证明与测试
 
 - `scripts/check.sh` 用 Lean 4.35.0 和 Python 标准库完成构建、定理依赖审计、`leanchecker` 重放、命令行测试和具体证书的内核验证，无第三方 Lean 包依赖。
-- `python3 scripts/replay.py` 用独立内核 Nanoda 检查公开定理、传递依赖和四分片校准证书，并独立导出重放 MiniLM 两份证书、GQA 七份证书、注意力图五份证书和 Gather 七份证书，含具体数值与部署反例。
+- `python3 scripts/replay.py` 用独立内核 Nanoda 检查公开定理、传递依赖和四分片校准证书，并独立导出重放 MiniLM 两份证书、GQA 七份证书、注意力图五份证书、Gather 七份证书和逐对饱和检测七份证书，含具体数值与部署反例。
 - `scripts/check.sh --all` 增加 [192 对布局模块](tests/differential.py) 的参考解释器差分测试，含 50 个可用单点输入复现的反例，以及 [24 对多轴点积模块](tests/dot_differential.py)、[36 条五算子融合路径](tests/test_fuse.py) 和 [30 对归约图](tools/replay_reduce.py)，并在 JAX CPU 上编译执行小规模改写前后模块。还会运行 [QKV 合并测试](tests/test_qkv.py)、[GQA 检查](tests/test_gqa.py)、[整图校验测试](tests/test_attention.py)、解释器和 XLA 对照。
-- 安装 [IREE 依赖](requirements-iree.txt)后，CI 在 XLA 和 IREE CPU 上编译三种格式的注意力图和 Gather 示例。
+- 安装 [IREE 依赖](requirements-iree.txt)后，CI 在 XLA 和 IREE CPU 上编译三种格式的注意力图、Gather 示例与逐对饱和检测。
 - 安装[模型依赖](requirements-minilm.txt)后运行 `python3 tests/test_minilm.py` 和 `python3 tests/test_qwen.py`，用本地两层网络检查分图、替换和核验流程，无需下载模型。`python3 tests/test_qwen_gather.py` 还会覆盖四组整数投影并重查剥离参数的真实模块。手动工作流的 `banking77` 和 `qwen` 选项可运行公开模型。
 
 模型手工对应 [StableHLO 1.13.5 规范](https://github.com/openxla/stablehlo/blob/v1.13.5/docs/spec.md)。当前范围包括静态、非量化的 `reshape`、`transpose`、`broadcast_in_dim`，末端 `dot_general` 的有序操作数访问，首轴上的 `concatenate` 和部分精确 `reduce` 运算，使用单位步幅 `slice` 的整数投影合并、这些投影之前的末轴置换 `gather`、`dynamic_update_slice` 的缓存更新、分组注意力操作数，以及使用相同求值规则的稠密二维 `convolution`。投影使用普通整数张量，尚不支持 StableHLO 量化元素类型。这是独立项目，与 OpenXLA 无隶属关系。

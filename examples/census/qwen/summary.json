@@ -1,0 +1,487 @@
+{
+  "revision": "22942cb7d7ba4cc81bb4673549ca4d4614469b5e",
+  "stock_sha256": "41834041ab1b29eff9fc592f1a29a1844133aea35832ea9fa91682be13016100",
+  "ordered_sha256": "f61d60c24759a3e10e814e873fc44601f9364bf41fc06cec486ac2285a127ef6",
+  "environment": {
+    "cpu": "AMD EPYC 9654 96-Core Processor",
+    "python": "3.13.2",
+    "jax": "0.8.2",
+    "jaxlib": "0.8.2",
+    "onnx": "1.20.1",
+    "onnxruntime": "1.24.4",
+    "numpy": "2.3.5",
+    "tokenizers": "0.22.2",
+    "iree-base-compiler": "3.15.0",
+    "iree-base-runtime": "3.15.0"
+  },
+  "census": {
+    "quantizers": {
+      "896": {
+        "rows": 4,
+        "scale": 1,
+        "zero": 255,
+        "f32_sha256": "c09c758b3f070004fe0e53cb0bc366435a307691a3af054f090ebe6fcad55daa",
+        "u8_sha256": "5d1c03196d06f4033836113c0111cb1a2bb3822b4409305b32027868fb012c0d"
+      },
+      "4864": {
+        "rows": 12,
+        "scale": 1,
+        "zero": 255,
+        "f32_sha256": "8d9a722bc8e3b76c257a426baf09519c05478d11516834beacc498038852008e",
+        "u8_sha256": "8fa15b9e6af65df3ce091bd3717cf41d35f6d73efd6c993603c13d62fb358849"
+      }
+    },
+    "groups": 96,
+    "projections": 168,
+    "columns": 304128,
+    "pairs": 178913280,
+    "selection": {
+      "ordered": 76,
+      "packed": 20
+    },
+    "engines": {
+      "xla": {
+        "sha256": {
+          "source": "c6caa4d88175b85a994b9564947d743985d4e605e028386001721e1a8c796f73",
+          "wide": "c6caa4d88175b85a994b9564947d743985d4e605e028386001721e1a8c796f73",
+          "packed": "9ddec4f9fbbadf0d90da0d9adfbe20141c4e2e8c0a4775afecf72de4911a1920",
+          "ordered": "8f962adf3f1ef2c4a7988565487f45d2967e2876e501aecb5b3dc2c5c7dba129",
+          "same_input_ordered": "c6caa4d88175b85a994b9564947d743985d4e605e028386001721e1a8c796f73",
+          "auto": "c6caa4d88175b85a994b9564947d743985d4e605e028386001721e1a8c796f73"
+        },
+        "observed_sha256": "2396ed8cd713a1b4d51a92bceeb03582fa4cf856954b9bc38aa434ad96316a1f",
+        "output_elements": 1388544,
+        "packed_different": 1130,
+        "unsafe_pairs": {
+          "source": 0,
+          "wide": 0,
+          "packed": 715,
+          "ordered": 0
+        },
+        "affected_columns": 539,
+        "affected_projections": 123,
+        "max_per_column": 19,
+        "external_match": {
+          "wide": "wide",
+          "paired": "packed",
+          "host": "wide",
+          "host-opt": "wide",
+          "haswell": "packed",
+          "haswell-opt": "packed",
+          "dnnl": "packed",
+          "raw": "packed",
+          "observed.bin": "observed columns",
+          "incidents.json": "pair positions"
+        }
+      },
+      "iree": {
+        "sha256": {
+          "source": "c6caa4d88175b85a994b9564947d743985d4e605e028386001721e1a8c796f73",
+          "wide": "c6caa4d88175b85a994b9564947d743985d4e605e028386001721e1a8c796f73",
+          "packed": "9ddec4f9fbbadf0d90da0d9adfbe20141c4e2e8c0a4775afecf72de4911a1920",
+          "ordered": "8f962adf3f1ef2c4a7988565487f45d2967e2876e501aecb5b3dc2c5c7dba129",
+          "same_input_ordered": "c6caa4d88175b85a994b9564947d743985d4e605e028386001721e1a8c796f73",
+          "auto": "c6caa4d88175b85a994b9564947d743985d4e605e028386001721e1a8c796f73"
+        },
+        "observed_sha256": "2396ed8cd713a1b4d51a92bceeb03582fa4cf856954b9bc38aa434ad96316a1f",
+        "output_elements": 1388544,
+        "packed_different": 1130,
+        "unsafe_pairs": {
+          "source": 0,
+          "wide": 0,
+          "packed": 715,
+          "ordered": 0
+        },
+        "affected_columns": 539,
+        "affected_projections": 123,
+        "max_per_column": 19,
+        "external_match": {
+          "wide": "wide",
+          "paired": "packed",
+          "host": "wide",
+          "host-opt": "wide",
+          "haswell": "packed",
+          "haswell-opt": "packed",
+          "dnnl": "packed",
+          "raw": "packed",
+          "observed.bin": "observed columns",
+          "incidents.json": "pair positions"
+        }
+      }
+    }
+  },
+  "prompts": [
+    {
+      "question": "How do you pronounce this word?",
+      "prompt_tokens": 26,
+      "ordered_ids": [
+        785
+      ],
+      "runs": {
+        "xla_wide": {
+          "checked_tensors": 578,
+          "projection_elements": 7907328,
+          "prefill_logits": {
+            "elements": 3950336,
+            "bits_changed": 0,
+            "max_abs": 0.0
+          },
+          "projection_sha256": "4a55d358e9d4082d9feb6237ca6aa51b186c12224037a0f84b2c147151104404",
+          "ids": [
+            785
+          ],
+          "text": "The",
+          "trace_equal": true,
+          "first_token_difference": null
+        },
+        "xla_auto": {
+          "checked_tensors": 578,
+          "projection_elements": 7907328,
+          "prefill_logits": {
+            "elements": 3950336,
+            "bits_changed": 0,
+            "max_abs": 0.0
+          },
+          "projection_sha256": "4a55d358e9d4082d9feb6237ca6aa51b186c12224037a0f84b2c147151104404",
+          "ids": [
+            785
+          ],
+          "text": "The",
+          "trace_equal": true,
+          "first_token_difference": null
+        },
+        "xla_packed": {
+          "checked_tensors": 0,
+          "projection_elements": 7907328,
+          "prefill_logits": {
+            "elements": 3950336,
+            "bits_changed": 3950336,
+            "max_abs": 25.432861328125
+          },
+          "old_minus_new_logit": [
+            10.2540283203125,
+            -0.20122718811035156
+          ],
+          "projection_sha256": "821ecea5ceda36d073002adf14cfc9babf8ab8b102325515c34dd777d487b7a7",
+          "ids": [
+            16
+          ],
+          "text": "1",
+          "trace_equal": false,
+          "first_token_difference": 1
+        },
+        "xla_isolated": {
+          "checked_tensors": 0,
+          "projection_elements": 7907328,
+          "prefill_logits": {
+            "elements": 3950336,
+            "bits_changed": 3950336,
+            "max_abs": 8.830275535583496
+          },
+          "old_minus_new_logit": [
+            0.21158981323242188,
+            -0.3839530944824219
+          ],
+          "projection_sha256": "bae947fb21dbcefae64894e0560d10d1e10b6b2fa302f43f6c4a747c87e1b2ea",
+          "ids": [
+            1249
+          ],
+          "text": "To",
+          "trace_equal": false,
+          "first_token_difference": 1
+        },
+        "iree_wide": {
+          "checked_tensors": 578,
+          "projection_elements": 7907328,
+          "prefill_logits": {
+            "elements": 3950336,
+            "bits_changed": 0,
+            "max_abs": 0.0
+          },
+          "projection_sha256": "4a55d358e9d4082d9feb6237ca6aa51b186c12224037a0f84b2c147151104404",
+          "ids": [
+            785
+          ],
+          "text": "The",
+          "trace_equal": true,
+          "first_token_difference": null
+        },
+        "iree_auto": {
+          "checked_tensors": 578,
+          "projection_elements": 7907328,
+          "prefill_logits": {
+            "elements": 3950336,
+            "bits_changed": 0,
+            "max_abs": 0.0
+          },
+          "projection_sha256": "4a55d358e9d4082d9feb6237ca6aa51b186c12224037a0f84b2c147151104404",
+          "ids": [
+            785
+          ],
+          "text": "The",
+          "trace_equal": true,
+          "first_token_difference": null
+        },
+        "iree_packed": {
+          "checked_tensors": 0,
+          "projection_elements": 7907328,
+          "prefill_logits": {
+            "elements": 3950336,
+            "bits_changed": 3950336,
+            "max_abs": 25.432861328125
+          },
+          "old_minus_new_logit": [
+            10.2540283203125,
+            -0.20122718811035156
+          ],
+          "projection_sha256": "821ecea5ceda36d073002adf14cfc9babf8ab8b102325515c34dd777d487b7a7",
+          "ids": [
+            16
+          ],
+          "text": "1",
+          "trace_equal": false,
+          "first_token_difference": 1
+        },
+        "iree_isolated": {
+          "checked_tensors": 0,
+          "projection_elements": 7907328,
+          "prefill_logits": {
+            "elements": 3950336,
+            "bits_changed": 3950336,
+            "max_abs": 8.830275535583496
+          },
+          "old_minus_new_logit": [
+            0.21158981323242188,
+            -0.3839530944824219
+          ],
+          "projection_sha256": "bae947fb21dbcefae64894e0560d10d1e10b6b2fa302f43f6c4a747c87e1b2ea",
+          "ids": [
+            1249
+          ],
+          "text": "To",
+          "trace_equal": false,
+          "first_token_difference": 1
+        }
+      },
+      "witness": {
+        "zero": 156,
+        "weight_sum": 121,
+        "activation": [
+          155,
+          216
+        ],
+        "weights": [
+          -44,
+          -127
+        ],
+        "k": [
+          290,
+          291
+        ],
+        "pair": -34252,
+        "i16": -32768,
+        "wide": -15152,
+        "narrow": -13668,
+        "activation_sha256": "3230a52898d7ef6b5ed7ca25df26b2c6264fc482b9bb1dd712499228881e8ccf",
+        "coefficients_sha256": "ef91fff406a5cd189497d22647a5f544a20d5a376d1e87b83167a62d044a4365",
+        "static": {
+          "lanes": "raw",
+          "native_accepted": false,
+          "pairs": 401408,
+          "unsafe_pairs": 1,
+          "affected_rows": 1,
+          "first": {
+            "row": 490,
+            "port": 0,
+            "channel": 490,
+            "k": 290,
+            "weights": [
+              -44,
+              -127
+            ],
+            "u8": [
+              255,
+              255
+            ],
+            "exact": -43605,
+            "saturated": -32768
+          }
+        },
+        "name": "/model/layers.7/self_attn/o_proj/MatMul_output_0_output_quantized",
+        "index": [
+          0,
+          0,
+          490
+        ],
+        "changed": 1,
+        "elements": 23296,
+        "kernel_replay": true,
+        "full_operands_kernel_replay": true,
+        "scatter_controls": 2,
+        "full_outputs_checked_per_control": 49
+      }
+    },
+    {
+      "question": "What is the capital of France?",
+      "prompt_tokens": 26,
+      "ordered_ids": [
+        785,
+        6722,
+        315,
+        9625,
+        374,
+        12095,
+        13,
+        151645
+      ],
+      "runs": {
+        "xla_wide": {
+          "checked_tensors": 4624,
+          "projection_elements": 10036224,
+          "prefill_logits": {
+            "elements": 3950336,
+            "bits_changed": 0,
+            "max_abs": 0.0
+          },
+          "projection_sha256": "884e0652140c7b76d4a9db2e3233409f1a762c51e39c49e766d824fd062b1e4f",
+          "ids": [
+            785,
+            6722,
+            315,
+            9625,
+            374,
+            12095,
+            13,
+            151645
+          ],
+          "text": "The capital of France is Paris.",
+          "trace_equal": true,
+          "first_token_difference": null
+        },
+        "xla_auto": {
+          "checked_tensors": 4624,
+          "projection_elements": 10036224,
+          "prefill_logits": {
+            "elements": 3950336,
+            "bits_changed": 0,
+            "max_abs": 0.0
+          },
+          "projection_sha256": "884e0652140c7b76d4a9db2e3233409f1a762c51e39c49e766d824fd062b1e4f",
+          "ids": [
+            785,
+            6722,
+            315,
+            9625,
+            374,
+            12095,
+            13,
+            151645
+          ],
+          "text": "The capital of France is Paris.",
+          "trace_equal": true,
+          "first_token_difference": null
+        },
+        "xla_packed": {
+          "checked_tensors": 0,
+          "projection_elements": 10036224,
+          "prefill_logits": {
+            "elements": 3950336,
+            "bits_changed": 3950336,
+            "max_abs": 23.40534019470215
+          },
+          "projection_sha256": "ca3675afa6c73debfe15920a5aba8bc5df163f576577a27f5d9213ed20370300",
+          "ids": [
+            785,
+            6722,
+            315,
+            9625,
+            374,
+            279,
+            6722,
+            315
+          ],
+          "text": "The capital of France is the capital of",
+          "trace_equal": false,
+          "first_token_difference": 6
+        },
+        "iree_wide": {
+          "checked_tensors": 4624,
+          "projection_elements": 10036224,
+          "prefill_logits": {
+            "elements": 3950336,
+            "bits_changed": 0,
+            "max_abs": 0.0
+          },
+          "projection_sha256": "884e0652140c7b76d4a9db2e3233409f1a762c51e39c49e766d824fd062b1e4f",
+          "ids": [
+            785,
+            6722,
+            315,
+            9625,
+            374,
+            12095,
+            13,
+            151645
+          ],
+          "text": "The capital of France is Paris.",
+          "trace_equal": true,
+          "first_token_difference": null
+        },
+        "iree_auto": {
+          "checked_tensors": 4624,
+          "projection_elements": 10036224,
+          "prefill_logits": {
+            "elements": 3950336,
+            "bits_changed": 0,
+            "max_abs": 0.0
+          },
+          "projection_sha256": "884e0652140c7b76d4a9db2e3233409f1a762c51e39c49e766d824fd062b1e4f",
+          "ids": [
+            785,
+            6722,
+            315,
+            9625,
+            374,
+            12095,
+            13,
+            151645
+          ],
+          "text": "The capital of France is Paris.",
+          "trace_equal": true,
+          "first_token_difference": null
+        },
+        "iree_packed": {
+          "checked_tensors": 0,
+          "projection_elements": 10036224,
+          "prefill_logits": {
+            "elements": 3950336,
+            "bits_changed": 3950336,
+            "max_abs": 23.40534019470215
+          },
+          "projection_sha256": "ca3675afa6c73debfe15920a5aba8bc5df163f576577a27f5d9213ed20370300",
+          "ids": [
+            785,
+            6722,
+            315,
+            9625,
+            374,
+            279,
+            6722,
+            315
+          ],
+          "text": "The capital of France is the capital of",
+          "trace_equal": false,
+          "first_token_difference": 6
+        }
+      }
+    }
+  ],
+  "templates": 12,
+  "executables": 88,
+  "native_weight_checks": 288,
+  "graph": {
+    "segments": 97,
+    "retained_nodes": 3096,
+    "boundaries": 578
+  }
+}

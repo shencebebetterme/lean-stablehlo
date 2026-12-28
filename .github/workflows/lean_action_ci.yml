@@ -44,6 +44,11 @@ jobs:
           python3 tools/replay_roundoff.py --backend both
       - name: Validate Gather packing and execute both refused fixtures on XLA and IREE
         run: python3 tools/replay_gather.py --backend both
+      - name: Compile signed-word pair reductions and decode both physical banks
+        run: |
+          python3 tools/replay_census.py --backend both --out census-run
+          python3 tools/lower_pairs.py census-run/diagnostic/source.stablehlo --weights census-run/weights.npz --inputs census-run/inputs.npz --backend both --out census-repaired
+          python3 tests/test_qwen_census.py
       - name: Test the ONNX and XLA partition with a local two-block fixture
         run: python3 tests/test_minilm.py
       - name: Exercise Qwen cache, GQA products and scalar injections with a local model
@@ -64,3 +69,6 @@ jobs:
       - name: Rebuild the ordered Qwen graph and replace all 168 integer projections
         if: github.event_name == 'workflow_dispatch' && inputs.qwen
         run: python3 tools/replay_qwen_gather.py --backend both --out qwen-gather
+      - name: Locate Qwen pair saturation and check an isolated integer intervention
+        if: github.event_name == 'workflow_dispatch' && inputs.qwen
+        run: python3 tools/replay_qwen_census.py --backend both --prove-bytes --out qwen-census

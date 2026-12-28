@@ -234,6 +234,13 @@ in a digest-pinned order repair. Its offline test uses
 `python3 tests/test_qwen_gather.py` with the model dependencies.
 The optional adjacent-pair guard uses exit 3 for a local clipping witness.
 
+For a backend that explicitly clamps adjacent products to i16, the
+[pair lowering CLI](census.md) validates emitted slices, products, clamp
+and correction. Automatic mode keeps the activation Gather if the packed
+bank can clip. An independent output-only decoder counts the unsafe pairs.
+Use `python3 tools/replay_census.py --backend both` for a cancellation
+example that hides 255 clipping events on the all-255 row.
+
 ## Grouped-query attention
 
 [The cache and GQA gate](qwen.md#check-your-own-mlir) verifies the final

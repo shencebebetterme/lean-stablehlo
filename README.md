@@ -40,6 +40,22 @@ inputs the tool blocks publication on any bit difference by default.
 
 [Use your own module](docs/attention.md) · [Read the certificate](examples/attention/hoist.lean) · [Inspect the paired graphs](examples/attention/) · [Qwen measurements](examples/attention/qwen.json)
 
+## One clipped pair can change a generated word
+
+On Qwen2.5, layer 7's output projection has **one risky pair in
+401,408**. On “How do you pronounce this word?” it changed one i32 value
+from −15,152 to −13,668. The first token switched from “The” to “To”
+on both CPU compilers. Replacing only that scalar in the complete ONNX
+graph reproduced every logit and all 48 cache tensors.
+
+The [pair lowering tool](tools/lower_pairs.py) can refuse elimination
+or keep the original Gather automatically. A compiled decoder found
+**715** risky pairs across 168 projections without any calibration data.
+The repair recovered all **1,388,544** measured i32 outputs. These graphs
+explicitly model saturation. Ordinary wide dots matched the reference.
+
+[Run without weights](docs/census.md) · [Qwen results](examples/census/qwen/summary.json) · [Replay the changed scalar](examples/census/Intervention.lean) · [Compiled IR](examples/census/qwen/)
+
 ## Can 96 activation Gathers move into the weights?
 
 On **Qwen2.5-0.5B-Instruct INT8**, XLA and IREE each ran the ordered
@@ -306,8 +322,8 @@ numerical answer.
   emitted certificates using `decide +kernel`. No external Lean packages.
 - `python3 scripts/replay.py` rechecks public library theorem roots and
   dependencies together with the four-shard certificate using Nanoda.
-  Independent exports cover two MiniLM, seven GQA, five attention and
-  seven Gather certificates, including numerical and deployment counterexamples.
+  Independent exports cover two MiniLM, seven GQA, five attention,
+  seven Gather and seven census certificates, including numerical and deployment counterexamples.
 - `scripts/check.sh --all` adds [192 layout pairs](tests/differential.py),
   including 50 counterexamples replayed on one-hot inputs, and
   [24 multi-axis dot pairs](tests/dot_differential.py) in
@@ -317,10 +333,11 @@ numerical answer.
   [24 convolution layout triples](tests/test_conv.py) on JAX CPU and
   compares both sides with independent integer results. It also runs the
   [QKV packing gate](tests/test_qkv.py), [GQA checks](tests/test_gqa.py)
-  and their interpreter and XLA replays, plus [attention validation](tests/test_attention.py)
-  and [Gather program and data checks](tests/test_gather.py).
+  and their interpreter and XLA replays, plus [attention validation](tests/test_attention.py),
+  [Gather program and data checks](tests/test_gather.py) and
+  [all 65,536 signed weight pairs](tests/test_census.py) through XLA.
 - With [IREE dependencies](requirements-iree.txt), CI compiles all three
-  attention formats and the Gather examples on XLA and IREE CPU.
+  attention formats, Gather examples and the pair census on XLA and IREE CPU.
 - With [model dependencies](requirements-minilm.txt), `python3 tests/test_minilm.py`
   and `python3 tests/test_qwen.py` check local two-block graphs.
   `python3 tests/test_qwen_gather.py` adds four projection families and
@@ -332,7 +349,8 @@ The supported static fragments include `reshape`, `transpose`,
 `broadcast_in_dim`, the ordered operand paths of a terminal `dot_general`,
 leading-axis `concatenate` and `reduce` with selected exact operations,
 integer projection packing with unit-stride `slice`, bijective last-axis
-`gather` for these projections, cache updates via
+`gather`, saturating adjacent products and their signed-remainder decoder,
+cache updates via
 `dynamic_update_slice`, grouped attention operands and dense 2-D
 `convolution` with a common evaluator. The projection model uses ordinary
 integer tensors. StableHLO quantized element types are outside its scope. This project is

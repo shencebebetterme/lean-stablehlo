@@ -120,6 +120,12 @@ def main():
         print(f"Qwen Gather {module}: {result} (independent export)")
     result = verify("examples/census", "Intervention", ["corrected", "checked"])
     print(f"Census intervention: {result} (independent export)")
+    for module in ("packed", "ordered", "decoder"):
+        result = verify("examples/census", module, ["checked"])
+        print(f"Census {module}: {result} (independent export)")
+    for module in ("ordered", "decoder", "refused"):
+        result = verify("examples/census/qwen", module, ["checked"])
+        print(f"Qwen census {module}: {result} (independent export)")
 
 
 if __name__ == "__main__":

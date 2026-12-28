@@ -29,6 +29,7 @@ if [[ ${1:-} == --all ]]; then
     python3 tests/test_gqa.py
     python3 tests/test_attention.py
     python3 tests/test_gather.py
+    python3 tests/test_census.py
     python3 tests/differential.py
     python3 tests/dot_differential.py
     python3 tools/replay_qkt.py
@@ -38,4 +39,5 @@ if [[ ${1:-} == --all ]]; then
     python3 tools/replay_qkv.py
     python3 tools/replay_gqa.py
     python3 tools/replay_gather.py
+    python3 tools/replay_census.py
 fi
