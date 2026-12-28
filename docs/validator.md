@@ -213,3 +213,12 @@ injections from two axes to three and all six three-axis permutations.
 Each generated pair goes through the zero-budget validator and reference
 interpreter. Fault injection checks that a well-typed wrong proposal, an
 unknown result and failed kernel replay all suppress publication.
+
+## Integer projections and model integration
+
+[The QKV gate](qkv.md) has its own narrow grammar for three shared-input
+signed-byte dots. It emits a kernel-replayed theorem for both exact agreement
+and a bad channel slice. The [MiniLM runner](minilm.md) uses this gate
+inside the affine projection wrapper, checks actual ONNX partition boundaries
+and records the CPU compiler's optimized HLO. Its offline tests use
+`requirements-minilm.txt` and `python3 tests/test_minilm.py`.

@@ -44,6 +44,7 @@ flowchart LR
 2. 将 975 个节点中的 957 个保留在 [7 段 ONNX 子图](../examples/minilm/partition.json) 中。
    其间 6 处各有 3 个 `MatMulInteger`，共享同一 `DynamicQuantizeLinear` 的 u8 激活和标量零点。
    [提取器](../tools/minilm_graph.py) 读取官方 `[输入,输出]` 的 i8 权重，并验证逐通道权重零点全为零。
+   再用 NumPy int64 独立重算首批全部 7,077,888 个投影值，逐项复核 ONNX 结果。
 3. JAX 将原始三点积程序降为 StableHLO。[改写器](../tools/fuse_qkv.py) 生成候选，
    重新解析前后两份 MLIR，核对切片与返回值，调用 Lean 内核重放证明。
    错误图交换的是修正之前的 Q、K 原始点积，通道修正、缩放、偏置仍在各自原位。
@@ -99,7 +100,8 @@ python3 scripts/replay.py
 按小端行主序，逐批串接最终隐藏状态，原图和两份正确编译图的 SHA-256 均为
 `c6b805d3286e5b5428ca08df1c961c5c1a00018a09dac207a9a7d8e6c24b362e`。
 首层常量版在一台 AMD EPYC 9654 主机上绑定 8 个逻辑 CPU，预热 5 次后交替同步执行各 101 次，
-中位数分别为 2.180 ms 和 2.083 ms。输入已驻留在 CPU 设备，计时不含编译、传输和其余计算图，
+中位数从 2.542 ms 降至 2.466 ms，第 95 百分位从 2.909 ms 升至 3.191 ms。
+输入已驻留在 CPU 设备，计时不含编译、传输和其余计算图，
 无法据此推断端到端加速。
 
 ## 接入外部复核

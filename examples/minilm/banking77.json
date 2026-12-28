@@ -11,12 +11,12 @@
     "affinity_cpus": 8,
     "milliseconds": {
       "fused": {
-        "median": 2.08294,
-        "p95": 2.669223
+        "median": 2.465823,
+        "p95": 3.190866
       },
       "original": {
-        "median": 2.180388,
-        "p95": 2.720029
+        "median": 2.542038,
+        "p95": 2.909038
       }
     },
     "repeats": 101,
@@ -773,6 +773,7 @@
     "batch": 16,
     "batches": 193,
     "boundary_tensors_checked_per_batch": 45,
+    "first_batch_numpy_int64_checks": 7077888,
     "hidden_f32_per_variant": 75890688,
     "input_rows": 3080,
     "input_sha256": {

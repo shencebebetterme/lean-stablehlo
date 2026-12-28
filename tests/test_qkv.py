@@ -72,15 +72,28 @@ class FuseQKV(unittest.TestCase):
             compare(CPU(text)(*args), expected)
             compare(interpret(text, *args), expected)
 
-    def test_vector_and_overlapping_slice(self):
-        before = standalone((), 7, (8, 2, 2))
+    def test_overlap_witness_for_every_port(self):
+        widths = (8, 2, 2)
+        before = standalone((), 7, widths)
         target = fuse_qkv.propose(before)
-        wrong = verified(target.replace("[8:10]", "[7:9]"))
-        code, report, output, proof = fuse_qkv.checked_candidate(before, wrong)
-        self.assertEqual(code, 1)
-        self.assertIsNone(output)
-        self.assertEqual(report["witness"]["output_index"], [0])
-        self.assertIn("Different .key", proof)
+        edits = (("[0:8]", "[1:9]"), ("[8:10]", "[7:9]"), ("[10:12]", "[9:11]"))
+        for slot, (correct, shifted) in enumerate(edits):
+            wrong = verified(target.replace(correct, shifted))
+            code, report, output, proof = fuse_qkv.checked_candidate(before, wrong)
+            witness = report["witness"]
+            self.assertEqual(code, 1)
+            self.assertIsNone(output)
+            self.assertEqual(witness["output_index"], [0])
+            self.assertEqual(witness["port"], qkv_mlir.PORTS[slot])
+            self.assertIn(f"Different .{witness['port']}", proof)
+            x = np.zeros(7, np.int8)
+            weights = [np.zeros((n, 7), np.int8) for n in widths]
+            x[tuple(witness["activation_one"])] = 1
+            weights[slot][tuple(witness["weight_one"])] = 1
+            for text, expected in ((before, 1), (wrong, 0)):
+                actual = interpret(text, x, *weights)
+                compare(CPU(text)(x, *weights), actual)
+                self.assertEqual(actual[slot][0], expected)
 
     def test_static_bounds_and_types(self):
         src = standalone((2,), 4, (4, 4, 4))

@@ -66,6 +66,8 @@ flowchart LR
    [DynamicQuantizeLinear](https://onnx.ai/onnx/operators/onnx__DynamicQuantizeLinear.html)
    activation and scalar zero point. Read the actual `[input,output]`
    int8 weights and verify their per-output zero points are all zero.
+   Recompute all 7,077,888 first-batch projection values with NumPy int64
+   to check the ONNX result independently of both byte-dot backends.
 3. Lower a JAX projection to StableHLO. The [gate](../tools/fuse_qkv.py)
    proposes a replacement, verifies the serialized MLIR, re-extracts both
    programs and replays its Lean certificate. The gate never releases the
@@ -139,8 +141,9 @@ little-endian row-major streams.
 | Final hidden states, f32 | `c6b805d3286e5b5428ca08df1c961c5c1a00018a09dac207a9a7d8e6c24b362e` |
 
 The optional first-layer timing on one AMD EPYC 9654 host with affinity
-limited to eight logical CPUs had medians of 2.180 ms original and
-2.083 ms fused. The harness alternates order, warms up five times and
+limited to eight logical CPUs had medians of 2.542 ms original and
+2.466 ms fused. The 95th percentile rose from 2.909 to 3.191 ms.
+The harness alternates order, warms up five times and
 synchronizes 101 executions per variant with inputs resident on the CPU
 device. It excludes compilation, data transfers and the remaining graph.
 Absolute latency varies by machine and load. No end-to-end speedup follows

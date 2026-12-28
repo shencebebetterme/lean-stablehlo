@@ -90,11 +90,12 @@ class MiniLM(unittest.TestCase):
                          len(model.graph.node))
         feed = {"x": np.linspace(-0.3, 0.4, 24, dtype=np.float32).reshape(2, 3, 4)}
         reference = partition.reference(feed)
-        for site in partition.sites:
-            u, z, *weights = site.args(reference)
-            for name, w in zip(site.outputs, weights, strict=True):
-                expected = ((u.astype(np.int64) - z) @ w.T).astype(np.int32)
-                exact(name, reference[name], expected)
+        self.assertEqual(partition.check_integers(reference), 2 * 3 * 2 * 3 * 4)
+        query = partition.sites[0].outputs[0]
+        altered = {**reference, query: reference[query].copy()}
+        altered[query].flat[0] += 1
+        with self.assertRaisesRegex(ValueError, "NumPy int64 reference"):
+            partition.check_integers(altered)
         for freeze in (False, True):
             sites = partition.sites if freeze else partition.sites[:1]
             compiled = [compile_graphs(s.args(reference), freeze) for s in sites]

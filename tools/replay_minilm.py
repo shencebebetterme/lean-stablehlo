@@ -171,6 +171,7 @@ def evaluate(args, partition, feed, query_count):
     batches = inputs.batches(feed, batch)
     first = next(batches)
     ref = partition.reference(first)
+    oracle_count = partition.check_integers(ref)
     site = partition.sites[0]
     sample = site.sample(ref)
     if args.sample:
@@ -220,6 +221,7 @@ def evaluate(args, partition, feed, query_count):
         "projection_i32_per_variant": hidden_elements * len(partition.sites) * 3,
         "hidden_f32_per_variant": hidden_elements,
         "boundary_tensors_checked_per_batch": len(ref),
+        "first_batch_numpy_int64_checks": oracle_count,
     }
     report["first_query"] = {
         "name": str(sample["node"]), "activation_zero": int(sample["a_zero"]),

@@ -41,7 +41,7 @@ return operands. Give the activation and query weight a single 1 at the
 origin and set everything else to 0. The query at the origin is 1 in the
 source and 0 in this target. A similar witness works for any incorrect
 slice start, including overlaps. Both the StableHLO interpreter and XLA CPU
-reproduce the witness in a small graph.
+reproduce the witness for all three ports, including unequal widths.
 
 | Exit | Meaning | Standard output | With `--emit-lean` |
 | --- | --- | --- | --- |

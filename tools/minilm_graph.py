@@ -205,6 +205,18 @@ class Partition:
         exact("instrumented hidden state", values["last_hidden_state"], hidden)
         return values
 
+    def check_integers(self, reference):
+        """Check all first-batch dot results without relying on either byte-dot backend."""
+        count = 0
+        for site in self.sites:
+            u, zero, *weights = site.args(reference)
+            centered = u.astype(np.int64) - int(zero)
+            for name, w in zip(site.outputs, weights, strict=True):
+                expected = centered @ w.astype(np.int64).T
+                exact(f"NumPy int64 reference for {name}", reference[name].astype(np.int64), expected)
+                count += expected.size
+        return count
+
     def execute(self, feed, project, reference=None):
         """Feed actual XLA outputs back into the following ORT segment."""
         state = dict(feed)
