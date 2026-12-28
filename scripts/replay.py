@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independently replay public library roots, calibration and two MiniLM certificates."""
+"""Independently replay public library roots, calibration, MiniLM and GQA certificates."""
 
 import json
 import os
@@ -96,6 +96,10 @@ def main():
     for module, extra in (("fused", "preserved"), ("swapped", "rejected")):
         result = verify("examples/minilm", module, ["checked", extra])
         print(f"MiniLM {module}: {result} (independent export)")
+    for module in ("cache_incremental", "cache_tiled", "product_grouped", "product_tiled"):
+        requested = ["checked", "rejected"] if module.endswith("_tiled") else ["checked"]
+        result = verify("examples/gqa", module, requested)
+        print(f"GQA {module}: {result} (independent export)")
 
 
 if __name__ == "__main__":
