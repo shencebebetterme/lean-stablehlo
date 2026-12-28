@@ -60,6 +60,15 @@ class Mlir(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "precision_config changed"):
             check_mlir.request(before, after)
 
+    def test_dot_requires_two_explicit_precision_entries(self):
+        for config in ("[HIGHEST]", "[]"):
+            text = read("qkt_wrong_before").replace("[DEFAULT, DEFAULT]", config)
+            with self.subTest(config=config), self.assertRaisesRegex(ValueError, "one entry per operand"):
+                check_mlir.extract(text)
+        # An omitted optional field continues to use the dialect default.
+        default = read("qkt_before").replace(", precision = [DEFAULT, DEFAULT]", "")
+        self.assertIsInstance(check_mlir.extract(default), check_mlir.DotFunction)
+
     def test_cpu_execution(self):
         # The 2^31-element example is lowered abstractly. Execute a smaller instance.
         x = np.arange(49, dtype=np.float16).reshape(7, 7)

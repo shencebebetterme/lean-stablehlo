@@ -41,6 +41,9 @@ The first argument must feed the left operand, the second the right operand.
 Every operation must belong to the chain. The reader rejects unsupported
 operations, extra uses, tensor encodings, dynamic shapes, quantized metadata,
 unsupported attributes, different input types and changed dot precision.
+An explicit precision list needs one entry per operand, as required by
+[StableHLO 1.13.5 dot_general C11](https://github.com/openxla/stablehlo/blob/v1.13.5/docs/spec.md#dot_general).
+The importer checks this even when the MLIR verifier accepts a shorter list.
 It permits single-device JAX partition/replica metadata and result labels.
 The dtype allowlist is in [check_mlir.py](../tools/check_mlir.py).
 

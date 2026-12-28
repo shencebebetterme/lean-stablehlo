@@ -116,7 +116,12 @@ def dot_plan(dot, current, paths, signatures):
     keys = set(dot.attributes)
     require(keys in ({"dot_dimension_numbers"}, {"dot_dimension_numbers", "precision_config"}),
             "unsupported dot attributes (including explicit dot algorithms)")
-    precision = str(dot.attributes["precision_config"]) if "precision_config" in keys else None
+    precision = None
+    if "precision_config" in keys:
+        config = dot.attributes["precision_config"]
+        # StableHLO 1.13.5 dot_general C11 is stricter than this MLIR verifier.
+        require(len(config) == 2, "precision_config must have one entry per operand")
+        precision = str(config)
     numbers = stablehlo.DotDimensionNumbers(dot.attributes["dot_dimension_numbers"])
     plan = {
         "lhs": {
