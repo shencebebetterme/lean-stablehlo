@@ -1,0 +1,10 @@
+name = "lean-stablehlo"
+version = "0.1.0"
+defaultTargets = ["StableHLO"]
+
+[leanOptions]
+autoImplicit = false
+warningAsError = true
+
+[[lean_lib]]
+name = "StableHLO"

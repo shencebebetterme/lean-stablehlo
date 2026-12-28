@@ -1,0 +1,34 @@
+import StableHLO
+import Lean
+
+#print axioms StableHLO.Index.encode_lt_iff_lex
+#print axioms StableHLO.Index.decode_encode
+#print axioms StableHLO.Index.encode_decode
+#print axioms StableHLO.reshape_reshape
+#print axioms StableHLO.transpose_inverse
+#print axioms StableHLO.transpose_broadcast
+#print axioms StableHLO.Broadcast.witness_none_iff
+#print axioms StableHLO.Path.normalize_sound
+#print axioms StableHLO.Path.check_equivalent
+#print axioms StableHLO.Path.check_different
+#print axioms StableHLO.Path.check_complete_within_limit
+
+open Lean Elab Command
+
+/- Check the transitive axioms of all library theorems (including private
+helpers and generated lemmas). An additional axiom fails the build. -/
+run_cmd do
+  let env ← getEnv
+  let allowed := [``propext, ``Classical.choice, ``Quot.sound]
+  let mut count : Nat := 0
+  for (name, info) in env.constants do
+    unless info.isTheorem || info.isAxiom do continue
+    let some idx := env.getModuleIdxFor? name | continue
+    unless (`StableHLO).isPrefixOf env.header.moduleNames[idx.toNat]! do continue
+    if info.isAxiom then throwError "library declares axiom {name}"
+    let deps ← liftCoreM (collectAxioms name)
+    for dep in deps do
+      unless allowed.contains dep do throwError "unexpected dependency {dep} in {name}"
+    count := count + 1
+  if count == 0 then throwError "library was not audited"
+  logInfo m!"Checked dependencies of {count} library theorem declarations (including generated lemmas)."
