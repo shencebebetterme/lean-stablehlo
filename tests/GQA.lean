@@ -1,3 +1,5 @@
+import StableHLO.Binary32
+import StableHLO.Intervention
 import StableHLO.GQAExample
 
 open StableHLO.GQA StableHLO.KVCache
@@ -32,3 +34,21 @@ example : ¬({ multiQuery with capacity := 2147483648 }).Formed := by decide +ke
 example : (Qwen.cache 26 .tiled).Different := (Qwen.cache 26 .tiled).different (by decide +kernel)
 def badDot := { Qwen.scores 1 27 with layout := Route.tiled }
 example : ¬badDot.SameInputs := (badDot.mismatch (by decide +kernel)).refutes
+
+-- A repeated label in the interior need not form a monotone interval.
+example :
+    StableHLO.Intervention.seek (fun i => [785, 40, 785, 1249][i]?.getD 0) 0 3 = 0 :=
+  by decide +kernel
+
+namespace StableHLO.Binary32
+example : units 0 = 0 ∧ units 0x80000000 = 0 ∧ units 1 = 1 ∧ units 0x80000001 = -1 :=
+  by decide +kernel
+example : units 0x007fffff + 1 = units 0x00800000 ∧
+    units 0x3f800000 = 2 ^ 149 ∧ units 0xbf800000 = -(2 ^ 149) := by decide +kernel
+example : Finite 0x7f7fffff ∧ Finite 0xff7fffff ∧ ¬Finite 0x7f800000 ∧
+    ¬Finite 0xff800000 ∧ ¬Finite 0x7fc00000 ∧ ¬Finite 0x100000000 := by decide +kernel
+-- The exact midpoint is outside both strict certificates.
+example : ¬Inside (3 * 2 ^ 148) 1 ∧ ¬Inside (3 * 2 ^ 148) 2 := by decide +kernel
+example : (Sample.mk [(0x3f800000, 0x3f800000)] 1 1 0x3f800000).Correct :=
+  Sample.correct _ (by decide +kernel)
+end StableHLO.Binary32

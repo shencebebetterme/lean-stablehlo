@@ -94,6 +94,12 @@ import Lean
 #print axioms StableHLO.GQA.Qwen.decode
 #print axioms StableHLO.GQA.Qwen.both_products
 #print axioms StableHLO.GQA.Qwen.wrong_heads
+#print axioms StableHLO.Intervention.seek_spec
+#print axioms StableHLO.Intervention.neighbors
+#print axioms StableHLO.Intervention.isolate
+#print axioms StableHLO.Binary32.magnitude_strict
+#print axioms StableHLO.Binary32.Inside.nearest
+#print axioms StableHLO.Binary32.Sample.correct
 
 open Lean Elab Command
 
