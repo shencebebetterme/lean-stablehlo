@@ -43,6 +43,25 @@ def integer_oracle(x, w, stride, padding, dilation):
     return out.astype(np.float32)
 
 
+def swapped_result(before, after, x, w, expected):
+    """Exchange equal output dimensions in the candidate without changing its type."""
+    token = "->[b, f, 0, 1]"
+    require(after.count(token) == 1, "expected the folded image-stem output in NCHW")
+    wrong = after.replace(token, "->[b, f, 1, 0]")
+    code, refused, emitted, proof = checked_pair(before, wrong)
+    require(code == 1 and proof is emitted is None and refused["same_geometry"],
+            "expected rejection of a shape-correct output-axis swap")
+    # Execute this deliberately bad local module only for the negative control.
+    changed = run_cpu(wrong, x, w)
+    np.testing.assert_array_equal(changed, expected.swapaxes(2, 3), strict=True)
+    count = int(np.count_nonzero(changed != expected))
+    coordinate = (0, 0, 0, 1)
+    values = [int(tensor[coordinate]) for tensor in (expected, changed)]
+    require(count == 790906 and values == [30, 40], "unexpected image-stem counterexample")
+    return {"refused": refused, "input_seed": 930, "changed_outputs": count,
+            "coordinate": coordinate, "expected_and_wrong": values}
+
+
 def ordinary(before, spec, interpreter, *, stem=None):
     rng = np.random.default_rng(930)
     x, w = (rng.integers(-3, 4, size=shape).astype(np.float32) for shape in spec[:2])
@@ -62,6 +81,8 @@ def ordinary(before, spec, interpreter, *, stem=None):
     for module in (before, after):
         actual = execute(module, x, w) if interpreter else run_cpu(module, x, w)
         np.testing.assert_array_equal(actual, expected, strict=True)
+    if stem is not None:
+        report["swapped_output_axes"] = swapped_result(before, after, x, w, expected)
     return {**report, "cpu_values_per_module": int(expected.size),
             "interpreter_values_per_module": int(expected.size) if interpreter else 0}
 

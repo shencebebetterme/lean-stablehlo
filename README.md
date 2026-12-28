@@ -173,7 +173,9 @@ three transposes into the convolution dimension numbers. The
 [checked certificate](StableHLO/ConvStem.lean) preserves **118,013,952**
 ordered pairs, including padding. Both serialized graphs agree with an
 independent int64 calculation at **802,816** output positions on the test
-input.
+input. An intentional swap of the two 112-wide output axes also passes
+type checking. Lean rejects it. The same synthetic sample changes at
+**790,906 positions**, including `[0,0,0,1]` where 30 becomes 40.
 
 ```sh
 python tools/fold_conv.py examples/mlir/conv_stem.mlir

@@ -32,6 +32,15 @@ stride 2 and padding 3. Its output has `1×64×112×112` entries. Each receives
 backend may already fuse transposes or choose a different physical layout.
 No allocation, latency or throughput saving is assumed.
 
+The same image stem also tests an output-axis error. Both spatial extents
+are 112. Swapping them in the folded dimension numbers still passes the
+MLIR verifier. Lean rejects this pair. On the synthetic input and filters
+from `np.random.default_rng(930)`, JAX CPU returns **40 instead of 30** at
+`[0,0,0,1]`. Exactly **790,906 of 802,816** entries differ from the intended
+result. The test independently checks the entire wrong output against
+the transposed integer oracle. This count describes one deterministic
+input and filter pair. It cannot predict how often a deployed model fails.
+
 ## A candidate supplied by another compiler
 
 ```sh
