@@ -7,9 +7,13 @@ multiplied?** This Lean 4 project checks static StableHLO rewrites, produces
 coordinates for failures and emits Lean source certificates that the kernel
 can replay. It accepts JAX-exported MLIR pairs or JSON requests. Given one module,
 it can also propose a checked dot or convolution layout change, broadcast
-fusion or shard reduction.
+fusion, integer QKV packing or shard reduction.
 
 ![A single nonzero key at row 1, depth 0 distinguishes axis 3 from axis 2. A type-correct fold can read row 0, depth 1 and return 0 instead of 1.](docs/attention-axis.svg)
+
+[Pack signed-byte Q/K/V projections](docs/qkv.md) and check the exact
+slice offsets. A query/key swap has a Lean counterexample that both the
+StableHLO interpreter and XLA CPU reproduce.
 
 ## Verify Q Kᵀ in four commands
 
