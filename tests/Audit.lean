@@ -75,6 +75,26 @@ import Lean
 #print axioms StableHLO.QKV.MiniLM.witness
 #print axioms StableHLO.QKV.MiniLM.rejected
 
+#print axioms StableHLO.KVCache.adjusted_exact
+#print axioms StableHLO.KVCache.read_update
+#print axioms StableHLO.KVCache.clamp_overwrites
+#print axioms StableHLO.KVCache.Represents.append
+#print axioms StableHLO.KVCache.State.Valid.trace
+#print axioms StableHLO.GQA.reshape_head
+#print axioms StableHLO.GQA.reshape_merge
+#print axioms StableHLO.GQA.expand_grouped
+#print axioms StableHLO.GQA.expand_tiled
+#print axioms StableHLO.GQA.Route.compatible_iff
+#print axioms StableHLO.GQA.CacheRequest.correct_iff
+#print axioms StableHLO.GQA.CacheRequest.trace
+#print axioms StableHLO.GQA.Ranked.argument
+#print axioms StableHLO.GQA.DotRequest.same_iff
+#print axioms StableHLO.GQA.DotRequest.SameInputs.evaluate
+#print axioms StableHLO.GQA.Qwen.prefill
+#print axioms StableHLO.GQA.Qwen.decode
+#print axioms StableHLO.GQA.Qwen.both_products
+#print axioms StableHLO.GQA.Qwen.wrong_heads
+
 open Lean Elab Command
 
 /- Check the transitive axioms of all library theorems (including private
