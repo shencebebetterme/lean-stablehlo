@@ -34,6 +34,23 @@ import Lean
 #print axioms StableHLO.Path.fuse_in_context
 #print axioms StableHLO.Path.fuse_shorter
 
+#print axioms StableHLO.Reduction.Shard.append_left
+#print axioms StableHLO.Reduction.Shard.append_right
+#print axioms StableHLO.Reduction.Shard.column_concatenate
+#print axioms StableHLO.Reduction.Reducer.split
+#print axioms StableHLO.Reduction.Reducer.reordered
+#print axioms StableHLO.Reduction.Schedule.eval_eq
+#print axioms StableHLO.Reduction.Schedule.split
+#print axioms StableHLO.Reduction.Schedule.machine_eq
+#print axioms StableHLO.Reduction.Sum.bounds
+#print axioms StableHLO.Reduction.Sum.exact
+#print axioms StableHLO.Reduction.Sum.sharp
+#print axioms StableHLO.Reduction.Kind.comm
+#print axioms StableHLO.Reduction.Kind.exact
+#print axioms StableHLO.Reduction.Plan.uses_once
+#print axioms StableHLO.Reduction.Request.schedules_exist
+#print axioms StableHLO.Reduction.Request.correct
+
 open Lean Elab Command
 
 /- Check the transitive axioms of all library theorems (including private
