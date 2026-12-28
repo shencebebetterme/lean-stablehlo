@@ -15,6 +15,7 @@ import numpy as np
 
 from check_mlir import ROOT, require
 from fold_gqa import checked_candidate
+from gqa_score import sample
 from replay_qkv import CPU, compare, interpret, lower
 
 
@@ -88,7 +89,7 @@ def checked_graphs(family, dimensions):
         "product": (product_mlir, "grouped", "SameInputs"),
     }[family]
     before = builder(*dimensions)
-    code, good, after, proof = checked_candidate(before, allow_same_inputs=True)
+    code, good, after, proof = checked_candidate(before, allow_live_prefix=True, allow_same_inputs=True)
     require(code == 0 and good["theorem"] == theorem, f"expected {theorem}: {good}")
     wrong = builder(*dimensions, "tiled")
     code, bad, released, negative = checked_candidate(before, wrong)
@@ -98,10 +99,7 @@ def checked_graphs(family, dimensions):
                     {plan: good, "tiled": bad}, {plan: proof, "tiled": negative})
 
 
-def example(family, write):
-    cache = family == "cache"
-    dims = (2, 2, 7, 64, 64, 1) if cache else (1, 2, 7, 1, 64, 27)
-    programs = checked_graphs(family, dims)
+def examples(programs, family, write):
     root = ROOT / "examples/gqa"
     if write:
         root.mkdir(exist_ok=True)
@@ -112,6 +110,12 @@ def example(family, write):
         else:
             require(path.read_text() == text, f"stale checked-in example {path}")
 
+
+def example(family, write):
+    cache = family == "cache"
+    dims = (2, 2, 7, 64, 64, 1) if cache else (1, 2, 7, 1, 64, 27)
+    programs = checked_graphs(family, dims)
+    examples(programs, family, write)
     # Realize the Lean one-hot witness in f32. A single product of ones
     # cannot suffer from rounding differences across reduction trees.
     if cache:
@@ -133,6 +137,33 @@ def example(family, write):
     return values
 
 
+def score(write):
+    """Retain one real row and one real column in the original prefill geometry.
+
+    The two programs read identical operands. Compare the implementations
+    without requiring bit equality or a particular CPU reduction schedule.
+    """
+    left, right, nearest, total = sample()
+    x = np.zeros((1, 14, 26, 64), np.float32)
+    y = np.zeros((1, 2, 64, 26), np.float32)
+    x[0, 7, 16] = left
+    y[0, 1, :, 15] = right
+    index = (0, 7, 16, 15)
+    programs = checked_graphs("product", (1, 2, 7, 26, 64, 26))
+    examples(programs, "prefill", write)
+    result = {"exact": total, "nearest": f"{nearest:08x}", "index": index}
+    for plan in ("original", "grouped"):
+        text = programs.texts[plan]
+        cpu, = CPU(text)(x, y)
+        interp, = interpret(text, x, y)
+        for observed in (cpu, interp):
+            require(np.count_nonzero(observed) == 1 and np.isfinite(observed[index])
+                    and observed[index] > 0, "expected one positive result at the measured coordinate")
+        result[plan] = {"xla": f"{cpu[index].view(np.uint32):08x}",
+                        "interpreter": f"{interp[index].view(np.uint32):08x}"}
+    return result
+
+
 def mixed_trace():
     rng = np.random.default_rng(14)
     prior = np.zeros((2, 3, 0, 5), np.float32)
@@ -144,7 +175,7 @@ def mixed_trace():
     for step in (3, 1, 4):
         source = cache_mlir(2, 3, 4, 8, 5, step)
         cursor = prior.shape[2]
-        code, _, target, _ = checked_candidate(source, cursor=cursor)
+        code, _, target, _ = checked_candidate(source, cursor=cursor, allow_live_prefix=True)
         require(code == 0, "unexpected cache refusal")
         fresh = rng.standard_normal((2, 3, step, 5), dtype=np.float32)
         args = (raw, view, fresh, np.array(cursor, np.int32))
@@ -167,7 +198,7 @@ def main():
     parser.add_argument("--write-examples", action="store_true")
     args = parser.parse_args()
     print(json.dumps({"query_head_1": {k: example(k, args.write_examples) for k in ("cache", "product")},
-                      "live_lengths": mixed_trace()}, indent=2))
+                      "live_lengths": mixed_trace(), "qwen_score": score(args.write_examples)}, indent=2))
 
 
 if __name__ == "__main__":

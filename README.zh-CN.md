@@ -2,7 +2,26 @@
 
 [English](README.md) · [证明模型](docs/model.md) · [命令行与 CI](docs/validator.md)
 
-本项目用 Lean 4 检查 StableHLO 图改写，给出能复现错误的坐标，并能导出由 Lean 内核独立重放的证明。可以比较 JAX 导出的两份 MLIR 或检查算子属性 JSON，也能从一份 MLIR 自动生成并验证点积及卷积的转置消除、广播融合、整数 QKV 投影合并与分片归约。
+本项目用 Lean 4 检查 StableHLO 图改写，给出能复现错误的坐标，并能导出由 Lean 内核独立重放的证明。可以比较 JAX 导出的两份 MLIR 或检查算子属性 JSON，也能从一份 MLIR 自动生成并验证点积及卷积的转置消除、广播融合、整数 QKV 投影合并、分片归约与分组查询注意力改写。
+
+## 只差一个浮点刻度，会改变下一个词吗？
+
+在 **Qwen2.5-0.5B-Instruct INT8** 上，增量 KV 缓存与整块重建各执行 8 步贪婪生成，
+**3,888 次边界张量检查**均与原图逐字节相同。保持形状却接错共享头时，首个词元从 785 变成 99572。
+
+另一条提示暴露了索引等价的数值边界。XLA 消去键广播后，首词从 “The” 变成 “To”。
+我们又在完整 ONNX 原图上做了独立实验，只替换一个注意力分数，保留全部原算子。
+
+| 第 2 层第 7 头的单个分数，编号从 0 起 | 输出投影量化比例 | 首词 |
+| --- | --- | --- |
+| 原值 `0x42298a62` | `0x3c7ad808` | The |
+| **最接近精确点积的值** `0x42298a63` | **`0x3c7ad809`** | **I** |
+| 分组算子的值 `0x42298a64` | `0x3c7ad808` | The |
+
+Lean 从 64 对 binary32 输入证明中间值唯一最近。比例与词元变化来自 CPU 实测。
+执行 `lake build` 并安装 [MLIR 依赖](requirements-mlir.txt) 后，用 `python tools/replay_gqa.py` 即可离线复核这个分数。
+
+[运行 Qwen 与对照实验](docs/qwen.zh-CN.md) · [观测报告](examples/gqa/qwen.json) · [分数证明](examples/gqa/score.lean) · [优化后 CPU HLO](examples/gqa/cpu/prefill_grouped.hlo)
 
 ## 合并三个投影会改变意图分类吗？
 
@@ -162,8 +181,8 @@ python tools/replay_conv.py
 ## 证明与测试
 
 - `scripts/check.sh` 用 Lean 4.35.0 和 Python 标准库完成构建、定理依赖审计、`leanchecker` 重放、命令行测试和具体证书的内核验证，无第三方 Lean 包依赖。
-- `python3 scripts/replay.py` 用独立内核 Nanoda 检查公开定理、传递依赖和四分片校准证书，并独立导出重放 MiniLM 的正反两份证书。
-- `scripts/check.sh --all` 增加 [192 对布局模块](tests/differential.py) 的参考解释器差分测试，含 50 个可用单点输入复现的反例，以及 [24 对多轴点积模块](tests/dot_differential.py)、[36 条五算子融合路径](tests/test_fuse.py) 和 [30 对归约图](tools/replay_reduce.py)，并在 JAX CPU 上编译执行小规模改写前后模块。还会运行 [QKV 合并测试](tests/test_qkv.py)、解释器和 XLA 对照。
-- 安装[模型依赖](requirements-minilm.txt)后运行 `python3 tests/test_minilm.py`，用本地两层网络检查分图、替换和核验流程，无需下载模型。手动工作流的 `banking77` 选项可运行公开模型。
+- `python3 scripts/replay.py` 用独立内核 Nanoda 检查公开定理、传递依赖和四分片校准证书，并独立导出重放 MiniLM 两份证书和 GQA 七份证书，含精确点积的舍入证明。
+- `scripts/check.sh --all` 增加 [192 对布局模块](tests/differential.py) 的参考解释器差分测试，含 50 个可用单点输入复现的反例，以及 [24 对多轴点积模块](tests/dot_differential.py)、[36 条五算子融合路径](tests/test_fuse.py) 和 [30 对归约图](tools/replay_reduce.py)，并在 JAX CPU 上编译执行小规模改写前后模块。还会运行 [QKV 合并测试](tests/test_qkv.py)、[GQA 检查](tests/test_gqa.py)、解释器和 XLA 对照。
+- 安装[模型依赖](requirements-minilm.txt)后运行 `python3 tests/test_minilm.py` 和 `python3 tests/test_qwen.py`，用本地两层网络检查分图、替换和核验流程，无需下载模型。手动工作流的 `banking77` 和 `qwen` 选项可运行公开模型。
 
-模型手工对应 [StableHLO 1.13.5 规范](https://github.com/openxla/stablehlo/blob/v1.13.5/docs/spec.md)。当前范围包括静态、非量化的 `reshape`、`transpose`、`broadcast_in_dim`，末端 `dot_general` 的有序操作数访问，首轴上的 `concatenate` 和部分精确 `reduce` 运算，使用单位步幅 `slice` 的整数投影合并，以及使用相同求值规则的稠密二维 `convolution`。投影使用普通整数张量，尚不支持 StableHLO 量化元素类型。这是独立项目，与 OpenXLA 无隶属关系。
+模型手工对应 [StableHLO 1.13.5 规范](https://github.com/openxla/stablehlo/blob/v1.13.5/docs/spec.md)。当前范围包括静态、非量化的 `reshape`、`transpose`、`broadcast_in_dim`，末端 `dot_general` 的有序操作数访问，首轴上的 `concatenate` 和部分精确 `reduce` 运算，使用单位步幅 `slice` 的整数投影合并、`dynamic_update_slice` 的缓存更新、分组注意力操作数，以及使用相同求值规则的稠密二维 `convolution`。投影使用普通整数张量，尚不支持 StableHLO 量化元素类型。这是独立项目，与 OpenXLA 无隶属关系。

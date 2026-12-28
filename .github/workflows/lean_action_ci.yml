@@ -8,6 +8,10 @@ on:
         description: Run pinned MiniLM on all BANKING77 examples
         type: boolean
         default: false
+      qwen:
+        description: Run pinned Qwen cache and grouped attention experiments
+        type: boolean
+        default: false
 permissions:
   contents: read
 
@@ -35,8 +39,13 @@ jobs:
         run: scripts/check.sh --all
       - name: Test the ONNX and XLA partition with a local two-block fixture
         run: python3 tests/test_minilm.py
+      - name: Exercise Qwen cache, GQA products and scalar injections with a local model
+        run: python3 tests/test_qwen.py
       - name: Replay exported theorem proofs with Nanoda
         run: python3 scripts/replay.py
       - name: Check quantized MiniLM and classify held-out BANKING77 examples
         if: github.event_name == 'workflow_dispatch' && inputs.banking77
         run: python3 tools/replay_minilm.py --download --banking77 --freeze --out minilm-run
+      - name: Replay Qwen2.5 generation and floating-point interventions
+        if: github.event_name == 'workflow_dispatch' && inputs.qwen
+        run: python3 tools/replay_qwen.py --download --out qwen-run

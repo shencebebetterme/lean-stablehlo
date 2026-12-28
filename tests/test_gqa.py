@@ -40,6 +40,9 @@ def verified(text):
 class GQA(unittest.TestCase):
     def test_release(self):
         run = cli("cache_original", "--cursor", 63)
+        self.assertEqual(run.returncode, 3, run)
+        self.assertFalse(run.stdout)
+        run = cli("cache_original", "--allow-live-prefix", "--cursor", 63)
         self.assertEqual(run.returncode, 0, run)
         self.assertEqual(json.loads(run.stderr)["status"], "live_prefix")
         self.assertEqual(run.stdout, example("cache_incremental").read_text())
@@ -73,7 +76,8 @@ class GQA(unittest.TestCase):
             for h, g, name in ((2, 3, plan), (1, 3, "tiled"), (2, 1, "tiled")):
                 dims = (2, h, g, 6, 3, 2)
                 source, target = builder(*dims), builder(*dims, name)
-                code, report, output, _ = fold_gqa.checked_candidate(source, target, allow_same_inputs=True)
+                code, report, output, _ = fold_gqa.checked_candidate(
+                    source, target, allow_live_prefix=True, allow_same_inputs=True)
                 self.assertEqual(code, 0, report)
                 self.assertEqual(output, target)
 
@@ -93,7 +97,7 @@ class GQA(unittest.TestCase):
 
     def test_two_invalid_states(self):
         source = cache_mlir(1, 2, 3, 4, 1, 2)
-        code, _, target, _ = fold_gqa.checked_candidate(source, cursor=2)
+        code, _, target, _ = fold_gqa.checked_candidate(source, cursor=2, allow_live_prefix=True)
         self.assertEqual(code, 0)
         raw = np.ones((1, 2, 4, 1), np.float32)
         fresh = np.full((1, 2, 2, 1), 2, np.float32)

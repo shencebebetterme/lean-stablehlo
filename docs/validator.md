@@ -222,3 +222,14 @@ and a bad channel slice. The [MiniLM runner](minilm.md) uses this gate
 inside the affine projection wrapper, checks actual ONNX partition boundaries
 and records the CPU compiler's optimized HLO. Its offline tests use
 `requirements-minilm.txt` and `python3 tests/test_minilm.py`.
+
+## Grouped-query attention
+
+[The cache and GQA gate](qwen.md#check-your-own-mlir) verifies the final
+JAX StableHLO pair, checks a legal cache cursor if provided, and suppresses
+MLIR output until the caller accepts either the live-prefix invariant or
+the operand-only dot contract. `python3 tools/replay_gqa.py` runs the
+interpreter and XLA on a captured scalar without any model dependencies.
+The [Qwen runner](qwen.md#run-the-24-layer-model) uses the same gate inside
+a real autoregressive decode. Its offline integration test is
+`python3 tests/test_qwen.py` with `requirements-minilm.txt`.

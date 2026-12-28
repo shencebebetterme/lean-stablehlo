@@ -1,0 +1,25 @@
+HloModule jit_rebuild, is_scheduled=true, entry_computation_layout={(f32[2,2,64,64]{3,2,1,0}, f32[2,14,64,64]{3,2,1,0}, f32[2,2,1,64]{3,2,1,0}, s32[])->(f32[2,2,64,64]{3,2,1,0}, f32[2,14,64,64]{3,2,1,0})}
+
+%fused_computation (param_0: f32[2,14,64,64], param_1.2: s32[], param_2.2: f32[2,2,1,64]) -> f32[2,14,64,64] {
+  %param_0 = f32[2,14,64,64]{3,2,1,0} parameter(0)
+  %param_2.2 = f32[2,2,1,64]{3,2,1,0} parameter(2)
+  %bitcast.3 = f32[2,2,64]{2,1,0} bitcast(%param_2.2)
+  %broadcast.2 = f32[2,2,7,1,64]{4,3,2,1,0} broadcast(%bitcast.3), dimensions={0,1,4}
+  %bitcast.2 = f32[2,14,1,64]{3,2,1,0} bitcast(%broadcast.2)
+  %constant.0 = s32[] constant(0)
+  %param_1.2 = s32[] parameter(1)
+  ROOT %dynamic-update-slice.0 = f32[2,14,64,64]{3,2,1,0} dynamic-update-slice(%param_0, %bitcast.2, %constant.0, %constant.0, %param_1.2, /*index=5*/%constant.0), metadata={source_file="-" source_line=9 source_end_line=9 source_column=10 source_end_column=10}
+}
+
+ENTRY %main.1 (Arg_0.1: f32[2,2,64,64], Arg_1.1: f32[2,14,64,64], Arg_2.1: f32[2,2,1,64], Arg_3.1: s32[]) -> (f32[2,2,64,64], f32[2,14,64,64]) {
+  %Arg_0.1 = f32[2,2,64,64]{3,2,1,0} parameter(0)
+  %Arg_1.1 = f32[2,14,64,64]{3,2,1,0} parameter(1)
+  %Arg_2.1 = f32[2,2,1,64]{3,2,1,0} parameter(2)
+  %Arg_3.1 = s32[] parameter(3)
+  %constant.1 = s32[] constant(0)
+  %copy.2 = f32[2,2,64,64]{3,2,1,0} copy(%Arg_0.1)
+  %copy.3 = f32[2,14,64,64]{3,2,1,0} copy(%Arg_1.1)
+  %dynamic-update-slice.2 = f32[2,2,64,64]{3,2,1,0} dynamic-update-slice(%copy.2, %Arg_2.1, %constant.1, %constant.1, %Arg_3.1, /*index=5*/%constant.1), metadata={source_file="-" source_line=6 source_end_line=6 source_column=10 source_end_column=10}
+  %bitcast_dynamic-update-slice_fusion = f32[2,14,64,64]{3,2,1,0} fusion(%copy.3, %Arg_3.1, %Arg_2.1), kind=kLoop, calls=%fused_computation, metadata={source_file="-" source_line=9 source_end_line=9 source_column=10 source_end_column=10}
+  ROOT %tuple.1 = (f32[2,2,64,64]{3,2,1,0}, f32[2,14,64,64]{3,2,1,0}) tuple(%dynamic-update-slice.2, %bitcast_dynamic-update-slice_fusion)
+}

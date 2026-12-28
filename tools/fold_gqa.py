@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Incrementally update a GQA cache or remove a repeated operand from a dot.
 
-Cache equivalence covers initialized live prefixes and legal cursors only.
+Use --allow-live-prefix for initialized live prefixes and legal cursors only.
 Dot certificates identify operand pairs. Use --allow-same-inputs explicitly to
 emit dot MLIR, since XLA may choose a different floating-point reduction.
 """
@@ -93,7 +93,7 @@ theorem checked : rewrite.{statement} := rewrite.{method} (by decide +kernel)
     return proof + "\n#print axioms checked\n", statement
 
 
-def checked_candidate(before, candidate=None, *, cursor=None, allow_same_inputs=False):
+def checked_candidate(before, candidate=None, *, cursor=None, allow_live_prefix=False, allow_same_inputs=False):
     after = propose(before) if candidate is None else candidate
     # Reconstruct the request from the exact texts, independent of the builder.
     site, _ = gqa_mlir.extract(before)
@@ -128,6 +128,8 @@ def checked_candidate(before, candidate=None, *, cursor=None, allow_same_inputs=
         if site.family == "cache":
             report["witness"]["initial_live_length"] = 0
         return 1, report, None, proof
+    if site.family == "cache" and not allow_live_prefix:
+        return 3, {**report, "release": "use --allow-live-prefix for the state invariant"}, None, proof
     if site.family == "dot" and not allow_same_inputs:
         return 3, {**report, "release": "use --allow-same-inputs for the weaker contract"}, None, proof
     return 0, report, after, proof
@@ -139,12 +141,14 @@ def main():
     parser.add_argument("--candidate", type=Path, help="check an externally generated target")
     parser.add_argument("--emit-lean", action="store_true")
     parser.add_argument("--cursor", type=int, help="also check a proposed live length against capacity")
+    parser.add_argument("--allow-live-prefix", action="store_true", help="accept the cache state invariant")
     parser.add_argument("--allow-same-inputs", action="store_true", help="accept the dot operand contract")
     args = parser.parse_args()
     try:
         target = args.candidate.read_text() if args.candidate else None
         code, report, approved, proof = checked_candidate(
             args.input.read_text(), target, cursor=args.cursor,
+            allow_live_prefix=args.allow_live_prefix or args.emit_lean,
             allow_same_inputs=args.allow_same_inputs or args.emit_lean,
         )
         print(json.dumps(report), file=sys.stderr)

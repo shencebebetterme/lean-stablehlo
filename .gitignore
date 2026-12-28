@@ -9,3 +9,5 @@ __pycache__/
 /minilm-cache/
 *.weights.mlir
 *.weights.hlo
+/qwen-cache/
+/qwen-run/

@@ -1,0 +1,364 @@
+{
+  "revision": "22942cb7d7ba4cc81bb4673549ca4d4614469b5e",
+  "weights_sha256": "41834041ab1b29eff9fc592f1a29a1844133aea35832ea9fa91682be13016100",
+  "environment": {
+    "cpu": "AMD EPYC 9654 96-Core Processor",
+    "python": "3.13.2",
+    "jax": "0.8.2",
+    "jaxlib": "0.8.2",
+    "onnx": "1.20.1",
+    "onnxruntime": "1.24.4",
+    "numpy": "2.3.5",
+    "tokenizers": "0.22.2"
+  },
+  "capacity": 64,
+  "graph": {
+    "original_nodes": 3264,
+    "cache": {
+      "onnx_segments": 25,
+      "retained_nodes": 2640,
+      "xla_sites": 24,
+      "boundaries": 243
+    },
+    "products": {
+      "onnx_segments": 49,
+      "retained_nodes": 2640,
+      "xla_sites": 48,
+      "boundaries": 243
+    }
+  },
+  "specializations": 18,
+  "cases": {
+    "primary": {
+      "question": "What is the capital of France?",
+      "prompt_tokens": 26,
+      "official_ids": [
+        785,
+        6722,
+        315,
+        9625,
+        374,
+        12095,
+        13,
+        151645
+      ],
+      "official_text": "The capital of France is Paris.",
+      "official_prefill_logits_sha256": "6803a42c60970157f9392a6f295ffbb7e90eacb0840fad3e3fa690ee42b2acce",
+      "live_lengths": [
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33
+      ],
+      "cache_exact_boundary_checks": 3888,
+      "cache_ids": {
+        "original": [
+          785,
+          6722,
+          315,
+          9625,
+          374,
+          12095,
+          13,
+          151645
+        ],
+        "incremental": [
+          785,
+          6722,
+          315,
+          9625,
+          374,
+          12095,
+          13,
+          151645
+        ],
+        "tiled": [
+          99572,
+          104479,
+          100031,
+          33071,
+          38953,
+          13248,
+          60536,
+          25
+        ]
+      },
+      "products": {
+        "ids": {
+          "original": [
+            785,
+            6722,
+            315,
+            9625,
+            374,
+            12095,
+            13,
+            151645
+          ],
+          "grouped": [
+            785,
+            6722,
+            315,
+            9625,
+            374,
+            12095,
+            13,
+            151645
+          ],
+          "tiled": [
+            14374,
+            72499,
+            53643,
+            315,
+            46598,
+            278,
+            24301,
+            13
+          ]
+        },
+        "isolated_sites": 384,
+        "isolated_sites_with_bit_changes": 32,
+        "first_difference": {
+          "kind": "qk",
+          "layer": 0,
+          "output": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "kv_head": 0,
+          "left_sha256": "abac2bf04e8f8d1dcaaecbb57d29a0a39f20466f686a92d05777c423f512a788",
+          "right_sha256": "7d67ab60a757cc3e28d7a2ab59fb59846e9755c849afba3bf383c97d99d9dcc2",
+          "original_bits": "4349b130",
+          "grouped_bits": "4349b12f"
+        },
+        "prefill_logits": {
+          "xla": {
+            "elements": 3950336,
+            "bits_changed": 3950336,
+            "max_abs": 17.96954917907715
+          },
+          "original_vs_ort": {
+            "elements": 3950336,
+            "bits_changed": 0,
+            "max_abs": 0.0
+          },
+          "grouped_vs_ort": {
+            "elements": 3950336,
+            "bits_changed": 3950336,
+            "max_abs": 17.96954917907715
+          }
+        },
+        "single_scalar_intervention": null
+      }
+    },
+    "diagnostic": {
+      "question": "How do you pronounce this word?",
+      "prompt_tokens": 26,
+      "official_ids": [
+        785
+      ],
+      "official_text": "The",
+      "official_prefill_logits_sha256": "0b9ac7e8ba7f0e0ef5a9aea733a04f989cc3aa205b6c9a0b52cc8585f23db975",
+      "live_lengths": [
+        26
+      ],
+      "cache_exact_boundary_checks": 486,
+      "cache_ids": {
+        "original": [
+          785
+        ],
+        "incremental": [
+          785
+        ],
+        "tiled": [
+          101325
+        ]
+      },
+      "products": {
+        "ids": {
+          "original": [
+            785
+          ],
+          "grouped": [
+            1249
+          ],
+          "tiled": [
+            220
+          ]
+        },
+        "isolated_sites": 48,
+        "isolated_sites_with_bit_changes": 24,
+        "first_difference": {
+          "kind": "qk",
+          "layer": 0,
+          "output": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "kv_head": 0,
+          "left_sha256": "180b5efbeb83f9c0007e0fdae921c8e2fbc0d7b4ecf4d681eea9d433b048a7f5",
+          "right_sha256": "8dca6e2cb1d7f1043d89ac57229f42f31aeae609860ec9a9829d81f26efe4d14",
+          "original_bits": "43488d25",
+          "grouped_bits": "43488d24"
+        },
+        "prefill_logits": {
+          "xla": {
+            "elements": 3950336,
+            "bits_changed": 3950336,
+            "max_abs": 9.56576919555664
+          },
+          "original_vs_ort": {
+            "elements": 3950336,
+            "bits_changed": 0,
+            "max_abs": 0.0
+          },
+          "grouped_vs_ort": {
+            "elements": 3950336,
+            "bits_changed": 3950336,
+            "max_abs": 9.56576919555664
+          },
+          "old_minus_new_logit": {
+            "original": 0.21158981323242188,
+            "grouped": -0.09873008728027344
+          }
+        },
+        "single_scalar_intervention": {
+          "kind": "qk",
+          "layer": 2,
+          "earlier_grouped_sites": 4,
+          "earlier_grouped_elements": 5163,
+          "output": [
+            0,
+            7,
+            16,
+            15
+          ],
+          "kv_head": 1,
+          "shape": [
+            1,
+            14,
+            26,
+            26
+          ],
+          "left_sha256": "e4c930cc9bc18cc677b4c0fe37f805e0785d0da3cbb2ec544758295aa81f416c",
+          "right_sha256": "ea33c44aaa90e422a1c951acf9340c042ef7541232940b6d56c46a54b04ce601",
+          "changed_scalars": 1,
+          "hybrid_runs": 24,
+          "old_scalar": {
+            "token": 785,
+            "logit": 20.31391716003418,
+            "logits_sha256": "0b9ac7e8ba7f0e0ef5a9aea733a04f989cc3aa205b6c9a0b52cc8585f23db975",
+            "scalar": 42.38513946533203,
+            "scalar_bits": "42298a62"
+          },
+          "new_scalar": {
+            "token": 40,
+            "logit": 19.338773727416992,
+            "logits_sha256": "1c4d343efb48f6f7ad3d30a09ff1dbcc9c65e0072c69f5ae74354da1d9439017",
+            "scalar": 42.38514709472656,
+            "scalar_bits": "42298a64"
+          }
+        }
+      },
+      "single_ort_score": {
+        "layer": 2,
+        "output": [
+          0,
+          7,
+          16,
+          15
+        ],
+        "kv_head": 1,
+        "left_sha256": "e4c930cc9bc18cc677b4c0fe37f805e0785d0da3cbb2ec544758295aa81f416c",
+        "right_sha256": "ea33c44aaa90e422a1c951acf9340c042ef7541232940b6d56c46a54b04ce601",
+        "exact": "381771419335326403/9007199254740992",
+        "kernel_replay": true,
+        "sources": {
+          "ort": "42298a62",
+          "nearest": "42298a63",
+          "original": "42298a62",
+          "grouped": "42298a64"
+        },
+        "runs": [
+          {
+            "scalar_bits": "42298a62",
+            "value": 42.38513946533203,
+            "changed_scalars": 0,
+            "token": 785,
+            "logit": 20.31391716003418,
+            "logits_sha256": "0b9ac7e8ba7f0e0ef5a9aea733a04f989cc3aa205b6c9a0b52cc8585f23db975",
+            "softmax": {
+              "elements": 9464,
+              "bits_changed": 0,
+              "max_abs": 0.0
+            },
+            "pv": {
+              "elements": 23296,
+              "bits_changed": 0,
+              "max_abs": 0.0
+            },
+            "projection_codes_changed": 0,
+            "scale_bits": "3c7ad808",
+            "zero_point": 73,
+            "scale_only_outputs_equal": true,
+            "scale_only_token": 785
+          },
+          {
+            "scalar_bits": "42298a63",
+            "value": 42.3851432800293,
+            "changed_scalars": 1,
+            "token": 40,
+            "logit": 19.338773727416992,
+            "logits_sha256": "1c4d343efb48f6f7ad3d30a09ff1dbcc9c65e0072c69f5ae74354da1d9439017",
+            "softmax": {
+              "elements": 9464,
+              "bits_changed": 17,
+              "max_abs": 1.1920928955078125e-07
+            },
+            "pv": {
+              "elements": 23296,
+              "bits_changed": 52,
+              "max_abs": 1.1920928955078125e-07
+            },
+            "projection_codes_changed": 0,
+            "scale_bits": "3c7ad809",
+            "zero_point": 73,
+            "scale_only_outputs_equal": true,
+            "scale_only_token": 40
+          },
+          {
+            "scalar_bits": "42298a64",
+            "value": 42.38514709472656,
+            "changed_scalars": 1,
+            "token": 785,
+            "logit": 20.31391716003418,
+            "logits_sha256": "0b9ac7e8ba7f0e0ef5a9aea733a04f989cc3aa205b6c9a0b52cc8585f23db975",
+            "softmax": {
+              "elements": 9464,
+              "bits_changed": 17,
+              "max_abs": 1.2665987014770508e-07
+            },
+            "pv": {
+              "elements": 23296,
+              "bits_changed": 48,
+              "max_abs": 1.4901161193847656e-07
+            },
+            "projection_codes_changed": 0,
+            "scale_bits": "3c7ad808",
+            "zero_point": 73,
+            "scale_only_outputs_equal": true,
+            "scale_only_token": 785
+          }
+        ]
+      }
+    }
+  }
+}

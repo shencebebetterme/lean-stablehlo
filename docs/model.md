@@ -158,6 +158,16 @@ The [shard reduction proof](reductions.md#why-regrouping-is-sound) uses the
 same typed indices and models arbitrary ordered binary reduction trees,
 including inserted identities and exact storage of intermediate sums.
 
+## Stateful attention and numerical sensitivity
+
+The [cache invariant](qwen.md#incremental-cache) concerns only the observed
+prefix. A legal trace permits varying append lengths. The [GQA dot
+certificate](qwen.md#compact-products) covers all ordered input pairs.
+A separate [intervention theorem](../StableHLO/Intervention.lean) locates
+an influential scalar if two full deterministic plans disagree. For one
+captured score, [integer arithmetic](../StableHLO/Binary32.lean) proves
+the exact dyadic sum and its unique nearest finite binary32 encoding.
+
 ## Trust boundary
 
 Lean checks theorems about these definitions. The library imports only Lean's

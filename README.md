@@ -6,7 +6,30 @@ This Lean 4 project checks static StableHLO rewrites, produces
 coordinates for failures and emits Lean source certificates that the kernel
 can replay. It accepts JAX-exported MLIR pairs or JSON requests. Given one module,
 it can also propose a checked dot or convolution layout change, broadcast
-fusion, integer QKV packing or shard reduction.
+fusion, integer QKV packing, shard reduction or grouped-query attention rewrite.
+
+## Can one rounding step change the next token?
+
+On **Qwen2.5-0.5B-Instruct INT8**, a checked incremental KV cache matched
+the original graph in **3,888 boundary checks** over eight greedy steps.
+A shape-correct head ordering error changed the first token from 785 to 99572.
+
+A second prompt exposed a numerical limit of a valid index rewrite. XLA
+removed the key broadcast and changed the predicted first word from
+“The” to “To”. In a separate test we changed just **one** score in the
+original ONNX graph, keeping every other operation in place.
+
+| One score at layer 2, head 7 | Output projection scale | Next token |
+| --- | --- | --- |
+| Original `0x42298a62` | `0x3c7ad808` | The |
+| **Nearest to the exact dot** `0x42298a63` | **`0x3c7ad809`** | **I** |
+| Grouped kernel's value `0x42298a64` | `0x3c7ad808` | The |
+
+Lean proves the nearest value from 64 pairs of binary32 inputs. The scale
+and token changes are CPU observations. Replay the score offline with
+`python tools/replay_gqa.py` after `lake build` and the [MLIR dependencies](requirements-mlir.txt).
+
+[Run Qwen and inspect the controls](docs/qwen.md) · [Observed results](examples/gqa/qwen.json) · [Score proof](examples/gqa/score.lean) · [Optimized CPU HLO](examples/gqa/cpu/prefill_grouped.hlo)
 
 ## Would packing three projections change the predicted intent?
 
@@ -233,7 +256,8 @@ numerical answer.
   emitted certificates using `decide +kernel`. No external Lean packages.
 - `python3 scripts/replay.py` rechecks public library theorem roots and
   dependencies together with the four-shard certificate using Nanoda.
-  It also independently exports and checks both MiniLM certificates.
+  It also independently checks two MiniLM and seven GQA exports, including
+  the concrete nearest-score proof.
 - `scripts/check.sh --all` adds [192 layout pairs](tests/differential.py),
   including 50 counterexamples replayed on one-hot inputs, and
   [24 multi-axis dot pairs](tests/dot_differential.py) in
@@ -242,16 +266,19 @@ numerical answer.
   and [30 reduction pairs](tools/replay_reduce.py). It checks
   [24 convolution layout triples](tests/test_conv.py) on JAX CPU and
   compares both sides with independent integer results. It also runs the
-  [QKV packing gate](tests/test_qkv.py) and its interpreter and XLA replays.
+  [QKV packing gate](tests/test_qkv.py), [GQA checks](tests/test_gqa.py)
+  and their interpreter and XLA replays.
 - With [model dependencies](requirements-minilm.txt), `python3 tests/test_minilm.py`
-  checks the full partition on a local two-block graph without downloading
-  weights. The manual workflow's `banking77` option runs the public model.
+  and `python3 tests/test_qwen.py` check local two-block graphs without
+  downloading weights. The manual workflow offers `banking77` and `qwen`
+  for the pinned public models.
 
 The handwritten semantics target [StableHLO 1.13.5](https://github.com/openxla/stablehlo/blob/v1.13.5/docs/spec.md).
 The supported static fragments include `reshape`, `transpose`,
 `broadcast_in_dim`, the ordered operand paths of a terminal `dot_general`,
 leading-axis `concatenate` and `reduce` with selected exact operations,
-integer projection packing with unit-stride `slice`, and dense 2-D
+integer projection packing with unit-stride `slice`, cache updates via
+`dynamic_update_slice`, grouped attention operands and dense 2-D
 `convolution` with a common evaluator. The projection model uses ordinary
 integer tensors. StableHLO quantized element types are outside its scope. This project is
 independent of OpenXLA.
