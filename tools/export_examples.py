@@ -1,0 +1,47 @@
+#!/usr/bin/env python3
+"""Regenerate the checked-in MLIR examples via JAX abstract lowering."""
+
+from pathlib import Path
+
+import jax
+from jax import lax
+import numpy as np
+
+DEST = Path(__file__).resolve().parents[1] / "examples/mlir"
+
+
+def mask_before(x):
+    k = x.shape[0]
+    return lax.transpose(lax.broadcast_in_dim(x, (4, 32, k, k), (2, 3)), (0, 2, 1, 3))
+
+
+def mask_after(x):
+    k = x.shape[0]
+    return lax.broadcast_in_dim(x, (4, k, 32, k), (1, 3))
+
+
+def cycle_before(x):
+    return lax.transpose(lax.transpose(x, (1, 2, 0)), (1, 2, 0))
+
+
+def cycle_after(x):
+    return x
+
+
+def lower(fn, shape, dtype):
+    arg = jax.ShapeDtypeStruct(shape, dtype)
+    return str(jax.jit(fn).lower(arg).compiler_ir(dialect="stablehlo"))
+
+
+def examples():
+    for func in (mask_before, mask_after):
+        yield func.__name__, lower(func, (4096, 4096), np.float16)
+    for func in (cycle_before, cycle_after):
+        yield func.__name__, lower(func, (2, 2, 2), np.int32)
+
+
+if __name__ == "__main__":
+    for name, text in examples():
+        path = DEST / f"{name}.mlir"
+        path.write_text(text)
+        print(path)
