@@ -32,3 +32,5 @@ run_cmd do
     count := count + 1
   if count == 0 then throwError "library was not audited"
   logInfo m!"Checked dependencies of {count} library theorem declarations (including generated lemmas)."
+#print axioms StableHLO.Request.equivalent_of_result
+#print axioms StableHLO.Request.different_of_result

@@ -1,0 +1,10 @@
+{
+  "input": [4096, 4096],
+  "before": [
+    {"op": "broadcast_in_dim", "shape": [4, 32, 4096, 4096], "broadcast_dimensions": [2, 3]},
+    {"op": "transpose", "shape": [4, 4096, 32, 4096], "permutation": [0, 2, 1, 3]}
+  ],
+  "after": [
+    {"op": "broadcast_in_dim", "shape": [4, 4096, 32, 4096], "broadcast_dimensions": [1, 3]}
+  ]
+}

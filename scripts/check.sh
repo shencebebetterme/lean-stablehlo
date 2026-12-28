@@ -6,3 +6,4 @@ lake build
 lake env lean -DwarningAsError=true tests/Audit.lean
 lake env lean -DwarningAsError=true tests/Examples.lean
 lake env leanchecker StableHLO
+python3 tests/test_cli.py

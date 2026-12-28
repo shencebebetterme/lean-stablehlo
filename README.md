@@ -1,17 +1,72 @@
 # lean-stablehlo
 
-A Lean 4 translation validator for static StableHLO tensor layouts. It checks
-whether two chains of reshape, transpose and broadcast_in_dim read the same
-input coordinate at every output coordinate. A mismatch produces a concrete
-input pulse and result coordinate. A bounded search that runs out of fuel
-returns **unknown**.
+**Check whether a layout rewrite preserves every tensor value.** A Lean 4
+translation validator compares two static chains of StableHLO `reshape`,
+`transpose` and `broadcast_in_dim`. It can emit a Lean source proof for either
+equivalence or a concrete counterexample.
 
-Run `scripts/check.sh` with [Elan](https://github.com/leanprover/elan)
-to build with Lean 4.35.0, audit theorem dependencies and replay the library
-through `leanchecker`. No third-party Lean packages are required.
+## Try the attention mask rewrite
 
-The semantics are handwritten from the [StableHLO specification](https://openxla.org/stablehlo/spec).
-Proofs cover static unquantized index transformations. They do not establish
-the behavior of a parser, device kernel or compiler implementation.
+An attention mask starts as a 4096 × 4096 matrix. An existing path broadcasts
+to `[batch, head, query, key]` and transposes. A compiler wants to broadcast
+directly into `[batch, query, head, key]`.
 
-[Counterexample](tests/Examples.lean) · [Checker](StableHLO/Check.lean) · [Axiom audit](tests/Audit.lean)
+| Path | StableHLO attributes | Result shape |
+| --- | --- | --- |
+| Before | Broadcast `[2,3]` then transpose `[0,2,1,3]` | `[4,4096,32,4096]` |
+| After | Broadcast `[1,3]` | `[4,4096,32,4096]` |
+
+With [Elan](https://github.com/leanprover/elan) installed, run:
+
+```sh
+lake build
+.lake/build/bin/shlo-check --limit 0 examples/attention.json
+.lake/build/bin/shlo-check --emit-lean examples/attention.json > /tmp/Attention.lean
+lake env lean /tmp/Attention.lean
+```
+
+The checker accepts by symbolic normalization with the scan disabled. The
+kernel replays the certificate from attributes to a statement for every
+possible tensor. Neither step materializes the 2,147,483,648 output values.
+The rewrite eliminates an IR operation. Actual memory traffic depends on the
+compiler and backend.
+
+## Catch a bad rewrite
+
+```sh
+.lake/build/bin/shlo-check examples/cycle.json   # expected exit 1
+```
+
+Applying transpose `[1,2,0]` twice to a 2 × 2 × 2 cube keeps the shape.
+However, result `[0,1,0]` reads input `[1,0,0]` rather than `[0,1,0]`. Set
+only input offset 4 to one to reproduce the discrepancy. Two transposes
+cancel whenever their permutations are inverses.
+
+## Contract
+
+Pass a [JSON object](examples/attention.json) with one shared input shape
+and two arrays of operators. Each operator names its result `shape` and
+relevant attributes. An empty array is the identity. The JSON schema
+represents a fixed element type and static dimensions.
+
+| Exit | Status | Meaning |
+| ---: | --- | --- |
+| 0 | `equivalent` | Both paths read the same input at every output position |
+| 1 | `different` | The two source coordinates differ at the reported output |
+| 2 | `invalid` | Unsupported operation, malformed request or incompatible shapes |
+| 3 | `unknown` | The scan budget was exhausted without a counterexample |
+
+For mixed chains, `--limit N` caps a row-major scan at N positions, default
+65,536. A matching prefix cannot produce an equivalence verdict. Use
+`--emit-lean` before other options for a standalone theorem on decisive
+results. Large scans may require additional resources to replay. Use
+`scripts/check.sh` to run the proof build, audit, kernel replay and integration
+tests with Lean 4.35.0 and Python 3.10+. No third-party Lean packages are needed.
+
+The semantics are handwritten from the
+[StableHLO specification](https://github.com/openxla/stablehlo/blob/v1.13.5/docs/spec.md).
+Proofs cover static unquantized index transformations, including scalars
+and empty index spaces. They exclude text parsing, device kernels and compiler
+implementations.
+
+[Checker](StableHLO/Check.lean) · [Certificate schemas](StableHLO/Certificate.lean) · [Axiom audit](tests/Audit.lean)

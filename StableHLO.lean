@@ -1,1 +1,1 @@
-import StableHLO.Check
+import StableHLO.Certificate

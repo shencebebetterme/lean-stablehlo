@@ -1,6 +1,6 @@
 name = "lean-stablehlo"
 version = "0.1.0"
-defaultTargets = ["StableHLO"]
+defaultTargets = ["StableHLO", "shlo-check"]
 
 [leanOptions]
 autoImplicit = false
@@ -8,3 +8,7 @@ warningAsError = true
 
 [[lean_lib]]
 name = "StableHLO"
+
+[[lean_exe]]
+name = "shlo-check"
+root = "Main"
