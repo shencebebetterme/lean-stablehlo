@@ -51,6 +51,14 @@ import Lean
 #print axioms StableHLO.Reduction.Request.schedules_exist
 #print axioms StableHLO.Reduction.Request.correct
 
+#print axioms StableHLO.Conv.Window.fits
+#print axioms StableHLO.Conv.Window.source_some
+#print axioms StableHLO.Conv.Window.source_none
+#print axioms StableHLO.Conv.same_sound
+#print axioms StableHLO.Conv.Request.preserves_of_accepts
+#print axioms StableHLO.Conv.Example.counterexample
+#print axioms StableHLO.Conv.ImageStem.checked
+
 open Lean Elab Command
 
 /- Check the transitive axioms of all library theorems (including private

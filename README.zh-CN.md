@@ -2,7 +2,7 @@
 
 [English](README.md) · [证明模型](docs/model.md) · [命令行与 CI](docs/validator.md)
 
-**注意力计算中的转置能安全删除吗？** 本项目用 Lean 4 检查 StableHLO 图改写，给出能复现错误的坐标，并能导出由 Lean 内核独立重放的证明。可以比较 JAX 导出的两份 MLIR 或检查算子属性 JSON，也能从一份 MLIR 自动生成并验证点积转置消除、广播融合或分片归约。
+**注意力计算中的转置能安全删除吗？** 本项目用 Lean 4 检查 StableHLO 图改写，给出能复现错误的坐标，并能导出由 Lean 内核独立重放的证明。可以比较 JAX 导出的两份 MLIR 或检查算子属性 JSON，也能从一份 MLIR 自动生成并验证点积及卷积的转置消除、广播融合与分片归约。
 
 ![在 K［1,0］ 放置一个 1。错误的收缩轴会读取 K［0,1］，输出从 1 变成 0。](docs/attention-axis.svg)
 
@@ -111,6 +111,21 @@ python tools/replay_reduce.py --all
 - i8 先扩宽至 i32 再求和时，总行数至多 **2²⁴**。Lean 证明所有中间节点均可精确存储。再多一个 −128 就可能下溢。
 - 浮点加法不满足结合律。输入四个 f32 值 `[33554432, 1, −33554432, 1]`，本次 JAX CPU 和参考解释器实测均从 **1 变成 0**。其他归约调度可能得到不同数值，工具拒绝这类改写。详见[证明与复现实验](docs/reductions.md)。
 
+## 消除视觉模型中的三次转置
+
+[示例卷积](examples/mlir/conv_stem.mlir)接收一张 224 × 224 的 RGB 图像。原图把输入从 NCHW 转成 NHWC，把滤波器从 OIHW 转成 HWIO，卷积后再把输出转回 NCHW。[工具](tools/fold_conv.py)将三次转置合入卷积的轴编号。[Lean 证书](StableHLO/ConvStem.lean)逐坐标证明 **118,013,952** 对有序操作数保持一致，包含补零位置。JAX CPU 执行改写前后两份实际 MLIR，在固定样本的 **802,816** 个输出位置上都与独立 int64 计算相符。
+
+```sh
+demo=$(mktemp -d)
+src=examples/mlir/conv_stem.mlir
+python tools/fold_conv.py "$src" > "$demo/folded.mlir"
+python tools/fold_conv.py "$src" --candidate "$demo/folded.mlir" --emit-lean > "$demo/Stem.lean"
+lake env lean "$demo/Stem.lean"
+python tools/replay_conv.py
+```
+
+若输入高、宽和通道数恰好都为 2，读错通道轴也能通过类型检查。[单点反例](StableHLO/ConvExample.lean)在 Lean、JAX CPU 和参考解释器上均得到原图和正确改写输出 1、错误改写输出 0。24 组轴排列均用 JAX CPU 对照独立整数计算。固定版本参考解释器执行一种非常规布局的原图时异常退出，因此这组测试中解释器只执行改写后的标准布局。详见[范围与复现说明](docs/convolution.md)。
+
 ## 其他案例
 
 | 输入文件 | 可复现结果 |
@@ -128,4 +143,4 @@ python tools/replay_reduce.py --all
 - `python3 scripts/replay.py` 用独立内核 Nanoda 检查公开定理、传递依赖和四分片校准证书。
 - `scripts/check.sh --all` 增加 [192 对布局模块](tests/differential.py) 的参考解释器差分测试，含 50 个可用单点输入复现的反例，以及 [24 对多轴点积模块](tests/dot_differential.py)、[36 条五算子融合路径](tests/test_fuse.py) 和 [30 对归约图](tools/replay_reduce.py)，并在 JAX CPU 上编译执行小规模改写前后模块。
 
-模型手工对应 [StableHLO 1.13.5 规范](https://github.com/openxla/stablehlo/blob/v1.13.5/docs/spec.md)。当前范围包括静态、非量化的 `reshape`、`transpose`、`broadcast_in_dim`，末端 `dot_general` 的有序操作数访问，以及首轴上的 `concatenate` 和部分精确 `reduce` 运算。这是独立项目，与 OpenXLA 无隶属关系。
+模型手工对应 [StableHLO 1.13.5 规范](https://github.com/openxla/stablehlo/blob/v1.13.5/docs/spec.md)。当前范围包括静态、非量化的 `reshape`、`transpose`、`broadcast_in_dim`，末端 `dot_general` 的有序操作数访问，首轴上的 `concatenate` 和部分精确 `reduce` 运算，以及使用相同求值规则的稠密二维 `convolution`。这是独立项目，与 OpenXLA 无隶属关系。

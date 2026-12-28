@@ -6,7 +6,8 @@
 multiplied?** This Lean 4 project checks static StableHLO rewrites, produces
 coordinates for failures and emits Lean source certificates that the kernel
 can replay. It accepts JAX-exported MLIR pairs or JSON requests. Given one module,
-it can also propose a checked transpose fold, broadcast fusion or shard reduction.
+it can also propose a checked dot or convolution layout change, broadcast
+fusion or shard reduction.
 
 ![A single nonzero key at row 1, depth 0 distinguishes axis 3 from axis 2. A type-correct fold can read row 0, depth 1 and return 0 instead of 1.](docs/attention-axis.svg)
 
@@ -163,6 +164,28 @@ and JAX CPU produced **1 before and 0 after** on the tested setup.
 Floating addition lacks associativity, so the tool refuses it. See
 [the exact scope, numerical limits and replay](docs/reductions.md).
 
+## Remove three transposes from a vision model
+
+The [image stem](examples/mlir/conv_stem.mlir) accepts a 224 × 224 RGB
+image in NCHW order. It converts the image and filters into NHWC and HWIO,
+then converts the output back. [The pass](tools/fold_conv.py) folds the
+three transposes into the convolution dimension numbers. The
+[checked certificate](StableHLO/ConvStem.lean) preserves **118,013,952**
+ordered pairs, including padding. Both serialized graphs agree with an
+independent int64 calculation at **802,816** output positions on the test
+input.
+
+```sh
+python tools/fold_conv.py examples/mlir/conv_stem.mlir
+python tools/replay_conv.py
+```
+
+If the width, height and channel count are all two, a wrong channel axis
+can pass type checking. Lean, JAX CPU and the StableHLO interpreter all
+give **1 → 0** at the origin on [a one-hot example](StableHLO/ConvExample.lean).
+See [how to check an external candidate](docs/convolution.md) for the exact
+scope and interpreter limitations.
+
 ## More examples
 
 | Input to `.lake/build/bin/shlo-check` | Expected result |
@@ -189,10 +212,13 @@ numerical answer.
   [24 multi-axis dot pairs](tests/dot_differential.py) in
   [StableHLO's reference interpreter](https://openxla.org/stablehlo/reference).
   It also checks [36 five-operation fusion paths](tests/test_fuse.py)
-  and [30 reduction pairs](tools/replay_reduce.py), and compiles small
-  original and transformed modules on JAX CPU.
+  and [30 reduction pairs](tools/replay_reduce.py). It checks
+  [24 convolution layout triples](tests/test_conv.py) on JAX CPU and
+  compares both sides with independent integer results.
 
 The handwritten semantics target [StableHLO 1.13.5](https://github.com/openxla/stablehlo/blob/v1.13.5/docs/spec.md).
 The supported static, unquantized fragments include `reshape`, `transpose`,
 `broadcast_in_dim`, the ordered operand paths of a terminal `dot_general`,
-and leading-axis `concatenate` and `reduce` with selected exact operations. This project is independent of OpenXLA.
+leading-axis `concatenate` and `reduce` with selected exact operations,
+and dense 2-D `convolution` with a common evaluator. This project is
+independent of OpenXLA.

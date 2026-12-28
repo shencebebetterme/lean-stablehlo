@@ -42,11 +42,16 @@ def replay(proof: str, theorem: str):
     """Require kernel success and only the library's permitted axioms."""
     require(f"theorem checked : rewrite.{theorem} :=" in proof,
             "the validator did not emit a positive certificate")
+    require_kernel(proof, "checked")
+
+
+def require_kernel(proof: str, name: str):
+    """Replay one generated statement and check the named theorem's dependencies."""
     kernel = subprocess.run(
         ["lake", "env", "lean", "-DwarningAsError=true", "--stdin"],
         input=proof, cwd=ROOT, text=True, capture_output=True, timeout=120,
     )
-    axioms = re.fullmatch(r"'checked' depends on axioms: \[([^\]]+)\]", kernel.stdout.strip())
-    require(kernel.returncode == 0 and axioms and
+    axioms = re.fullmatch(rf"'{re.escape(name)}' depends on axioms: \[([^\]]+)\]", kernel.stdout.strip())
+    require(kernel.returncode == 0 and not kernel.stderr.strip() and axioms and
             set(axioms[1].split(", ")) <= {"propext", "Classical.choice", "Quot.sound"},
             f"kernel replay failed: {kernel.stdout[:1000]} {kernel.stderr[:1000]}")

@@ -62,7 +62,10 @@ Review the `rewrite` definition before using the theorem as evidence. The
 `--dump-json` mode performs extraction only. Its exit status does not report
 equivalence. Regenerate the layout and dot modules with
 `python tools/export_examples.py`. Use `python tools/replay_reduce.py --export`
-for the reduction examples.
+for the [reduction examples](reductions.md). For dense 2-D convolution
+use `python tools/replay_conv.py --write-examples`. The separate
+[convolution tool](convolution.md) can check a supplied candidate or
+generate one by changing the convolution dimension numbers.
 
 ## CLI and statuses
 
