@@ -174,10 +174,34 @@ def process (text : String) (limit : Nat) (emitLean : Bool) : IO UInt32 := do
     IO.println result
     return code
 
+def parsePack (text : String) : Except String (Gather.Request × Array Nat) := do
+  let j ← Json.parse text
+  fields j ["frame", "depth", "widths", "starts", "swaps", "indices"]
+  let r : Gather.Request := ⟨← naturals j "frame", ← j.getObjValAs? Nat "depth",
+    ← naturals j "widths", ← naturals j "starts", ← j.getObjValAs? Gather.Swaps "swaps"⟩
+  return (r, (← naturals j "indices").toArray)
+
+/-- Native execution of the predicate appearing in the generated theorem.
+    File IO, extraction, serialization and the compiled checker are trusted. -/
+def checkPack (file input packed sums : String) : IO UInt32 := do
+  try
+    match parsePack (← IO.FS.readFile file) with
+    | .error msg => invalid msg
+    | .ok (r, indices) =>
+      let source ← IO.FS.readBinFile input
+      let bank ← IO.FS.readBinFile packed
+      let totals ← IO.FS.readBinFile sums
+      let ok := r.verify indices source bank totals
+      IO.println (Json.mkObj [("accepted", toJson ok), ("depth", toJson r.depth),
+        ("rows", toJson r.widths.sum), ("bytes", toJson bank.size)]).compress
+      return if ok then 0 else 1
+  catch e => invalid e.toString
+
 def defaultLimit := 65536
 
 def usage := "Usage: shlo-check [--emit-lean] [--limit N] FILE.json|-\n" ++
   "Compare static layout chains or dot_general operand paths. The default scan limit is 65536.\n" ++
+  "--pack-data PLAN.json SOURCE.bin BANK.bin SUMS.i32 verifies packed projection data.\n" ++
   "--emit-lean prints a kernel-replayable Lean statement for a decisive result.\n" ++
   "Exit codes: 0 equal inputs, 1 mismatch, 2 invalid, 3 unknown."
 
@@ -190,6 +214,7 @@ def run (file : String) (limit : Nat) (emitLean : Bool) : IO UInt32 := do
 end CLI
 
 def main (args : List String) : IO UInt32 := do
+  if let ["--pack-data", file, input, bank, sums] := args then return ← CLI.checkPack file input bank sums
   let (emitLean, rest) := match args with
     | "--emit-lean" :: rest => (true, rest)
     | _ => (false, args)

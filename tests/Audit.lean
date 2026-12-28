@@ -111,6 +111,15 @@ import Lean
 #print axioms StableHLO.Binary32.RoundedSum.unique
 #print axioms StableHLO.Binary32.Cancellation.schedules
 
+#print axioms StableHLO.Gather.order_perm
+#print axioms StableHLO.Gather.affine_eq
+#print axioms StableHLO.Gather.preserved
+#print axioms StableHLO.Gather.Request.verify_spec
+#print axioms StableHLO.Gather.Request.Packed.in_bounds
+#print axioms StableHLO.Gather.Request.correct
+#print axioms StableHLO.Gather.Request.mismatch
+#print axioms StableHLO.Gather.Request.wrong_total
+
 open Lean Elab Command
 
 /- Check the transitive axioms of all library theorems (including private
