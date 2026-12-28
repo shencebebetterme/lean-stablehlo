@@ -2,7 +2,7 @@
 
 [English](README.md) · [证明模型](docs/model.md) · [命令行与 CI](docs/validator.md)
 
-**注意力计算中的转置能安全删除吗？** 本项目用 Lean 4 检查 StableHLO 图改写，给出能复现错误的坐标，并能导出由 Lean 内核独立重放的证明。输入可以是 JAX 导出的两份 MLIR，或描述算子属性的 JSON。
+**注意力计算中的转置能安全删除吗？** 本项目用 Lean 4 检查 StableHLO 图改写，给出能复现错误的坐标，并能导出由 Lean 内核独立重放的证明。可以比较 JAX 导出的两份 MLIR 或检查算子属性 JSON，也能从一份 MLIR 自动生成并验证点积转置消除或广播融合。
 
 ![在 K［1,0］ 放置一个 1。错误的收缩轴会读取 K［0,1］，输出从 1 变成 0。](docs/attention-axis.svg)
 
@@ -67,6 +67,30 @@ python tools/fold_transpose.py examples/mlir/swap_free_axes.mlir  # 预期退出
 
 最后一个候选能通过 MLIR 类型检查，但改写会对调两个等长的自由轴。Lean 发现操作数读取位置不同，工具拒绝输出错误的改写。
 
+## 从一份 JAX 模块生成广播融合改写
+
+[广播融合工具](tools/fuse_broadcast.py) 只需要原始 MLIR。工具构造候选、执行 MLIR 类型检查，从两份实际文本重新提取路径，并在 Lean 内核重放通过后才输出结果。使用上面的 Python 环境即可运行。
+
+```sh
+demo=$(mktemp -d)
+python tools/fuse_broadcast.py examples/mlir/mask_before.mlir > "$demo/mask.mlir"
+python tools/fuse_broadcast.py --emit-lean examples/mlir/mask_before.mlir > "$demo/Mask.lean"
+lake env lean "$demo/Mask.lean"
+python tools/fuse_broadcast.py examples/mlir/shared_key.mlir > "$demo/shared-key.mlir"
+python tools/replay_mask.py
+```
+
+| JAX 原程序 | 融合后的一次广播 | 扫描预算为零时的符号验证 |
+| --- | --- | --- |
+| [注意力掩码](examples/mlir/mask_before.mlir) | 把 `[query,key]` 映射到 `[batch,query,head,key]` 的轴 `[1,3]` | 2,147,483,648 个输出位置 |
+| [多个头共享 K](examples/mlir/shared_key.mlir) | 把 `[batch,key,depth]` 映射到 `[batch,head,depth,key]` 的轴 `[0,3,2]` | 点积的 17,179,869,184 对有序操作数 |
+
+工具沿 SSA 依赖，合并含广播的连续轴变换。转置可以在广播前后，遇到 `reshape` 则分段处理。末端点积的左右输入路径都可以融合。[Lean 定理](StableHLO/Fusion.lean) 证明替换片段后，即使前后还有布局变换，结果仍然一致。单次证书检查从实际候选文本提取的路径。解析、属性提取与后端执行仍在证明范围之外。
+
+[小规模复现脚本](tools/replay_mask.py) 把改写前后的 MLIR 直接交给 JAX CPU 编译器和 StableHLO 参考解释器运行。输入为含 15 个不同数值的 3 × 5 矩形掩码时，**1,920** 个输出均与 NumPy 一致。共享 K 的 **120** 个注意力分数也全部一致。[三循环反例](examples/mlir/broadcast_cycle.mlir) 展示了转置方向写反的后果。轴列表 `[2,0]` 和 `[1,2]` 都能通过类型检查，但只在输入 `[1,0]` 放一个 1 时，输出 `[0,0,1]` 在原程序与正确改写中为 1，在被拒绝的改写中为 0。
+
+默认 `--limit 0`。重写成功的 JSON 报告写到标准错误并包含 `kernel_replay = true`。标准输出为 MLIR，加 `--emit-lean` 可改为输出证书。无可融合片段、非法轴、额外属性、结果不确定或证明重放失败时，工具不发布任何候选。完整约定见[使用文档](docs/validator.md#broadcast-fusion)。
+
 ## 其他案例
 
 | 输入文件 | 可复现结果 |
@@ -82,6 +106,6 @@ python tools/fold_transpose.py examples/mlir/swap_free_axes.mlir  # 预期退出
 
 - `scripts/check.sh` 用 Lean 4.35.0 和 Python 标准库完成构建、定理依赖审计、`leanchecker` 重放、命令行测试和具体证书的内核验证，无第三方 Lean 包依赖。
 - `python3 scripts/replay.py` 用独立内核 Nanoda 检查公开定理和传递依赖。
-- `scripts/check.sh --all` 增加 [192 对布局模块](tests/differential.py) 的参考解释器差分测试，含 50 个可用单点输入复现的反例，以及 [24 对多轴点积模块](tests/dot_differential.py) 和小规模 JAX CPU 测试。
+- `scripts/check.sh --all` 增加 [192 对布局模块](tests/differential.py) 的参考解释器差分测试，含 50 个可用单点输入复现的反例，以及 [24 对多轴点积模块](tests/dot_differential.py)、[36 条五算子融合路径](tests/test_fuse.py)，并在 JAX CPU 上编译执行小规模改写前后模块。
 
 模型手工对应 [StableHLO 1.13.5 规范](https://github.com/openxla/stablehlo/blob/v1.13.5/docs/spec.md)。当前范围包括静态、非量化的 `reshape`、`transpose`、`broadcast_in_dim`，以及末端 `dot_general` 的有序操作数访问。这是独立项目，与 OpenXLA 无隶属关系。

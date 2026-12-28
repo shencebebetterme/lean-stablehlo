@@ -5,7 +5,8 @@
 **Can we drop a transpose from attention without changing which values get
 multiplied?** This Lean 4 project checks static StableHLO rewrites, produces
 coordinates for failures and emits Lean source certificates that the kernel
-can replay. It accepts pairs of JAX-exported MLIR functions or JSON requests.
+can replay. It accepts JAX-exported MLIR pairs or JSON requests. Given one module,
+it can also propose a checked transpose fold or broadcast fusion.
 
 ![A single nonzero key at row 1, depth 0 distinguishes axis 3 from axis 2. A type-correct fold can read row 0, depth 1 and return 0 instead of 1.](docs/attention-axis.svg)
 
@@ -93,6 +94,43 @@ The last candidate passes MLIR verification. Its two equal-sized free axes
 would silently trade places, so Lean produces an operand mismatch and the
 pass emits no transformed graph. See the [pass contract](docs/validator.md#generating-a-candidate).
 
+## Fuse a broadcast and transpose in one JAX module
+
+Give [the fusion tool](tools/fuse_broadcast.py) one original module. It
+derives a candidate, verifies the MLIR, extracts both paths from the text
+and replays a positive certificate before publishing the optimized module. Use the
+Python environment above and fresh output paths.
+
+```sh
+demo=$(mktemp -d)
+python tools/fuse_broadcast.py examples/mlir/mask_before.mlir > "$demo/mask.mlir"
+python tools/fuse_broadcast.py --emit-lean examples/mlir/mask_before.mlir > "$demo/Mask.lean"
+lake env lean "$demo/Mask.lean"
+python tools/fuse_broadcast.py examples/mlir/shared_key.mlir > "$demo/shared-key.mlir"
+python tools/replay_mask.py
+```
+
+| Original JAX function | Generated broadcast | Symbolic check with zero scan budget |
+| --- | --- | --- |
+| [Attention mask](examples/mlir/mask_before.mlir) | `[query,key]` into `[batch,query,head,key]` on axes `[1,3]` | 2,147,483,648 result positions |
+| [Keys shared by heads](examples/mlir/shared_key.mlir) | `[batch,key,depth]` into `[batch,head,depth,key]` on axes `[0,3,2]` | 17,179,869,184 ordered pairs at the dot |
+
+The tool composes whole runs containing a broadcast, including transposes
+on either side. A reshape separates runs. Both operands of a terminal dot
+can be optimized independently. The [fusion theorem](StableHLO/Fusion.lean)
+justifies replacing a run in a larger path. The certificate checks the
+**actual proposed pair** in the model. MLIR extraction and execution remain
+outside Lean.
+
+The [small replay](tools/replay_mask.py) feeds the emitted MLIR itself to
+the JAX CPU compiler and the StableHLO interpreter. Both agree with NumPy
+on all **1,920** positions from a rectangular 3 × 5 mask and all **120**
+scores from a shared-key dot. It also demonstrates why a transpose needs
+its inverse. On the [three-cycle](examples/mlir/broadcast_cycle.mlir), both
+`[2,0]` and `[1,2]` type-check. With a pulse at `[1,0]`, output `[0,0,1]`
+is 1 for the original and the approved rewrite, and 0 for the rejected one.
+See the [pass contract](docs/validator.md#broadcast-fusion).
+
 ## More examples
 
 | Input to `.lake/build/bin/shlo-check` | Expected result |
@@ -118,7 +156,8 @@ numerical answer.
   including 50 counterexamples replayed on one-hot inputs, and
   [24 multi-axis dot pairs](tests/dot_differential.py) in
   [StableHLO's reference interpreter](https://openxla.org/stablehlo/reference).
-  It also runs small JAX CPU examples.
+  It also checks [36 five-operation fusion paths](tests/test_fuse.py)
+  and compiles small original and fused modules on JAX CPU.
 
 The handwritten semantics target [StableHLO 1.13.5](https://github.com/openxla/stablehlo/blob/v1.13.5/docs/spec.md).
 The present scope is static, unquantized `reshape`, `transpose`,

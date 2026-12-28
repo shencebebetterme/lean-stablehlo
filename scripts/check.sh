@@ -15,7 +15,9 @@ if [[ ${1:-} == --all ]]; then
     export JAX_PLATFORMS=cpu
     python3 tests/test_mlir.py
     python3 tests/test_fold.py
+    python3 tests/test_fuse.py
     python3 tests/differential.py
     python3 tests/dot_differential.py
     python3 tools/replay_qkt.py
+    python3 tools/replay_mask.py
 fi

@@ -50,6 +50,39 @@ For the mask example, broadcasting on axes `[2,3]` and transposing by
 `[0,2,1,3]` reads `mask[query,key]` at `[batch,query,head,key]`. The fused
 broadcast therefore uses `[1,3]`. The result never depends on batch or head.
 
+## Fusing a run inside a larger path
+
+[Fusion.lean](../StableHLO/Fusion.lean) follows each source axis forward
+through the program. Write `a` for the map so far. For a broadcast with
+dimensions `b`, update it to `i ↦ b[a[i]]`. For a transpose with permutation
+`p`, update it to `i ↦ inverse(p)[a[i]]`. The maps stay injective, and a
+non-singleton source dimension still has the same extent at its destination.
+The resulting list may be unsorted. This is legal under
+[StableHLO broadcast_in_dim C2–C5](https://github.com/openxla/stablehlo/blob/v1.13.5/docs/spec.md#broadcast_in_dim).
+
+- `Path.composeAxes_iff` shows that composition succeeds exactly on paths
+  containing only axis operations. `Path.composeAxes_append` lets a pass
+  process the run from left to right or combine separately compiled pieces.
+- `Path.fuse_in_context` proves equality after replacing any such run with
+  its single broadcast, for every preceding and following layout path.
+  `Path.fuse_shorter` proves a strict decrease in the number of steps if
+  the run had at least two operations.
+- `Path.fusion_iff` characterizes **all** valid broadcasts for the isolated
+  run. On a nonempty output they must place every non-singleton input axis
+  in the same destination. With empty output every well-formed alternative
+  is equivalent. Testing the universal property on Boolean tensors suffices.
+
+For example, the [three-cycle](../examples/mlir/broadcast_cycle.mlir)
+broadcasts on axes `[0,1]`, then uses transpose permutation `[1,2,0]`.
+Its inverse is `[2,0,1]`, so the final list must be `[2,0]`. All extents
+are two. A superficially plausible `[1,2]` passes the type checker but
+selects input `[0,1]` where the original reads `[1,0]` at output `[0,0,1]`.
+The [Lean examples](../tests/Examples.lean) certify both outcomes.
+
+The Python pass implements the same composition rule independently.
+Validation compares the entire extracted pair, including the pieces around
+the run, using the decision procedure below.
+
 ## How the decision procedure works
 
 1. [Import.lean](../StableHLO/Import.lean) checks the supplied extents,

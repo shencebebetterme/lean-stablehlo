@@ -12,8 +12,9 @@ import subprocess
 import sys
 
 from check_mlir import (
-    CHECKER, ROOT, DotFunction, extract, ir, make_ir_context, request, require, stablehlo,
+    DotFunction, extract, ir, make_ir_context, require, stablehlo,
 )
+from proof_gate import checked_pair
 
 
 def propose(text: str, side: str) -> str:
@@ -48,32 +49,7 @@ def propose(text: str, side: str) -> str:
 
 def checked_candidate(before, side, limit):
     """Return exit code, diagnostic and optional approved MLIR and Lean text."""
-    require(CHECKER.is_file(), "run 'lake build' first")
-    after = propose(before, side)
-    payload = json.dumps(request(before, after))
-
-    def run_checker(*options):
-        return subprocess.run(
-            [CHECKER, *options, "--limit", str(limit), "-"], cwd=ROOT,
-            input=payload, text=True, capture_output=True, timeout=60,
-        )
-
-    run = run_checker()
-    report = json.loads(run.stdout)
-    if run.returncode != 0:
-        require(run.returncode in (1, 2, 3), f"validator failed: {run.stderr}")
-        return run.returncode, report, None, None
-    require(report.get("status") == "same_inputs", "expected a dot input equivalence")
-    proof = run_checker("--emit-lean")
-    require(proof.returncode == 0 and "theorem checked : rewrite.SameInputs" in proof.stdout,
-            "the validator did not emit a positive certificate")
-    kernel = subprocess.run(
-        ["lake", "env", "lean", "-DwarningAsError=true", "--stdin"],
-        input=proof.stdout, cwd=ROOT, text=True, capture_output=True, timeout=120,
-    )
-    require(kernel.returncode == 0 and "'checked' depends on axioms" in kernel.stdout,
-            f"kernel replay failed: {kernel.stdout[:1000]} {kernel.stderr[:1000]}")
-    return 0, {**report, "kernel_replay": True}, after, proof.stdout
+    return checked_pair(before, propose(before, side), limit)
 
 
 def main():

@@ -122,6 +122,51 @@ positive theorem. The default scan limit is zero in this tool. Raise
   and certificate generation are trusted software. Downstream arithmetic
   and scheduling are subject to the constraints in the [model](model.md).
 
+## Broadcast fusion
+
+```sh
+demo=$(mktemp -d)
+python tools/fuse_broadcast.py examples/mlir/mask_before.mlir > "$demo/fused.mlir"
+python tools/check_mlir.py --dump-json examples/mlir/mask_before.mlir "$demo/fused.mlir"
+python tools/fuse_broadcast.py --emit-lean examples/mlir/shared_key.mlir > "$demo/Keys.lean"
+lake env lean -DwarningAsError=true "$demo/Keys.lean"
+python tools/replay_mask.py
+```
+
+[The broadcast pass](../tools/fuse_broadcast.py) accepts one module in
+the reader's fragment. It follows SSA producers from the function result
+or from both operands of a terminal dot. It replaces every maximal run of
+two or more adjacent transpose or broadcast operations containing at least
+one broadcast. Consecutive broadcasts are eligible. A reshape ends the run.
+Pure transpose runs and the dot attributes stay intact. Interleaved left
+and right paths are processed independently. The pass returns code 2 if it finds no eligible run.
+
+The emitted broadcast uses the original run input and the last result type.
+Its axis mapping follows the [formal composition rule](model.md#fusing-a-run-inside-a-larger-path).
+Rank-zero inputs, singleton extents and zero-sized tensors are supported.
+The unary case needs an `equivalent` verdict. A dot needs
+`same_inputs`, which compares the ordered reads under the same arithmetic
+assumptions as the transpose fold.
+
+Both passes use [the same release check](../tools/proof_gate.py). The MLIR
+verifier checks the in-memory candidate, then the reader reparses and checks
+both original and serialized candidate. The validator receives the extracted
+JSON pair twice, once for the decision and once to emit a positive theorem.
+Lean checks that theorem and reports its axioms before the script writes
+the serialized MLIR or, with `--emit-lean`, the certificate to stdout.
+The default scan limit is zero. Diagnostics are JSON on stderr. A mismatch,
+an unsupported module, an inconclusive scan or a failed kernel replay leaves
+stdout empty. Use a new path for shell redirection since the shell opens the
+destination before the program runs.
+
+The scripts only parse the supplied model and validate its proposed rewrite.
+[replay_mask.py](../tools/replay_mask.py) separately executes small, locally
+generated examples. It compiles the exact original and emitted text through
+the CPU client in the pinned JAX wheel, executes both in the StableHLO
+reference interpreter and compares with NumPy and the JAX function. It
+also executes a deliberately incorrect candidate to confirm the witness.
+The 2³¹-element mask and the large shared-key function are symbolic tests.
+
 ## Verification and differential tests
 
 ```sh
@@ -151,3 +196,12 @@ a one-sided reordering with changed numeric results and a joint reordering
 with equal integer results but changed access order. The numerical comparison
 uses both the reference interpreter and NumPy einsum. These are differential
 tests of finite examples. They do not prove the external implementations.
+
+[The fusion suite](../tests/test_fuse.py) covers the two checked-in attention
+examples, both sides of an interleaved dot, reshape boundaries, repeated
+broadcasts, scalars, empty tensors and singletons. It also tests the proposer
+on 36 five-operation chains with equal extents. These enumerate the six
+injections from two axes to three and all six three-axis permutations.
+Each generated pair goes through the zero-budget validator and reference
+interpreter. Fault injection checks that a well-typed wrong proposal, an
+unknown result and failed kernel replay all suppress publication.
