@@ -4,6 +4,8 @@
 
 **注意力计算中的转置能安全删除吗？** 本项目用 Lean 4 检查 StableHLO 图改写，给出能复现错误的坐标，并能导出由 Lean 内核独立重放的证明。输入可以是 JAX 导出的两份 MLIR，或描述算子属性的 JSON。
 
+![在 K［1,0］ 放置一个 1。错误的收缩轴会读取 K［0,1］，输出从 1 变成 0。](docs/attention-axis.svg)
+
 ## 验证 Q Kᵀ 的转置消除
 
 安装 [Elan](https://github.com/leanprover/elan) 后运行以下命令。

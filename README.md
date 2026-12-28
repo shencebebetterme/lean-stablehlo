@@ -7,6 +7,8 @@ multiplied?** This Lean 4 project checks static StableHLO rewrites, produces
 coordinates for failures and emits Lean source certificates that the kernel
 can replay. It accepts pairs of JAX-exported MLIR functions or JSON requests.
 
+![A single nonzero key at row 1, depth 0 distinguishes axis 3 from axis 2. A type-correct fold can read row 0, depth 1 and return 0 instead of 1.](docs/attention-axis.svg)
+
 ## Verify Q Kᵀ in four commands
 
 With [Elan](https://github.com/leanprover/elan) installed, run the following.

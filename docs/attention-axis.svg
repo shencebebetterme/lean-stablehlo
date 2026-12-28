@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="310" viewBox="0 0 1000 310" role="img" aria-labelledby="title desc">
+<title id="title">A well-typed transpose fold can read the wrong key</title>
+<desc id="desc">The correct right contraction axis is 3. Keeping axis 2 reads K[0,1] instead of K[1,0] in the selected head.</desc>
+<rect x="0" y="0" width="1000" height="310" rx="16" fill="#F4F7F6"/>
+<text x="30" y="36" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="700" fill="#065E52" text-anchor="start">STABLEHLO   /   Q Kᵀ</text>
+<text x="30" y="68" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" font-weight="700" fill="#112F32" text-anchor="start">Same shape, wrong key</text>
+<text x="31" y="102" font-family="DejaVu Sans,Arial,sans-serif" font-size="16" font-weight="400" fill="#456366" text-anchor="start">Query selects depth 0</text>
+<text x="104" y="140" font-family="DejaVu Sans Mono,monospace" font-size="14" font-weight="500" fill="#456366" text-anchor="middle">0</text>
+<text x="66" y="173" font-family="DejaVu Sans Mono,monospace" font-size="14" font-weight="500" fill="#456366" text-anchor="middle">0</text>
+<rect x="83" y="150" width="42" height="33" rx="5" fill="#E0EAE6"/>
+<text x="104" y="173" font-family="DejaVu Sans Mono,monospace" font-size="17" font-weight="600" fill="#456366" text-anchor="middle">0</text>
+<rect x="129" y="150" width="42" height="33" rx="5" fill="#FFE2CF"/>
+<text x="150" y="173" font-family="DejaVu Sans Mono,monospace" font-size="17" font-weight="600" fill="#AD3914" text-anchor="middle">0</text>
+<rect x="175" y="150" width="42" height="33" rx="5" fill="#E0EAE6"/>
+<text x="196" y="173" font-family="DejaVu Sans Mono,monospace" font-size="17" font-weight="600" fill="#456366" text-anchor="middle">0</text>
+<rect x="221" y="150" width="42" height="33" rx="5" fill="#E0EAE6"/>
+<text x="242" y="173" font-family="DejaVu Sans Mono,monospace" font-size="17" font-weight="600" fill="#456366" text-anchor="middle">0</text>
+<text x="150" y="140" font-family="DejaVu Sans Mono,monospace" font-size="14" font-weight="500" fill="#456366" text-anchor="middle">1</text>
+<text x="66" y="210" font-family="DejaVu Sans Mono,monospace" font-size="14" font-weight="500" fill="#456366" text-anchor="middle">1</text>
+<rect x="83" y="187" width="42" height="33" rx="5" fill="#047462"/>
+<text x="104" y="210" font-family="DejaVu Sans Mono,monospace" font-size="17" font-weight="600" fill="#FFFFFF" text-anchor="middle">1</text>
+<rect x="129" y="187" width="42" height="33" rx="5" fill="#E0EAE6"/>
+<text x="150" y="210" font-family="DejaVu Sans Mono,monospace" font-size="17" font-weight="600" fill="#456366" text-anchor="middle">0</text>
+<rect x="175" y="187" width="42" height="33" rx="5" fill="#E0EAE6"/>
+<text x="196" y="210" font-family="DejaVu Sans Mono,monospace" font-size="17" font-weight="600" fill="#456366" text-anchor="middle">0</text>
+<rect x="221" y="187" width="42" height="33" rx="5" fill="#E0EAE6"/>
+<text x="242" y="210" font-family="DejaVu Sans Mono,monospace" font-size="17" font-weight="600" fill="#456366" text-anchor="middle">0</text>
+<text x="196" y="140" font-family="DejaVu Sans Mono,monospace" font-size="14" font-weight="500" fill="#456366" text-anchor="middle">2</text>
+<text x="66" y="247" font-family="DejaVu Sans Mono,monospace" font-size="14" font-weight="500" fill="#456366" text-anchor="middle">2</text>
+<rect x="83" y="224" width="42" height="33" rx="5" fill="#E0EAE6"/>
+<text x="104" y="247" font-family="DejaVu Sans Mono,monospace" font-size="17" font-weight="600" fill="#456366" text-anchor="middle">0</text>
+<rect x="129" y="224" width="42" height="33" rx="5" fill="#E0EAE6"/>
+<text x="150" y="247" font-family="DejaVu Sans Mono,monospace" font-size="17" font-weight="600" fill="#456366" text-anchor="middle">0</text>
+<rect x="175" y="224" width="42" height="33" rx="5" fill="#E0EAE6"/>
+<text x="196" y="247" font-family="DejaVu Sans Mono,monospace" font-size="17" font-weight="600" fill="#456366" text-anchor="middle">0</text>
+<rect x="221" y="224" width="42" height="33" rx="5" fill="#E0EAE6"/>
+<text x="242" y="247" font-family="DejaVu Sans Mono,monospace" font-size="17" font-weight="600" fill="#456366" text-anchor="middle">0</text>
+<text x="242" y="140" font-family="DejaVu Sans Mono,monospace" font-size="14" font-weight="500" fill="#456366" text-anchor="middle">3</text>
+<text x="66" y="284" font-family="DejaVu Sans Mono,monospace" font-size="14" font-weight="500" fill="#456366" text-anchor="middle">3</text>
+<rect x="83" y="261" width="42" height="33" rx="5" fill="#E0EAE6"/>
+<text x="104" y="284" font-family="DejaVu Sans Mono,monospace" font-size="17" font-weight="600" fill="#456366" text-anchor="middle">0</text>
+<rect x="129" y="261" width="42" height="33" rx="5" fill="#E0EAE6"/>
+<text x="150" y="284" font-family="DejaVu Sans Mono,monospace" font-size="17" font-weight="600" fill="#456366" text-anchor="middle">0</text>
+<rect x="175" y="261" width="42" height="33" rx="5" fill="#E0EAE6"/>
+<text x="196" y="284" font-family="DejaVu Sans Mono,monospace" font-size="17" font-weight="600" fill="#456366" text-anchor="middle">0</text>
+<rect x="221" y="261" width="42" height="33" rx="5" fill="#E0EAE6"/>
+<text x="242" y="284" font-family="DejaVu Sans Mono,monospace" font-size="17" font-weight="600" fill="#456366" text-anchor="middle">0</text>
+<text x="36" y="220" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="600" fill="#456366" text-anchor="start">n</text>
+<text x="272" y="140" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="600" fill="#456366" text-anchor="start">d</text>
+<text x="280" y="173" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="700" fill="#AD3914" text-anchor="start">K[0,1]</text>
+<text x="280" y="210" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="700" fill="#065E52" text-anchor="start">K[1,0]</text>
+<path d="M391 28 L391 282" stroke="#D0DEDA" stroke-width="1" fill="none"/>
+<text x="426" y="37" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="700" fill="#065E52" text-anchor="start">DOT_GENERAL   /   RIGHT OPERAND</text>
+<text x="426" y="69" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" font-weight="700" fill="#112F32" text-anchor="start">Which element is multiplied?</text>
+<text x="440" y="106" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="500" fill="#456366" text-anchor="start">Path</text>
+<text x="639" y="106" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="500" fill="#456366" text-anchor="start">Axis</text>
+<text x="723" y="106" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="500" fill="#456366" text-anchor="start">Key read</text>
+<text x="885" y="106" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="500" fill="#456366" text-anchor="start">Score</text>
+<rect x="425" y="117" width="541" height="38" rx="6" fill="#FFFFFF"/>
+<text x="440" y="142" font-family="DejaVu Sans,Arial,sans-serif" font-size="16" font-weight="600" fill="#112F32" text-anchor="start">Original · Kᵀ</text>
+<text x="655" y="142" font-family="DejaVu Sans Mono,monospace" font-size="17" font-weight="600" fill="#112F32" text-anchor="middle">2</text>
+<text x="723" y="142" font-family="DejaVu Sans Mono,monospace" font-size="17" font-weight="600" fill="#112F32" text-anchor="start">K[1,0]</text>
+<text x="907" y="142" font-family="DejaVu Sans Mono,monospace" font-size="18" font-weight="700" fill="#112F32" text-anchor="middle">1</text>
+<rect x="425" y="161" width="541" height="38" rx="6" fill="#D9F2E9"/>
+<text x="440" y="186" font-family="DejaVu Sans,Arial,sans-serif" font-size="16" font-weight="600" fill="#065E52" text-anchor="start">Folded · K</text>
+<text x="655" y="186" font-family="DejaVu Sans Mono,monospace" font-size="17" font-weight="600" fill="#065E52" text-anchor="middle">3</text>
+<text x="723" y="186" font-family="DejaVu Sans Mono,monospace" font-size="17" font-weight="600" fill="#065E52" text-anchor="start">K[1,0]</text>
+<text x="907" y="186" font-family="DejaVu Sans Mono,monospace" font-size="18" font-weight="700" fill="#065E52" text-anchor="middle">1</text>
+<rect x="425" y="205" width="541" height="38" rx="6" fill="#FFE2CF"/>
+<text x="440" y="230" font-family="DejaVu Sans,Arial,sans-serif" font-size="16" font-weight="600" fill="#AD3914" text-anchor="start">Wrong fold</text>
+<text x="655" y="230" font-family="DejaVu Sans Mono,monospace" font-size="17" font-weight="600" fill="#AD3914" text-anchor="middle">2</text>
+<text x="723" y="230" font-family="DejaVu Sans Mono,monospace" font-size="17" font-weight="600" fill="#AD3914" text-anchor="start">K[0,1]</text>
+<text x="907" y="230" font-family="DejaVu Sans Mono,monospace" font-size="18" font-weight="700" fill="#AD3914" text-anchor="middle">0</text>
+<text x="426" y="272" font-family="DejaVu Sans,Arial,sans-serif" font-size="16" font-weight="600" fill="#112F32" text-anchor="start">All 12 off-diagonal probes detect the bad fold.</text>
+<text x="426" y="294" font-family="DejaVu Sans,Arial,sans-serif" font-size="15" font-weight="400" fill="#456366" text-anchor="start">All 4 diagonal probes miss it.</text>
+</svg>
