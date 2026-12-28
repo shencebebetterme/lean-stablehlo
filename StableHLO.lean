@@ -14,3 +14,4 @@ import StableHLO.RoundingOrder
 import StableHLO.GQAInline
 import StableHLO.GatherBuffer
 import StableHLO.GatherPair
+import StableHLO.GatherCensus

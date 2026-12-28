@@ -118,6 +118,8 @@ def main():
     for module, extra in (("gate_up", ["guarded"]), ("raw_pair", []), ("stale_output3", ["machine"])):
         result = verify("examples/gather/qwen", module, ["checked", *extra])
         print(f"Qwen Gather {module}: {result} (independent export)")
+    result = verify("examples/census", "Intervention", ["corrected", "checked"])
+    print(f"Census intervention: {result} (independent export)")
 
 
 if __name__ == "__main__":

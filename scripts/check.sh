@@ -13,6 +13,8 @@ lake env lean -DwarningAsError=true tests/Reduction.lean
 lake env lean -DwarningAsError=true tests/QKV.lean
 lake env lean -DwarningAsError=true tests/GQA.lean
 lake env lean -DwarningAsError=true tests/Gather.lean
+lake env lean -DwarningAsError=true tests/Census.lean
+lake env lean -DwarningAsError=true examples/census/Intervention.lean
 lake env lean -DwarningAsError=true examples/gather/Saturation.lean
 lake env leanchecker StableHLO
 python3 tests/test_cli.py

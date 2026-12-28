@@ -125,6 +125,13 @@ import Lean
 #print axioms StableHLO.Gather.Request.scan_iff
 #print axioms StableHLO.Gather.Request.RowsFit.in_bounds
 #print axioms StableHLO.Gather.Request.guarded
+#print axioms StableHLO.Gather.Narrow.exact
+#print axioms StableHLO.Gather.Narrow.clean_eq
+#print axioms StableHLO.Gather.Request.lowered
+#print axioms StableHLO.Gather.Census.decode_eq
+#print axioms StableHLO.Gather.Census.measured
+#print axioms StableHLO.Gather.Census.scan_iff
+#print axioms StableHLO.Gather.Request.counted
 
 open Lean Elab Command
 
