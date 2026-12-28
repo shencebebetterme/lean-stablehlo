@@ -73,6 +73,26 @@ def main():
         observed[name] = float(output[index])
     if observed != {"before": 1.0, "correct": 1.0, "incorrect": 0.0}:
         raise ValueError(f"failed to replay witness: {observed}")
+    # Exercise *every* key/depth basis position. Swapping these two axes
+    # is invisible on the diagonal. Check the entire output in each runtime.
+    pulses = []
+    for row in range(k.shape[2]):
+        for col in range(k.shape[3]):
+            q.fill(0)
+            k.fill(0)
+            q[batch, head, 0, col] = 1
+            k[batch, head, row, col] = 1
+            record = [row, col]
+            for module, fn, keys in ((before, qkt_before, k.swapaxes(-1, -2)),
+                                     (after, qkt_after, k.swapaxes(-1, -2)),
+                                     (wrong, qkt_wrong, k)):
+                answer = interpret(module, q, k)
+                np.testing.assert_array_equal(answer, q @ keys)
+                np.testing.assert_array_equal(jax.jit(fn)(q, k), answer)
+                record.append(float(answer[batch, head, 0, row]))
+            if record[2:] != [1.0, 1.0, float(row == col)]:
+                raise ValueError(f"unexpected basis result {record}")
+            pulses.append(record)
     print(json.dumps({
         "abstract_pair": large,
         "small_example": {
@@ -80,6 +100,8 @@ def main():
             "reference_matches_numpy_and_jax_cpu": True,
             "pulse_output_index": index, "values": observed,
             "operand_witness": bad,
+            "basis_columns": ["key", "depth", "before", "correct", "incorrect"],
+            "basis_rows": pulses,
         },
     }, indent=2))
 

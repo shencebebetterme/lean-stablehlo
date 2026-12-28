@@ -55,6 +55,8 @@ both JAX CPU and the StableHLO reference interpreter.
 | --- | ---: | ---: | ---: |
 | Small f32 example | 1 | 1 | 0 |
 
+The same script tests all 16 positions in a 4 × 4 key matrix. A one-hot query selects the depth of the single nonzero key entry. All 4 diagonal tests would miss the bad rewrite. All 12 off-diagonal tests expose it. Each comparison checks the full output against NumPy, JAX CPU and the reference interpreter.
+
 ## Check JAX StableHLO directly
 
 ```sh
