@@ -10,6 +10,7 @@ lake build
 lake env lean -DwarningAsError=true tests/Audit.lean
 lake env lean -DwarningAsError=true tests/Examples.lean
 lake env lean -DwarningAsError=true tests/Reduction.lean
+lake env lean -DwarningAsError=true tests/QKV.lean
 lake env leanchecker StableHLO
 python3 tests/test_cli.py
 if [[ ${1:-} == --all ]]; then

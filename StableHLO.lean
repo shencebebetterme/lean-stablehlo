@@ -6,3 +6,4 @@ import StableHLO.ReductionRequest
 import StableHLO.ConvImport
 import StableHLO.ConvExample
 import StableHLO.ConvStem
+import StableHLO.QKVExample

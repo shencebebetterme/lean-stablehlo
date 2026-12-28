@@ -59,6 +59,18 @@ import Lean
 #print axioms StableHLO.Conv.Example.counterexample
 #print axioms StableHLO.Conv.ImageStem.checked
 
+#print axioms StableHLO.Projection.scheduled
+#print axioms StableHLO.Projection.sharp
+#print axioms StableHLO.Projection.recenter
+#print axioms StableHLO.Projection.affine_exact
+#print axioms StableHLO.QKV.Request.pack_concat
+#print axioms StableHLO.QKV.Request.fused_argument
+#print axioms StableHLO.QKV.Request.correct_iff
+#print axioms StableHLO.QKV.Request.correct_affine
+#print axioms StableHLO.QKV.MiniLM.checked
+#print axioms StableHLO.QKV.MiniLM.witness
+#print axioms StableHLO.QKV.MiniLM.rejected
+
 open Lean Elab Command
 
 /- Check the transitive axioms of all library theorems (including private
