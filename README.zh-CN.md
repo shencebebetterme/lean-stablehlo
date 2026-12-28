@@ -2,7 +2,7 @@
 
 [English](README.md) · [证明模型](docs/model.md) · [命令行与 CI](docs/validator.md)
 
-**注意力计算中的转置能安全删除吗？** 本项目用 Lean 4 检查 StableHLO 图改写，给出能复现错误的坐标，并能导出由 Lean 内核独立重放的证明。可以比较 JAX 导出的两份 MLIR 或检查算子属性 JSON，也能从一份 MLIR 自动生成并验证点积转置消除或广播融合。
+**注意力计算中的转置能安全删除吗？** 本项目用 Lean 4 检查 StableHLO 图改写，给出能复现错误的坐标，并能导出由 Lean 内核独立重放的证明。可以比较 JAX 导出的两份 MLIR 或检查算子属性 JSON，也能从一份 MLIR 自动生成并验证点积转置消除、广播融合或分片归约。
 
 ![在 K［1,0］ 放置一个 1。错误的收缩轴会读取 K［0,1］，输出从 1 变成 0。](docs/attention-axis.svg)
 
@@ -91,6 +91,26 @@ python tools/replay_mask.py
 
 默认 `--limit 0`。重写成功的 JSON 报告写到标准错误并包含 `kernel_replay = true`。标准输出为 MLIR，加 `--emit-lean` 可改为输出证书。无可融合片段、非法轴、额外属性、结果不确定或证明重放失败时，工具不发布任何候选。完整约定见[使用文档](docs/validator.md#broadcast-fusion)。
 
+## 把校准数据的列归约拆到各分片
+
+[分片归约工具](tools/split_reduce.py) 把首轴上的 `concatenate → convert → reduce` 改写成局部归约与逐元素合并。四批形状为 `[4194304,128]` 的有符号字节共有 **2,147,483,648** 个元素。各批先按列求和，合并树只需接收 **512** 个 i32 部分和。这里统计的是 JAX 抽象图中的逻辑元素数，实际内存与通信开销取决于后端。
+
+```sh
+demo=$(mktemp -d)
+src=examples/mlir/reduce_calibration.mlir
+python tools/split_reduce.py "$src" > "$demo/parts.mlir"
+python tools/split_reduce.py "$src" --candidate examples/mlir/reduce_local_calibration.mlir \
+    --emit-lean > "$demo/Calibration.lean"
+lake env lean "$demo/Calibration.lean"
+python tools/replay_reduce.py --all
+```
+
+默认从原图生成改写。加 `--candidate` 可以核对另一份独立导出的 JAX 目标。工具从实际 MLIR 恢复归约体、初值和合并树，只有 [Lean 证书](examples/Calibration.lean) 通过内核重放后才输出。解析和后端执行属于外部验证环节。遇到不支持的类型、错误单位元、重复或乱序分片、可能溢出的行数时，退出码为 2，标准输出留空。
+
+- 保持分片顺序时，结合律和双侧单位元足以保证任意合法归约树等价。额外重排分片时可再用交换律证明。支持空分片、i32 最大值与最小值、布尔 OR 和 AND。
+- i8 先扩宽至 i32 再求和时，总行数至多 **2²⁴**。Lean 证明所有中间节点均可精确存储。再多一个 −128 就可能下溢。
+- 浮点加法不满足结合律。输入四个 f32 值 `[33554432, 1, −33554432, 1]`，本次 JAX CPU 和参考解释器实测均从 **1 变成 0**。其他归约调度可能得到不同数值，工具拒绝这类改写。详见[证明与复现实验](docs/reductions.md)。
+
 ## 其他案例
 
 | 输入文件 | 可复现结果 |
@@ -105,7 +125,7 @@ python tools/replay_mask.py
 ## 证明与测试
 
 - `scripts/check.sh` 用 Lean 4.35.0 和 Python 标准库完成构建、定理依赖审计、`leanchecker` 重放、命令行测试和具体证书的内核验证，无第三方 Lean 包依赖。
-- `python3 scripts/replay.py` 用独立内核 Nanoda 检查公开定理和传递依赖。
-- `scripts/check.sh --all` 增加 [192 对布局模块](tests/differential.py) 的参考解释器差分测试，含 50 个可用单点输入复现的反例，以及 [24 对多轴点积模块](tests/dot_differential.py)、[36 条五算子融合路径](tests/test_fuse.py)，并在 JAX CPU 上编译执行小规模改写前后模块。
+- `python3 scripts/replay.py` 用独立内核 Nanoda 检查公开定理、传递依赖和四分片校准证书。
+- `scripts/check.sh --all` 增加 [192 对布局模块](tests/differential.py) 的参考解释器差分测试，含 50 个可用单点输入复现的反例，以及 [24 对多轴点积模块](tests/dot_differential.py)、[36 条五算子融合路径](tests/test_fuse.py) 和 [30 对归约图](tools/replay_reduce.py)，并在 JAX CPU 上编译执行小规模改写前后模块。
 
-模型手工对应 [StableHLO 1.13.5 规范](https://github.com/openxla/stablehlo/blob/v1.13.5/docs/spec.md)。当前范围包括静态、非量化的 `reshape`、`transpose`、`broadcast_in_dim`，以及末端 `dot_general` 的有序操作数访问。这是独立项目，与 OpenXLA 无隶属关系。
+模型手工对应 [StableHLO 1.13.5 规范](https://github.com/openxla/stablehlo/blob/v1.13.5/docs/spec.md)。当前范围包括静态、非量化的 `reshape`、`transpose`、`broadcast_in_dim`，末端 `dot_general` 的有序操作数访问，以及首轴上的 `concatenate` 和部分精确 `reduce` 运算。这是独立项目，与 OpenXLA 无隶属关系。

@@ -6,7 +6,7 @@
 multiplied?** This Lean 4 project checks static StableHLO rewrites, produces
 coordinates for failures and emits Lean source certificates that the kernel
 can replay. It accepts JAX-exported MLIR pairs or JSON requests. Given one module,
-it can also propose a checked transpose fold or broadcast fusion.
+it can also propose a checked transpose fold, broadcast fusion or shard reduction.
 
 ![A single nonzero key at row 1, depth 0 distinguishes axis 3 from axis 2. A type-correct fold can read row 0, depth 1 and return 0 instead of 1.](docs/attention-axis.svg)
 
@@ -131,6 +131,38 @@ its inverse. On the [three-cycle](examples/mlir/broadcast_cycle.mlir), both
 is 1 for the original and the approved rewrite, and 0 for the rejected one.
 See the [pass contract](docs/validator.md#broadcast-fusion).
 
+## Split column reductions across calibration shards
+
+[The reduction pass](tools/split_reduce.py) turns a leading-axis
+`concatenate → convert → reduce` into local reductions and a pointwise
+merge tree. Four `[4194304,128]` signed-byte batches feed one column sum.
+The original graph has **2,147,483,648** elements in the concatenation.
+The replacement passes **512** i32 partial sums into the merge. These are
+logical value counts from an abstract JAX lowering. Device memory and
+communication savings depend on the backend.
+
+```sh
+demo=$(mktemp -d)
+src=examples/mlir/reduce_calibration.mlir
+python tools/split_reduce.py "$src" > "$demo/parts.mlir"
+python tools/split_reduce.py "$src" --candidate examples/mlir/reduce_local_calibration.mlir \
+    --emit-lean > "$demo/Calibration.lean"
+lake env lean "$demo/Calibration.lean"
+python tools/replay_reduce.py
+```
+
+The [certificate](examples/Calibration.lean) covers every legal reduction
+tree and all input values. Associativity and a two-sided unit suffice in
+shard order. Permuting shards would require a separate argument such as
+commutativity. The widened sum is safe at every node through **2²⁴ rows**.
+One additional −128 can underflow i32. The pass also supports i32 maximum
+and minimum, and Boolean any and all.
+
+For f32 inputs `[33554432, 1, −33554432, 1]`, both the reference interpreter
+and JAX CPU produced **1 before and 0 after** on the tested setup.
+Floating addition lacks associativity, so the tool refuses it. See
+[the exact scope, numerical limits and replay](docs/reductions.md).
+
 ## More examples
 
 | Input to `.lake/build/bin/shlo-check` | Expected result |
@@ -151,15 +183,16 @@ numerical answer.
   replays the library through `leanchecker`, tests the CLI and rechecks
   emitted certificates using `decide +kernel`. No external Lean packages.
 - `python3 scripts/replay.py` rechecks public library theorem roots and
-  dependencies using Nanoda.
+  dependencies together with the four-shard certificate using Nanoda.
 - `scripts/check.sh --all` adds [192 layout pairs](tests/differential.py),
   including 50 counterexamples replayed on one-hot inputs, and
   [24 multi-axis dot pairs](tests/dot_differential.py) in
   [StableHLO's reference interpreter](https://openxla.org/stablehlo/reference).
   It also checks [36 five-operation fusion paths](tests/test_fuse.py)
-  and compiles small original and fused modules on JAX CPU.
+  and [30 reduction pairs](tools/replay_reduce.py), and compiles small
+  original and transformed modules on JAX CPU.
 
 The handwritten semantics target [StableHLO 1.13.5](https://github.com/openxla/stablehlo/blob/v1.13.5/docs/spec.md).
-The present scope is static, unquantized `reshape`, `transpose`,
-`broadcast_in_dim` and the ordered operand paths of a terminal
-`dot_general`. This project is independent of OpenXLA.
+The supported static, unquantized fragments include `reshape`, `transpose`,
+`broadcast_in_dim`, the ordered operand paths of a terminal `dot_general`,
+and leading-axis `concatenate` and `reduce` with selected exact operations. This project is independent of OpenXLA.

@@ -152,6 +152,12 @@ both contracting lists on small integer inputs. The multi-axis test suite
 exercises this distinction explicitly. Empty output spaces can likewise
 hide an operand difference.
 
+## Concatenation and reduction
+
+The [shard reduction proof](reductions.md#why-regrouping-is-sound) uses the
+same typed indices and models arbitrary ordered binary reduction trees,
+including inserted identities and exact storage of intermediate sums.
+
 ## Trust boundary
 
 Lean checks theorems about these definitions. The library imports only Lean's

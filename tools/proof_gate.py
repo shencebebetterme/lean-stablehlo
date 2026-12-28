@@ -33,15 +33,20 @@ def checked_pair(before: str, after: str, limit: int):
         return run.returncode, report, None, None
     require(report.get("status") == status, f"expected a positive {status} result")
     proof = run_checker("--emit-lean")
-    require(proof.returncode == 0 and
-            f"theorem checked : rewrite.{theorem} :=" in proof.stdout,
+    require(proof.returncode == 0, "the validator did not emit a certificate")
+    replay(proof.stdout, theorem)
+    return 0, {**report, "kernel_replay": True}, after, proof.stdout
+
+
+def replay(proof: str, theorem: str):
+    """Require kernel success and only the library's permitted axioms."""
+    require(f"theorem checked : rewrite.{theorem} :=" in proof,
             "the validator did not emit a positive certificate")
     kernel = subprocess.run(
         ["lake", "env", "lean", "-DwarningAsError=true", "--stdin"],
-        input=proof.stdout, cwd=ROOT, text=True, capture_output=True, timeout=120,
+        input=proof, cwd=ROOT, text=True, capture_output=True, timeout=120,
     )
     axioms = re.fullmatch(r"'checked' depends on axioms: \[([^\]]+)\]", kernel.stdout.strip())
     require(kernel.returncode == 0 and axioms and
             set(axioms[1].split(", ")) <= {"propext", "Classical.choice", "Quot.sound"},
             f"kernel replay failed: {kernel.stdout[:1000]} {kernel.stderr[:1000]}")
-    return 0, {**report, "kernel_replay": True}, after, proof.stdout

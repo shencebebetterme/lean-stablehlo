@@ -5,6 +5,10 @@ unless the comparison is decisive and within the model's scope. Keep the
 extracted request with the source modules for review. The CLI does not
 modify MLIR files.
 
+For leading-axis concatenation followed by reduction, use the separate
+[shard reduction pass](reductions.md). It checks the arithmetic, reduction
+body and merge tree of that fragment.
+
 ## Input formats
 
 For a single shape-only path, use `examples/attention.json` as a template.
@@ -56,8 +60,9 @@ lake env lean -DwarningAsError=true /tmp/CheckQKT.lean
 
 Review the `rewrite` definition before using the theorem as evidence. The
 `--dump-json` mode performs extraction only. Its exit status does not report
-equivalence. Regenerate all checked-in modules with
-`python tools/export_examples.py`.
+equivalence. Regenerate the layout and dot modules with
+`python tools/export_examples.py`. Use `python tools/replay_reduce.py --export`
+for the reduction examples.
 
 ## CLI and statuses
 

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Replay all public theorem roots in the built library with an independent kernel."""
+"""Independently replay public library roots and a generated calibration certificate."""
 
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -21,9 +22,10 @@ CONFIG = {
 }
 
 
-def invoke(*args, stdin=None, stdout=subprocess.PIPE):
+def invoke(*args, stdin=None, stdout=subprocess.PIPE, lean_path=None):
     cmd = ["lake", "env", *args]
-    result = subprocess.run(cmd, cwd=ROOT, stdin=stdin, stdout=stdout, stderr=subprocess.PIPE)
+    env = None if lean_path is None else {**os.environ, "LEAN_PATH": str(lean_path)}
+    result = subprocess.run(cmd, cwd=ROOT, env=env, stdin=stdin, stdout=stdout, stderr=subprocess.PIPE)
     # In Lean 4.35 a misspelled export root can print a panic but exit zero.
     if result.returncode or result.stderr.strip():
         log = result.stderr or result.stdout or b"(no diagnostic)"
@@ -67,18 +69,24 @@ def main():
     if not roots or any(not name.startswith(MODULE + ".") for name in roots):
         raise SystemExit("expected fully qualified project theorem names")
     with tempfile.TemporaryDirectory() as tmp:
+        # This generated module imports the whole library. Export it and the
+        # library roots together so the concrete request is independently checked.
+        invoke("lean", "-DwarningAsError=true", "-R", "examples", "-o",
+               str(Path(tmp) / "Calibration.olean"), "examples/Calibration.lean")
+        requested = [*roots, "checked"]
         config = Path(tmp) / "nanoda.json"
         config.write_text(json.dumps(CONFIG), encoding="utf-8")
         with tempfile.TemporaryFile() as stream:
-            invoke("leanexport", MODULE, "--", *roots, stdout=stream)
+            invoke("leanexport", "Calibration", "--", *requested, stdout=stream, lean_path=tmp)
             stream.seek(0)
-            confirm(stream, roots)
+            confirm(stream, requested)
             stream.seek(0)
             result = invoke("nanoda_bin", str(config), stdin=stream).decode()
     match = re.search(r"Checked ([0-9]+) declarations with no errors", result)
-    if not match or int(match[1]) < len(roots):
+    if not match or int(match[1]) < len(requested):
         raise SystemExit(f"Incomplete Nanoda replay: {result[-1000:]}")
     print(f"{MODULE}: confirmed {len(roots)} theorem records including generated lemmas")
+    print("Calibration: confirmed the generated four-shard proof")
     print(f"Nanoda: {match[0]} (including transitive dependencies)")
 
 
