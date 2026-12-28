@@ -1,0 +1,716 @@
+{
+  "environment": {
+    "cpu": "AMD EPYC 9654 96-Core Processor",
+    "python": "3.13.2",
+    "jax": "0.8.2",
+    "jaxlib": "0.8.2",
+    "onnx": "1.20.1",
+    "onnxruntime": "1.24.4",
+    "numpy": "2.3.5",
+    "tokenizers": "0.22.2",
+    "iree-base-compiler": "3.15.0",
+    "iree-base-runtime": "3.15.0"
+  },
+  "ordered_sha256": "f61d60c24759a3e10e814e873fc44601f9364bf41fc06cec486ac2285a127ef6",
+  "quantization": {
+    "source_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+    "source_sha256": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe",
+    "onnx_revision": "22942cb7d7ba4cc81bb4673549ca4d4614469b5e",
+    "onnx_sha256": "41834041ab1b29eff9fc592f1a29a1844133aea35832ea9fa91682be13016100",
+    "matrices": 168,
+    "coefficients": 357826560,
+    "executables": 152,
+    "coordinates_compared": true,
+    "outputs": {
+      "xla_dynamic": {
+        "different": 0,
+        "profile": "direct",
+        "sha256": "6149ec6d959be7d171fa624a769f8293cc855c160d097a1761a2de2f61117553"
+      },
+      "iree_dynamic": {
+        "different": 0,
+        "profile": "direct",
+        "sha256": "6149ec6d959be7d171fa624a769f8293cc855c160d097a1761a2de2f61117553"
+      },
+      "xla_frozen": {
+        "different": 102,
+        "profile": "reciprocal32",
+        "sha256": "ae42039833090102adfc4a868e6f2398f1869f25b1d03e89c7b63f2e16963161"
+      },
+      "iree_frozen": {
+        "different": 0,
+        "profile": "direct",
+        "sha256": "6149ec6d959be7d171fa624a769f8293cc855c160d097a1761a2de2f61117553"
+      },
+      "xla_barrier": {
+        "different": 0,
+        "profile": "direct",
+        "sha256": "6149ec6d959be7d171fa624a769f8293cc855c160d097a1761a2de2f61117553"
+      },
+      "iree_barrier": {
+        "different": 0,
+        "profile": "direct",
+        "sha256": "6149ec6d959be7d171fa624a769f8293cc855c160d097a1761a2de2f61117553"
+      },
+      "xla_reciprocal": {
+        "different": 102,
+        "profile": "reciprocal32",
+        "sha256": "ae42039833090102adfc4a868e6f2398f1869f25b1d03e89c7b63f2e16963161"
+      },
+      "iree_reciprocal": {
+        "different": 102,
+        "profile": "reciprocal32",
+        "sha256": "ae42039833090102adfc4a868e6f2398f1869f25b1d03e89c7b63f2e16963161"
+      },
+      "xla_division64": {
+        "different": 316,
+        "profile": "division64",
+        "sha256": "01e80126f69585d7ce58c6aea19e1e1ecd552e86d93f66705492ad90573b074c"
+      },
+      "iree_division64": {
+        "different": 0,
+        "profile": "direct",
+        "sha256": "6149ec6d959be7d171fa624a769f8293cc855c160d097a1761a2de2f61117553"
+      },
+      "iree_division64_keep_f64": {
+        "different": 316,
+        "profile": "division64",
+        "sha256": "01e80126f69585d7ce58c6aea19e1e1ecd552e86d93f66705492ad90573b074c"
+      },
+      "xla_ideal": {
+        "different": 130,
+        "profile": "ideal",
+        "sha256": "1224dc28b8556dfa0a09504bda6f7c58454edca04200e35351d72a341bd55aec"
+      },
+      "iree_ideal": {
+        "different": 130,
+        "profile": "ideal",
+        "sha256": "1224dc28b8556dfa0a09504bda6f7c58454edca04200e35351d72a341bd55aec"
+      },
+      "iree_ideal_keep_f64": {
+        "different": 130,
+        "profile": "ideal",
+        "sha256": "1224dc28b8556dfa0a09504bda6f7c58454edca04200e35351d72a341bd55aec"
+      }
+    }
+  },
+  "deployment": {
+    "prompts": {
+      "capital": "What is the capital of France?",
+      "pronounce": "How do you pronounce this word?",
+      "repeat": "Please repeat the word please exactly once."
+    },
+    "profiles": {
+      "direct": {
+        "sha256": "6149ec6d959be7d171fa624a769f8293cc855c160d097a1761a2de2f61117553",
+        "compiled": [
+          "xla_dynamic",
+          "iree_dynamic",
+          "iree_frozen",
+          "xla_barrier",
+          "iree_barrier",
+          "iree_division64"
+        ],
+        "changes": 0,
+        "changed_matrices": 0,
+        "unsafe_pairs": 0,
+        "prompts": {
+          "capital": {
+            "tokens": [
+              785,
+              6722,
+              315,
+              9625,
+              374,
+              12095,
+              13,
+              151645
+            ],
+            "text": "The capital of France is Paris.",
+            "prefill": {
+              "live_length": 26,
+              "block": 26,
+              "token": 785,
+              "logit": 22.818801879882812,
+              "logits_sha256": "6803a42c60970157f9392a6f295ffbb7e90eacb0840fad3e3fa690ee42b2acce",
+              "cache_sha256": "ffc06211c72dfee82485b4a6e592754c64f648f5b5c03d2abeab6910525e8e61"
+            }
+          },
+          "pronounce": {
+            "tokens": [
+              785,
+              3409,
+              498,
+              2299,
+              10161,
+              911,
+              374,
+              330
+            ],
+            "text": "The word you're asking about is \"",
+            "prefill": {
+              "live_length": 26,
+              "block": 26,
+              "token": 785,
+              "logit": 20.31391716003418,
+              "logits_sha256": "0b9ac7e8ba7f0e0ef5a9aea733a04f989cc3aa205b6c9a0b52cc8585f23db975",
+              "cache_sha256": "030c7290fdd4666ace9dab0743c807ef872bd536a441c2f4cd1c11ffa1c622c6"
+            }
+          },
+          "repeat": {
+            "tokens": [
+              40,
+              2776,
+              14589,
+              11,
+              714,
+              358,
+              4157,
+              13153
+            ],
+            "text": "I'm sorry, but I cannot repeat",
+            "prefill": {
+              "live_length": 27,
+              "block": 27,
+              "token": 40,
+              "logit": 20.787830352783203,
+              "logits_sha256": "ff29ae5fa82ca156cf15f20c4be9e8c7cc9209aed25fca82814c46375d35916b",
+              "cache_sha256": "635e23cd6f7fd5b3f116c4b2be3d351c910f4d7666e43eef99ce1483881bbb76"
+            }
+          }
+        }
+      },
+      "reciprocal32": {
+        "sha256": "ae42039833090102adfc4a868e6f2398f1869f25b1d03e89c7b63f2e16963161",
+        "compiled": [
+          "xla_frozen",
+          "xla_reciprocal",
+          "iree_reciprocal"
+        ],
+        "changes": 102,
+        "changed_matrices": 18,
+        "unsafe_pairs": 0,
+        "prompts": {
+          "capital": {
+            "tokens": [
+              785,
+              6722,
+              315,
+              9625,
+              374,
+              12095,
+              13,
+              151645
+            ],
+            "text": "The capital of France is Paris.",
+            "prefill": {
+              "live_length": 26,
+              "block": 26,
+              "token": 785,
+              "logit": 21.732553482055664,
+              "logits_sha256": "b1a5c43dbcfa9d93283223caa2e75f0f19e7e54b304ae5c6953d4e4143ed4061",
+              "cache_sha256": "00ae5ff0e15a4f5aa6f44dd3fc1577284069d044dfaf6a34729421de2693b952"
+            }
+          },
+          "pronounce": {
+            "tokens": [
+              40,
+              1079,
+              537,
+              2704,
+              1246,
+              498,
+              87982,
+              419
+            ],
+            "text": "I am not sure how you pronounce this",
+            "prefill": {
+              "live_length": 26,
+              "block": 26,
+              "token": 40,
+              "logit": 19.289283752441406,
+              "logits_sha256": "d66ffee3226ef82b9b832009d0a9d9761e67dd540b8f022bf1f44bb79f336aea",
+              "cache_sha256": "4de99fba1971fae2f0fb900c2f5d0d6872bb777963b6eaf68d4680b99dc84563"
+            }
+          },
+          "repeat": {
+            "tokens": [
+              5501,
+              13153,
+              279,
+              3409,
+              4486,
+              6896,
+              3055,
+              13
+            ],
+            "text": "Please repeat the word please exactly once.",
+            "prefill": {
+              "live_length": 27,
+              "block": 27,
+              "token": 5501,
+              "logit": 20.639108657836914,
+              "logits_sha256": "3114c88d1005f176c2125d71a77a5a2a11e9b7c695e52505868153a1a600d9bd",
+              "cache_sha256": "99292b3947b9f03d3d6e3ca36eb2ad0d41ecc8d9c0b77f7e2d73bf6cc74bc2dd"
+            }
+          }
+        }
+      },
+      "division64": {
+        "sha256": "01e80126f69585d7ce58c6aea19e1e1ecd552e86d93f66705492ad90573b074c",
+        "compiled": [
+          "xla_division64",
+          "iree_division64_keep_f64"
+        ],
+        "changes": 316,
+        "changed_matrices": 41,
+        "unsafe_pairs": 0,
+        "prompts": {
+          "capital": {
+            "tokens": [
+              785,
+              6722,
+              315,
+              9625,
+              374,
+              12095,
+              13,
+              151645
+            ],
+            "text": "The capital of France is Paris.",
+            "prefill": {
+              "live_length": 26,
+              "block": 26,
+              "token": 785,
+              "logit": 21.309280395507812,
+              "logits_sha256": "2ef5d69d14f4f2068d475b30b1ca2e10f23ea96bd03e6163117242bc6684c060",
+              "cache_sha256": "64a0439c21df7194303737c8bfba80965840b0c9718ca51f0d38bb0a2fc5de2e"
+            }
+          },
+          "pronounce": {
+            "tokens": [
+              1249,
+              87982,
+              279,
+              3409,
+              330,
+              8653,
+              1262,
+              1335
+            ],
+            "text": "To pronounce the word \"helpful,\"",
+            "prefill": {
+              "live_length": 26,
+              "block": 26,
+              "token": 1249,
+              "logit": 20.022357940673828,
+              "logits_sha256": "cddaefd552db0be038a774d0a334bb3d08aeb5aca4ffdb75eafeb82a415575e2",
+              "cache_sha256": "4a3619e986ae34fe7a70bcafed25de2b949dd3ddc5f039669ca91fa34a89e0f9"
+            }
+          },
+          "repeat": {
+            "tokens": [
+              5501,
+              13153,
+              279,
+              3409,
+              4486,
+              6896,
+              3055,
+              13
+            ],
+            "text": "Please repeat the word please exactly once.",
+            "prefill": {
+              "live_length": 27,
+              "block": 27,
+              "token": 5501,
+              "logit": 21.89590835571289,
+              "logits_sha256": "bb533b415a30453679d53d15d867717fb393f5aa27573caa0bcea3f989ac96b5",
+              "cache_sha256": "0fe9b5286cf31b58a9cc6eb2695d3af68e2cb53a5b2788fad1a4737eb7b5adc0"
+            }
+          }
+        }
+      },
+      "ideal": {
+        "sha256": "1224dc28b8556dfa0a09504bda6f7c58454edca04200e35351d72a341bd55aec",
+        "compiled": [
+          "xla_ideal",
+          "iree_ideal",
+          "iree_ideal_keep_f64"
+        ],
+        "changes": 130,
+        "changed_matrices": 12,
+        "unsafe_pairs": 0,
+        "prompts": {
+          "capital": {
+            "tokens": [
+              785,
+              6722,
+              315,
+              9625,
+              374,
+              12095,
+              13,
+              151645
+            ],
+            "text": "The capital of France is Paris.",
+            "prefill": {
+              "live_length": 26,
+              "block": 26,
+              "token": 785,
+              "logit": 20.36121368408203,
+              "logits_sha256": "b868920177449467ff272167fd0a35e2f5abe0994ce358e22403e739f8b01291",
+              "cache_sha256": "7ab61a83dfcaf0d8e59a32db0b7bdfd103ab15d59372a56204144a7e71c54385"
+            }
+          },
+          "pronounce": {
+            "tokens": [
+              1249,
+              87982,
+              279,
+              3409,
+              330,
+              8653,
+              497,
+              498
+            ],
+            "text": "To pronounce the word \"help\", you",
+            "prefill": {
+              "live_length": 26,
+              "block": 26,
+              "token": 1249,
+              "logit": 20.036331176757812,
+              "logits_sha256": "8f126d5ca4c213fe0a4eb1d1ba09f043f9ceb148a1aaea5e3b565dbabfcb14a4",
+              "cache_sha256": "d50d0fe63c0c7079e6b3ee78105648665e2b5d3326f899caf64432055cbe256b"
+            }
+          },
+          "repeat": {
+            "tokens": [
+              5501,
+              3410,
+              279,
+              3409,
+              429,
+              3880,
+              311,
+              387
+            ],
+            "text": "Please provide the word that needs to be",
+            "prefill": {
+              "live_length": 27,
+              "block": 27,
+              "token": 5501,
+              "logit": 21.357534408569336,
+              "logits_sha256": "40082906c338e9338720fe7e16cbcb9a78acf37a114bf6e39ef09eac375ee4bf",
+              "cache_sha256": "d9110a753c15e6f4b6b8a6ade8aff42aedfcc07a815848497b4cbffdece0bcbf"
+            }
+          }
+        }
+      },
+      "single": {
+        "sha256": "f236685e920693e4de57ff212cff550aa1b823f785bc990315e6f0557722aec6",
+        "compiled": [],
+        "changes": 1,
+        "changed_matrices": 1,
+        "unsafe_pairs": 0,
+        "prompts": {
+          "capital": {
+            "tokens": [
+              785,
+              6722,
+              315,
+              9625,
+              374,
+              12095,
+              13,
+              151645
+            ],
+            "text": "The capital of France is Paris.",
+            "prefill": {
+              "live_length": 26,
+              "block": 26,
+              "token": 785,
+              "logit": 22.281526565551758,
+              "logits_sha256": "54afaecc09e631b12ac18e3bc214c030ba831e0e3274ae0350390184d3184d10",
+              "cache_sha256": "40ebf3f93ff31c9426a7addcf256d758fd4af4a27efe0f38a73baee0766bae7e"
+            }
+          },
+          "pronounce": {
+            "tokens": [
+              1249,
+              87982,
+              330,
+              8653,
+              1,
+              12440,
+              11,
+              498
+            ],
+            "text": "To pronounce \"help\" correctly, you",
+            "prefill": {
+              "live_length": 26,
+              "block": 26,
+              "token": 1249,
+              "logit": 18.768220901489258,
+              "logits_sha256": "d7fd90da8c6ba679cdfb6049dafc0eea2bcf08b3b343b500af5c00238d7d1b08",
+              "cache_sha256": "318f45c8513dd9779b530049baa16ff3e4e1987c1ad2ae3d8617769a08564b88"
+            }
+          },
+          "repeat": {
+            "tokens": [
+              5501,
+              13153,
+              279,
+              3409,
+              330,
+              30021,
+              1,
+              6896
+            ],
+            "text": "Please repeat the word \"please\" exactly",
+            "prefill": {
+              "live_length": 27,
+              "block": 27,
+              "token": 5501,
+              "logit": 19.588077545166016,
+              "logits_sha256": "5a0da1a1a90beca2ff7f36aff40538199173279aa6648810ae298e08c111f717",
+              "cache_sha256": "464f112364f17aa407bf2fabd053c6227b36d89c05d650ec9d609420f7cb4fa4"
+            }
+          }
+        }
+      }
+    },
+    "isolation": {
+      "coefficient": {
+        "profile": "reciprocal32",
+        "name": "model.layers.0.mlp.down_proj.weight",
+        "input": 2921,
+        "output": 32,
+        "reordered_input": 3415,
+        "bf16": 48668,
+        "peak": 16028,
+        "scale": 991771253,
+        "original": -64,
+        "alternate": -63
+      },
+      "prompts": {
+        "capital": {
+          "changed_i32": 26,
+          "elements": 23296,
+          "centered_activation": [
+            8,
+            -6,
+            5,
+            -8,
+            4,
+            1,
+            5,
+            -6,
+            1,
+            -1,
+            3,
+            4,
+            -8,
+            4,
+            -2,
+            6,
+            1,
+            -11,
+            -13,
+            9,
+            -1,
+            1,
+            3,
+            6,
+            -5,
+            4
+          ],
+          "logits": {
+            "elements": 3950336,
+            "bits_changed": 3950336,
+            "max_abs": 18.884279251098633
+          }
+        },
+        "pronounce": {
+          "changed_i32": 25,
+          "elements": 23296,
+          "centered_activation": [
+            8,
+            -6,
+            5,
+            -7,
+            3,
+            2,
+            5,
+            -5,
+            2,
+            -1,
+            3,
+            4,
+            -8,
+            4,
+            2,
+            -1,
+            -4,
+            2,
+            1,
+            2,
+            -2,
+            0,
+            3,
+            5,
+            -5,
+            4
+          ],
+          "logits": {
+            "elements": 3950336,
+            "bits_changed": 3950336,
+            "max_abs": 16.575212478637695
+          }
+        },
+        "repeat": {
+          "changed_i32": 24,
+          "elements": 24192,
+          "centered_activation": [
+            9,
+            -6,
+            5,
+            -8,
+            4,
+            1,
+            5,
+            -6,
+            1,
+            -1,
+            3,
+            4,
+            -8,
+            4,
+            -17,
+            0,
+            0,
+            5,
+            -13,
+            12,
+            8,
+            2,
+            0,
+            3,
+            4,
+            -5,
+            4
+          ],
+          "logits": {
+            "elements": 4102272,
+            "bits_changed": 4102272,
+            "max_abs": 14.80596923828125
+          }
+        }
+      },
+      "controls_per_prompt": 2,
+      "full_outputs_checked_per_control": 49,
+      "kernel_replay": true
+    }
+  },
+  "activation": {
+    "prompt": "Please repeat the word please exactly once.",
+    "input_ids": [
+      151644,
+      8948,
+      198,
+      2610,
+      525,
+      264,
+      10950,
+      17847,
+      13,
+      151645,
+      198,
+      151644,
+      872,
+      198,
+      5501,
+      13153,
+      279,
+      3409,
+      4486,
+      6896,
+      3055,
+      13,
+      151645,
+      198,
+      151644,
+      77091,
+      198
+    ],
+    "source": "/model/layers.7/mlp/Mul_output_0",
+    "shape": [
+      1,
+      27,
+      4864
+    ],
+    "source_sha256": "7eae0a83d39ab30f38dc91a15f114391d68165673a2ebc55f41d5ddfb0db4ff1",
+    "zero": 171,
+    "scale_bits": 1026141326,
+    "input_bits": 1041528572,
+    "reciprocal_bits": 1103175564,
+    "quotient_bits": 1080033280,
+    "product_bits": 1080033279,
+    "code": [
+      175,
+      174
+    ],
+    "coordinate": [
+      0,
+      26,
+      4405
+    ],
+    "ordered_input": 4405,
+    "codes": 131328,
+    "code_changes": 1,
+    "quotient_changes": 49223,
+    "projection_changes": 823,
+    "profiles": {
+      "interpreter_dynamic": "direct",
+      "xla_dynamic": "direct",
+      "iree_dynamic": "direct",
+      "interpreter_frozen": "direct",
+      "xla_frozen": "reciprocal32",
+      "iree_frozen": "direct",
+      "interpreter_barrier": "direct",
+      "xla_barrier": "direct",
+      "iree_barrier": "direct",
+      "interpreter_reciprocal": "reciprocal32",
+      "xla_reciprocal": "reciprocal32",
+      "iree_reciprocal": "reciprocal32"
+    },
+    "kernel_replay": true,
+    "scatter_controls": 2,
+    "full_outputs_checked_per_control": 49,
+    "prefill": {
+      "direct": {
+        "compiled": "xla_dynamic",
+        "bytes_sha256": "a71e64649815dfe4adbf8edfcd4078833ffbe0a59c7062e3d5f77216517f42d2",
+        "token": 40,
+        "logit": 20.787830352783203,
+        "logits_sha256": "ff29ae5fa82ca156cf15f20c4be9e8c7cc9209aed25fca82814c46375d35916b",
+        "first": "I",
+        "cache_sha256": "635e23cd6f7fd5b3f116c4b2be3d351c910f4d7666e43eef99ce1483881bbb76"
+      },
+      "reciprocal32": {
+        "compiled": "xla_frozen",
+        "bytes_sha256": "c31e1e80ea8c00fccfba0d99c8637bc44dd666d1d7b2f4d65a5b828f2e2abdc4",
+        "token": 5501,
+        "logit": 20.74876594543457,
+        "logits_sha256": "df3230369891d7975f0651308c13773b0acfb45b4b5f3a110cf01f3604c4c993",
+        "first": "Please",
+        "cache_sha256": "8b3298dabd9192eedc3ec1589ad137304bb3748f018fdbb2eb54beefe7abdd9c"
+      }
+    },
+    "logits": {
+      "elements": 4102272,
+      "bits_changed": 4102272,
+      "max_abs": 11.486122131347656
+    }
+  }
+}

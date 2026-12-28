@@ -62,7 +62,7 @@ class XLA(CPU):
 
 
 class IREE:
-    def __init__(self, data, *, phases=None):
+    def __init__(self, data, *, phases=None, keep_f64=False):
         try:
             import iree.runtime as rt
         except ImportError as error:
@@ -71,6 +71,8 @@ class IREE:
         compiler = str(local) if local.is_file() else shutil.which("iree-compile")
         require(compiler, "missing iree-compile, install requirements-iree.txt")
         extra = [f"--dump-compilation-phases-to={phases}"] if phases else []
+        if keep_f64:
+            extra.append("--iree-input-demote-f64-to-f32=false")
         result = subprocess.run(
             [compiler, "-", *extra, "--iree-input-type=stablehlo", "--iree-hal-target-backends=llvm-cpu",
              "--iree-llvmcpu-target-cpu=host", "-o", "-"], input=data, capture_output=True, timeout=180,
@@ -88,21 +90,21 @@ class IREE:
         return tuple(np.asarray(x.to_host()).copy() for x in arrays)
 
 
-def compile_cpu(data, backend, artifact=None, *, capture_flow=False):
+def compile_cpu(data, backend, artifact=None, *, capture_flow=False, keep_f64=False):
     if backend == "iree":
         if capture_flow:
             require(artifact is not None, "Flow IR needs a destination")
             with tempfile.TemporaryDirectory() as phases:
-                runner = IREE(data, phases=phases)
+                runner = IREE(data, phases=phases, keep_f64=keep_f64)
                 files = list(Path(phases).glob("*.flow.mlir"))
                 require(len(files) == 1, "expected one IREE Flow module")
                 artifact.with_suffix(".flow.mlir").write_bytes(files[0].read_bytes())
         else:
-            runner = IREE(data)
+            runner = IREE(data, keep_f64=keep_f64)
         if artifact:
             artifact.with_suffix(".vmfb").write_bytes(runner.binary)
     else:
-        require(backend == "xla", "unknown CPU backend")
+        require(backend == "xla" and not keep_f64, "unknown CPU backend or IREE-only flag on XLA")
         runner = XLA(data)
         if artifact:
             artifact.with_suffix(".hlo").write_text(runner.hlo())

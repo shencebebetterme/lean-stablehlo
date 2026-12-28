@@ -49,6 +49,12 @@ The StableHLO interpreter, IREE and both dynamic-scale runs retained direct
 division. The [CPU experiment](docs/divmul.md) also compares an integer
 Div/Mul pattern on 65,280 pairs per width and proves a safe select rewrite.
 
+On [Qwen2.5 BF16 weights](docs/weights.md) the same XLA transformation
+changed **102 of 357,826,560** signed bytes. Replacing just one coefficient
+in layer 0 changed the first word from “The” to “To”. Applying the
+[proved i32 correction](examples/reciprocal/Byte.lean) to the original dot
+independently reproduced every logit and all 48 cache tensors.
+
 ## One clipped pair can change a generated word
 
 On Qwen2.5, layer 7's output projection has **one risky pair in

@@ -51,21 +51,22 @@ class Geometry:
 QWEN = Geometry()
 
 
-def check_file(path, name):
-    length, digest = FILES[name]
+def check_file(path, name, files=None):
+    length, digest = (FILES if files is None else files)[name]
     require(path.is_file() and path.stat().st_size == length, f"unexpected size for {name}")
     with path.open("rb") as stream:
         require(hashlib.file_digest(stream, "sha256").hexdigest() == digest, f"digest mismatch for {name}")
 
 
-def fetch(cache: Path, name: str, download: bool):
+def fetch(cache: Path, name: str, download: bool, *, repo=REPO, revision=REVISION, files=None):
     """Bound downloads and check the entire file before publishing it in the cache."""
-    limit, _ = FILES[name]
+    files = FILES if files is None else files
+    limit, _ = files[name]
     dest = cache / name
     if not dest.exists():
         require(download, f"missing {dest}, pass --download to fetch the pinned files")
         dest.parent.mkdir(parents=True, exist_ok=True)
-        url = f"https://huggingface.co/{REPO}/resolve/{REVISION}/{name}"
+        url = f"https://huggingface.co/{repo}/resolve/{revision}/{name}"
         for suffix in ("", "?download=true"):
             try:
                 with tempfile.NamedTemporaryFile(dir=dest.parent) as tmp:
@@ -74,7 +75,7 @@ def fetch(cache: Path, name: str, download: bool):
                             require(tmp.tell() + len(chunk) <= limit, f"excess download for {name}")
                             tmp.write(chunk)
                     tmp.flush()
-                    check_file(Path(tmp.name), name)
+                    check_file(Path(tmp.name), name, files)
                     try:
                         os.link(tmp.name, dest)
                     except FileExistsError:
@@ -83,7 +84,7 @@ def fetch(cache: Path, name: str, download: bool):
             except OSError:
                 if suffix:
                     raise
-    check_file(dest, name)
+    check_file(dest, name, files)
     return dest
 
 

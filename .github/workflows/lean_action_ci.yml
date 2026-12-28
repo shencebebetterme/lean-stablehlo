@@ -34,8 +34,9 @@ jobs:
             requirements-mlir.txt
             requirements-minilm.txt
             requirements-iree.txt
+            requirements-bf16.txt
       - run: |
-          python -m pip install --only-binary=:all: -r requirements-minilm.txt -r requirements-iree.txt
+          python -m pip install --only-binary=:all: -r requirements-bf16.txt -r requirements-iree.txt
       - name: Check Lean proofs and run layout, dot, reduction and convolution rewrites on CPU
         run: scripts/check.sh --all
       - name: Compile JAX attention text and both bytecode formats with XLA and IREE CPU
@@ -56,7 +57,9 @@ jobs:
       - name: Exercise ONNX activation orders, XLA and IREE with a local four-group fixture
         run: python3 tests/test_qwen_gather.py
       - name: Compare signed reciprocal products and quantizers on XLA, IREE and ONNX Runtime
-        run: python3 tools/replay_divmul.py --backend both --onnx
+        run: |
+          python3 tools/replay_divmul.py --backend both --onnx
+          python3 tests/test_weights.py
       - name: Replay exported theorem proofs with Nanoda
         run: python3 scripts/replay.py
       - name: Check quantized MiniLM and classify held-out BANKING77 examples
@@ -74,3 +77,6 @@ jobs:
       - name: Locate Qwen pair saturation and check an isolated integer intervention
         if: github.event_name == 'workflow_dispatch' && inputs.qwen
         run: python3 tools/replay_qwen_census.py --backend both --prove-bytes --out qwen-census
+      - name: Quantize Qwen BF16 and check both one-byte interventions
+        if: github.event_name == 'workflow_dispatch' && inputs.qwen
+        run: python3 tools/replay_qwen_weights.py --download --backend both --out qwen-weights

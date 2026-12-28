@@ -1,0 +1,34 @@
+HloModule jit_quantize, is_scheduled=true, entry_computation_layout={(f32[1,27,4864]{2,1,0}, u8[])->(f32[1,27,4864]{2,1,0}, u8[1,27,4864]{2,1,0})}
+
+%fused_computation (param_0.2: u8[], param_1.4: f32[1,27,4864]) -> u8[1,27,4864] {
+  %constant.2 = f32[] constant(0)
+  %broadcast.3 = f32[1,27,4864]{2,1,0} broadcast(%constant.2), dimensions={}, metadata={source_file="-" source_line=12 source_end_line=12 source_column=10 source_end_column=10}
+  %param_1.4 = f32[1,27,4864]{2,1,0} parameter(1)
+  %constant.6 = f32[] constant(24.1404037)
+  %broadcast.8 = f32[1,27,4864]{2,1,0} broadcast(%constant.6), dimensions={}, metadata={source_file="-" source_line=4 source_end_line=4 source_column=10 source_end_column=10}
+  %multiply.1 = f32[1,27,4864]{2,1,0} multiply(%param_1.4, %broadcast.8)
+  %round-nearest-even.0 = f32[1,27,4864]{2,1,0} round-nearest-even(%multiply.1), metadata={source_file="-" source_line=6 source_end_line=6 source_column=10 source_end_column=10}
+  %param_0.2 = u8[] parameter(0)
+  %convert.1 = f32[] convert(%param_0.2), metadata={source_file="-" source_line=7 source_end_line=7 source_column=10 source_end_column=10}
+  %broadcast.2 = f32[1,27,4864]{2,1,0} broadcast(%convert.1), dimensions={}, metadata={source_file="-" source_line=8 source_end_line=8 source_column=10 source_end_column=10}
+  %add.0 = f32[1,27,4864]{2,1,0} add(%round-nearest-even.0, %broadcast.2), metadata={source_file="-" source_line=9 source_end_line=9 source_column=10 source_end_column=10}
+  %constant.1 = f32[] constant(255)
+  %broadcast.1 = f32[1,27,4864]{2,1,0} broadcast(%constant.1), dimensions={}, metadata={source_file="-" source_line=13 source_end_line=13 source_column=10 source_end_column=10}
+  %clamp.0 = f32[1,27,4864]{2,1,0} clamp(%broadcast.3, %add.0, %broadcast.1), metadata={source_file="-" source_line=14 source_end_line=14 source_column=10 source_end_column=10}
+  ROOT %convert.0 = u8[1,27,4864]{2,1,0} convert(%clamp.0), metadata={source_file="-" source_line=15 source_end_line=15 source_column=10 source_end_column=10}
+}
+
+%fused_computation.1 (param_0.3: f32[1,27,4864]) -> f32[1,27,4864] {
+  %param_0.3 = f32[1,27,4864]{2,1,0} parameter(0)
+  %constant.7 = f32[] constant(24.1404037)
+  %broadcast.9 = f32[1,27,4864]{2,1,0} broadcast(%constant.7), dimensions={}, metadata={source_file="-" source_line=4 source_end_line=4 source_column=10 source_end_column=10}
+  ROOT %multiply.2 = f32[1,27,4864]{2,1,0} multiply(%param_0.3, %broadcast.9)
+}
+
+ENTRY %main.1 (Arg_0.1: f32[1,27,4864], Arg_1.1: u8[]) -> (f32[1,27,4864], u8[1,27,4864]) {
+  %Arg_0.1 = f32[1,27,4864]{2,1,0} parameter(0)
+  %Arg_1.1 = u8[] parameter(1)
+  %broadcast_multiply_fusion = f32[1,27,4864]{2,1,0} fusion(%Arg_0.1), kind=kLoop, calls=%fused_computation.1, backend_config={"outer_dimension_partitions":["1","3"]}
+  %clamp_convert_fusion = u8[1,27,4864]{2,1,0} fusion(%Arg_1.1, %Arg_0.1), kind=kLoop, calls=%fused_computation, metadata={source_file="-" source_line=15 source_end_line=15 source_column=10 source_end_column=10}, backend_config={"outer_dimension_partitions":["1","2"]}
+  ROOT %tuple.1 = (f32[1,27,4864]{2,1,0}, u8[1,27,4864]{2,1,0}) tuple(%broadcast_multiply_fusion, %clamp_convert_fusion)
+}

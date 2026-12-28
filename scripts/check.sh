@@ -17,7 +17,9 @@ lake env lean -DwarningAsError=true tests/Census.lean
 lake env lean -DwarningAsError=true examples/census/Intervention.lean
 lake env lean -DwarningAsError=true examples/gather/Saturation.lean
 lake env lean -DwarningAsError=true tests/Reciprocal.lean
-lake env lean -DwarningAsError=true examples/reciprocal/Small.lean
+for module in Small Weights Activation Byte; do
+    lake env lean -DwarningAsError=true "examples/reciprocal/$module.lean"
+done
 lake env leanchecker StableHLO
 python3 tests/test_cli.py
 if [[ ${1:-} == --all ]]; then

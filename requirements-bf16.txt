@@ -1,0 +1,3 @@
+# Optional Rust reader for Qwen BF16 weight experiments. Python 3.13.
+-r requirements-minilm.txt
+safetensors==0.8.0

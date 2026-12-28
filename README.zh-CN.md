@@ -37,6 +37,10 @@ lake env lean attention-optimized/certificate.lean
 StableHLO 解释器、IREE 和两条动态尺度路径均保留了直接除法的结果。
 [CPU 对照](docs/divmul.zh-CN.md)还覆盖 i32、i64 各 65,280 对输入，并证明可用 select 安全消除整数除法。
 
+在 [Qwen2.5 的 BF16 权重](docs/weights.zh-CN.md)上，同一 XLA 变换改变了
+**357,826,560 个字节中的 102 个**。仅替换第 0 层一个系数，首词从 “The” 变为 “To”。
+给原投影加上[已证明的 i32 修正量](examples/reciprocal/Byte.lean)，独立复现全部 logits 和 48 个缓存。
+
 ## 一对乘积饱和，足以改变首词
 
 Qwen2.5 第 7 层的注意力输出投影含 **401,408 对权重，只有一对有风险**。输入 “How do you pronounce this word?”，单个 i32 从 −15,152 变成 −13,668。两个 CPU 编译器的首词均从 “The” 变成 “To”。在完整 ONNX 图中只替换这一个标量，逐位复现了全部 logits 与 48 个缓存张量。
