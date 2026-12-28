@@ -17,7 +17,9 @@ try:
     from jaxlib.mlir import ir
     from jaxlib.mlir.dialects import stablehlo
 except ImportError:
-    sys.exit("Install the MLIR reader with python -m pip install -r requirements-mlir.txt")
+    print("Install the MLIR reader with python -m pip install -r requirements-mlir.txt",
+          file=sys.stderr)
+    sys.exit(2)
 
 ROOT = Path(__file__).resolve().parents[1]
 CHECKER = ROOT / ".lake/build/bin/shlo-check"

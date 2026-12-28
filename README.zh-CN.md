@@ -51,6 +51,18 @@ scripts/check.sh --all
 
 [导入器](tools/check_mlir.py) 使用 MLIR 解析器、校验器和 SSA 依赖，支持一条独立布局链，或两条汇入同一末端 `dot_general` 的布局链。通过 `--dump-json` 可审阅送入 Lean 的属性，通过 `--emit-lean` 可导出对应的具体定理。解析、属性提取、编译器和设备运行时位于证明范围之外。
 
+## 自动生成并验证改写
+
+[优化原型](tools/fold_transpose.py) 通过 MLIR API 把点积前的转置吸收到批次轴和收缩轴属性里。只有候选通过检查，且 Lean 内核成功重放生成的定理后，工具才会输出改写后的 MLIR。
+
+```sh
+python tools/fold_transpose.py examples/mlir/qkt_before.mlir > /tmp/qkt_folded.mlir
+python tools/fold_transpose.py --emit-lean examples/mlir/qkt_before.mlir > /tmp/QKT_fusion.lean
+python tools/fold_transpose.py examples/mlir/swap_free_axes.mlir  # 预期退出码 1
+```
+
+最后一个候选能通过 MLIR 类型检查，但改写会对调两个等长的自由轴。Lean 发现操作数读取位置不同，工具拒绝输出错误的改写。
+
 ## 其他案例
 
 | 输入文件 | 可复现结果 |

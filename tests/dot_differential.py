@@ -50,21 +50,21 @@ def candidate(ca, cb):
 def main():
     seed, rounds = 573, 8
     rng = random.Random(seed)
+    lshape = (1, 2, 2, 3, 2, 2)
+    rshape = (1, 2, 3, 2, 2, 2)
+    x = (np.arange(48, dtype=np.int32) % 5 - 2).reshape(lshape)
+    y = (np.arange(48, dtype=np.int32) % 7 - 3).reshape(rshape)
+
+    def lower(fn):
+        return lower_dot(fn, lshape, rshape, np.int32)
+
+    ascending, descending = (4, 5), (5, 4)
+    correct = lower(candidate(ascending, ascending))
+    wrong = lower(candidate(ascending, descending))
+    reordered = lower(candidate(descending, descending))
     for _ in range(rounds):
         a, b = permute(rng), permute(rng)
-        lshape = (1, 2, 2, 3, 2, 2)
-        rshape = (1, 2, 3, 2, 2, 2)
-        x = (np.arange(48, dtype=np.int32) % 5 - 2).reshape(lshape)
-        y = (np.arange(48, dtype=np.int32) % 7 - 3).reshape(rshape)
-
-        def lower(fn):
-            return lower_dot(fn, lshape, rshape, np.int32)
-
         before = lower(original(a, b))
-        ascending, descending = (4, 5), (5, 4)
-        correct = lower(candidate(ascending, ascending))
-        wrong = lower(candidate(ascending, descending))
-        reordered = lower(candidate(descending, descending))
         validate(before, correct, 0)
         mismatch = validate(before, wrong, 1)["witness"]
         if mismatch["side"] != "rhs":

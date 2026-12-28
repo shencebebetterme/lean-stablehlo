@@ -46,12 +46,19 @@ def qkt_wrong(q, k):
     return lax.dot_general(q, k, (((3,), (2,)), ((0, 1), (0, 1))))
 
 
+def swap_free_axes(x, y):
+    # Both free axes have size 2. Erasing the transpose preserves the
+    # result type while changing the order of the two free coordinates.
+    return lax.dot_general(x, lax.transpose(y, (1, 0, 2)), (((1,), (2,)), ((), ())))
+
+
 def lower_dot(fn, q_shape, k_shape, dtype=np.float32):
     args = (jax.ShapeDtypeStruct(q_shape, dtype), jax.ShapeDtypeStruct(k_shape, dtype))
     return str(jax.jit(fn).lower(*args).compiler_ir(dialect="stablehlo"))
 
 
 def examples():
+    yield "swap_free_axes", lower_dot(swap_free_axes, (4, 3), (2, 2, 3))
     for func in (qkt_before, qkt_after):
         yield func.__name__, lower_dot(func, (2, 16, 2048, 64), (2, 16, 4096, 64))
     for name, func in [("qkt_wrong_before", qkt_before), ("qkt_wrong_after", qkt_wrong)]:

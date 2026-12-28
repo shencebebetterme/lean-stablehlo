@@ -68,10 +68,17 @@ broadcast therefore uses `[1,3]`. The result never depends on batch or head.
    outcomes. `Path.check_complete_within_limit` excludes an inconclusive
    answer when the scan fits in the budget.
 
+[Guarantees.lean](../StableHLO/Guarantees.lean) proves that normalization
+never increases instruction count. A path of transposes and broadcasts
+normalizes to at most one instruction. `Path.check_axes_limit_irrelevant`
+and `Path.check_axes_complete` establish a decisive result independent of
+the scan budget for this class.
+
 A failed equality provides an output where the paths read different
 addresses. Giving the first address value one and all others zero separates
 the two programs. `Path.reindex_iff_bool` shows why Boolean tensors suffice
-to detect any such difference. [Certificate.lean](../StableHLO/Certificate.lean)
+to detect any such difference. `Path.check_distinguishes` lifts a witness
+to any pair of distinct values. [Certificate.lean](../StableHLO/Certificate.lean)
 connects the result back to the raw list of operations and proves that
 lowering succeeded. Theorems produced by `--emit-lean` evaluate this check
 inside the Lean kernel from literal shapes and attributes.

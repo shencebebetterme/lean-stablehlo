@@ -72,6 +72,23 @@ passed to Lean. `--emit-lean` emits a certificate for the extracted
 attributes. Parsing, attribute extraction, the compiler and device kernels
 remain outside the proof.
 
+## Generate a checked optimization
+
+The [prototype pass](tools/fold_transpose.py) removes a transpose immediately
+before a dot, remaps batching and contracting axes using the MLIR API and
+checks the proposed graph. It prints optimized MLIR only after the validator
+accepts **and** Lean replays the generated theorem.
+
+```sh
+python tools/fold_transpose.py examples/mlir/qkt_before.mlir > /tmp/qkt_folded.mlir
+python tools/fold_transpose.py --emit-lean examples/mlir/qkt_before.mlir > /tmp/QKT_fusion.lean
+python tools/fold_transpose.py examples/mlir/swap_free_axes.mlir  # expected exit 1
+```
+
+The last candidate passes MLIR verification. Its two equal-sized free axes
+would silently trade places, so Lean produces an operand mismatch and the
+pass emits no transformed graph. See the [pass contract](docs/validator.md#generating-a-candidate).
+
 ## More examples
 
 | Input to `.lake/build/bin/shlo-check` | Expected result |

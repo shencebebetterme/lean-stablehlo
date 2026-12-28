@@ -88,9 +88,8 @@ class Mlir(unittest.TestCase):
             " return %x : tensor<f32> }}",
         ]
         for module in bad_cases:
-            with self.subTest(module=module):
-                with self.assertRaises((ValueError, ir.MLIRError)):
-                    check_mlir.extract(module)
+            with self.subTest(module=module), self.assertRaises((ValueError, ir.MLIRError)):
+                check_mlir.extract(module)
 
     def test_reject_mismatched_signatures(self):
         lhs = read("cycle_after")

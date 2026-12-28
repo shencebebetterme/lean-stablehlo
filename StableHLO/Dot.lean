@@ -119,6 +119,18 @@ theorem absorb_rhs_transpose (left : Path s g.lhs)
     transpose_transpose p q y
   simp only [argument, h]
 
+/-- The same fusion applies to a transposed left input. -/
+theorem absorb_lhs_transpose (right : Path t g.rhs)
+    (p : Permutation s s') (q : Permutation s' g.lhs)
+    (x : Tensor s α) (y : Tensor t β) :
+    argument (g := g) ⟨.cons (.axes q.asBroadcast) (.done _), right⟩ (transpose p x) y =
+    argument (g := g) ⟨.cons (.axes (p.thenPerm q).asBroadcast) (.done _), right⟩ x y := by
+  funext out k
+  have h : (Path.cons (.axes q.asBroadcast) (.done _)).run (transpose p x) =
+      (Path.cons (.axes (p.thenPerm q).asBroadcast) (.done _)).run x :=
+    transpose_transpose p q x
+  simp only [argument, h]
+
 theorem check_argument (p q : Program s t g) (limit : Nat) (ml mr : Method)
     (hl : p.lhs.check q.lhs limit = .equivalent ml)
     (hr : p.rhs.check q.rhs limit = .equivalent mr)

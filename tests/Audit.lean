@@ -12,6 +12,20 @@ import Lean
 #print axioms StableHLO.Path.check_equivalent
 #print axioms StableHLO.Path.check_different
 #print axioms StableHLO.Path.check_complete_within_limit
+#print axioms StableHLO.Request.equivalent_of_result
+#print axioms StableHLO.Request.different_of_result
+#print axioms StableHLO.Index.coords_join
+#print axioms StableHLO.Dot.argument_at
+#print axioms StableHLO.Dot.absorb_rhs_transpose
+#print axioms StableHLO.Dot.evaluate_congr
+#print axioms StableHLO.Dot.Request.same_of_result
+#print axioms StableHLO.Dot.Request.mismatch_of_result
+#print axioms StableHLO.Dot.absorb_lhs_transpose
+#print axioms StableHLO.Path.normalize_length
+#print axioms StableHLO.Path.normalize_axes_length
+#print axioms StableHLO.Path.check_axes_limit_irrelevant
+#print axioms StableHLO.Path.check_axes_complete
+#print axioms StableHLO.Path.check_distinguishes
 
 open Lean Elab Command
 
@@ -32,11 +46,3 @@ run_cmd do
     count := count + 1
   if count == 0 then throwError "library was not audited"
   logInfo m!"Checked dependencies of {count} library theorem declarations (including generated lemmas)."
-#print axioms StableHLO.Request.equivalent_of_result
-#print axioms StableHLO.Request.different_of_result
-#print axioms StableHLO.Index.coords_join
-#print axioms StableHLO.Dot.argument_at
-#print axioms StableHLO.Dot.absorb_rhs_transpose
-#print axioms StableHLO.Dot.evaluate_congr
-#print axioms StableHLO.Dot.Request.same_of_result
-#print axioms StableHLO.Dot.Request.mismatch_of_result

@@ -85,6 +85,40 @@ of JSON and preserves the exit code. A negative certificate still exits 1.
 With a nondecisive result it prints JSON. Check the exit code before replay.
 Large finite scans may require more resources than a symbolic proof.
 
+## Generating a candidate
+
+`tools/fold_transpose.py INPUT.mlir` accepts the same restricted dot
+fragment as the validator. The chosen operand must end in a transpose.
+Choose `--side lhs` or `--side rhs` (default). The script replaces the
+transpose result with its operand, applying the old permutation to each
+listed batch and contracting dimension on that side.
+
+A legal MLIR graph can still be wrong. Free dimensions occur in operand
+order and are absent from the dot's explicit attributes. Permuting two
+equal-sized free axes can therefore survive shape verification. The
+[negative example](../examples/mlir/swap_free_axes.mlir) contracts
+`[4,3]` and `[2,2,3]` over the last axis. Dropping the transpose would
+swap which source element contributes to result `[i,j,k]` and result
+`[i,k,j]`. The candidate passes MLIR verification but fails Lean's
+canonical operand check.
+
+The script builds an untrusted candidate in memory, verifies and reparses
+it, constructs a fresh JSON pair from the original and candidate, and calls
+the validator. A successful `same_inputs` result is followed by a second
+call with `--emit-lean` and by `lake env lean --stdin` to replay the
+positive theorem. The default scan limit is zero in this tool. Raise
+`--limit` for mixed layouts if needed.
+
+- Standard output contains transformed MLIR on success, or the checked
+  theorem with `--emit-lean`. No candidate goes to standard output on
+  rejection. Use a fresh target when redirecting output.
+- Standard error carries the JSON report. A successful report includes
+  `kernel_replay = true`. Exit codes match the validator.
+- Inputs are read-only. This is a prototype for reviewing and testing
+  individual rewrites. The MLIR parser, graph mutation, request extraction
+  and certificate generation are trusted software. Downstream arithmetic
+  and scheduling are subject to the constraints in the [model](model.md).
+
 ## Verification and differential tests
 
 ```sh
