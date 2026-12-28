@@ -8,6 +8,32 @@ can replay. It accepts JAX-exported MLIR pairs or JSON requests. Given one modul
 it can also propose a checked dot or convolution layout change, broadcast
 fusion, integer QKV packing, shard reduction or grouped-query attention rewrite.
 
+## Rewrite an exported JAX attention graph
+
+The [attention tool](tools/rewrite_attention.py) accepts StableHLO text,
+MLIR bytecode and the portable module inside a JAX export. It checks the
+serialized candidate, replays Lean proofs for the changed regions and can
+compile and compare both programs on **XLA and IREE CPU**. The demo includes
+the mask, softmax and both products. Use Python 3.13 and a fresh output path.
+
+```sh
+lake build
+python -m pip install --only-binary=:all: -r requirements-iree.txt
+python tools/replay_attention.py --backend both --out attention-run
+python tools/rewrite_attention.py attention-run/portable/source.stablehlo \
+  --inputs attention-run/inputs.npz --backend both --out attention-optimized
+lake env lean attention-optimized/certificate.lean
+```
+
+The default rewrite transposes **2** key heads before expanding to **14**.
+Across 192 attention calls in Qwen2.5 it preserved all 709,632 observed
+f32 outputs on each backend. An optional grouping changes how dots are
+batched. Lean proves that the input pairs agree. XLA changed 459,531
+outputs and IREE changed none, each relative to its own source graph.
+On a separate prompt XLA's first word changed from “As” to “I”.
+
+[Use your own module](docs/attention.md) · [Read the certificate](examples/attention/hoist.lean) · [Inspect the paired graphs](examples/attention/) · [Qwen measurements](examples/attention/qwen.json)
+
 ## Can one rounding step change the next token?
 
 On **Qwen2.5-0.5B-Instruct INT8**, a checked incremental KV cache matched
@@ -256,8 +282,8 @@ numerical answer.
   emitted certificates using `decide +kernel`. No external Lean packages.
 - `python3 scripts/replay.py` rechecks public library theorem roots and
   dependencies together with the four-shard certificate using Nanoda.
-  It also independently checks two MiniLM and seven GQA exports, including
-  the concrete nearest-score proof.
+  Independent exports cover two MiniLM, seven GQA and three attention
+  certificates, including the concrete nearest-score proof.
 - `scripts/check.sh --all` adds [192 layout pairs](tests/differential.py),
   including 50 counterexamples replayed on one-hot inputs, and
   [24 multi-axis dot pairs](tests/dot_differential.py) in
@@ -267,7 +293,9 @@ numerical answer.
   [24 convolution layout triples](tests/test_conv.py) on JAX CPU and
   compares both sides with independent integer results. It also runs the
   [QKV packing gate](tests/test_qkv.py), [GQA checks](tests/test_gqa.py)
-  and their interpreter and XLA replays.
+  and their interpreter and XLA replays, plus [attention validation](tests/test_attention.py).
+- With [IREE dependencies](requirements-iree.txt), CI compiles all three
+  attention formats on XLA and IREE CPU.
 - With [model dependencies](requirements-minilm.txt), `python3 tests/test_minilm.py`
   and `python3 tests/test_qwen.py` check local two-block graphs without
   downloading weights. The manual workflow offers `banking77` and `qwen`

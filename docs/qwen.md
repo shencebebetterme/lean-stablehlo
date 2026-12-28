@@ -9,6 +9,10 @@ transformation preserves live values under a state invariant. The second
 preserves each ordered operand pair, leaving the numerical evaluator as
 a separate obligation. Both matter for greedy generation.
 
+For a different compiler boundary, [export both products and softmax
+together](attention.md) and validate the resulting portable StableHLO
+on XLA and IREE. The measured tokens depend on this boundary.
+
 ## Reproduce without weights
 
 Use Lean 4.35.0 via Elan and Python 3.13 from the repository root.

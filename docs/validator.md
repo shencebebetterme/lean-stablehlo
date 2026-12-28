@@ -233,3 +233,10 @@ interpreter and XLA on a captured scalar without any model dependencies.
 The [Qwen runner](qwen.md#run-the-24-layer-model) uses the same gate inside
 a real autoregressive decode. Its offline integration test is
 `python3 tests/test_qwen.py` with `requirements-minilm.txt`.
+
+For a whole attention function that includes the mask and softmax, use the
+[attention translation validator](attention.md). It takes a single StableHLO
+text file, raw bytecode or a JAX portable module. It can verify an external
+candidate, replay one combined theorem and check compiled outputs on XLA or
+IREE. In this CLI exit 3 requests explicit acceptance of operand equivalence
+and exit 4 reports a runtime difference.

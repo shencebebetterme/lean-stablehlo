@@ -168,6 +168,12 @@ an influential scalar if two full deterministic plans disagree. For one
 captured score, [integer arithmetic](../StableHLO/Binary32.lean) proves
 the exact dyadic sum and its unique nearest finite binary32 encoding.
 
+[The inline attention proof](../StableHLO/GQAInline.lean) commutes
+transposition with head expansion and transports tensor equality through a
+common consumer. It also handles JAX's batch-one squeeze and axis restoration
+around a dot. The [graph pass](attention.md) checks the rest of the program
+structurally, with markers for the proved regions.
+
 ## Trust boundary
 
 Lean checks theorems about these definitions. The library imports only Lean's
