@@ -15,3 +15,5 @@ __pycache__/
 /attention-optimized/
 /qwen-attention/
 *.vmfb
+/roundoff-run/
+/roundoff-checked/

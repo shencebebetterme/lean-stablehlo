@@ -174,6 +174,12 @@ common consumer. It also handles JAX's batch-one squeeze and axis restoration
 around a dot. The [graph pass](attention.md) checks the rest of the program
 structurally, with markers for the proved regions.
 
+[RoundedSum](../StableHLO/RoundingOrder.lean) uses the same ordered
+schedules as reduction but replaces the associativity assumption with a
+finite nearest-even relation. Any two evaluations of one tree agree
+on the numerical result. Two different trees can produce 0 and 1
+on the [same eight-term input](../examples/attention/roundoff/score.lean).
+
 ## Trust boundary
 
 Lean checks theorems about these definitions. The library imports only Lean's

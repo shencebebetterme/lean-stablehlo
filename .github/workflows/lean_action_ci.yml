@@ -39,7 +39,9 @@ jobs:
       - name: Check Lean proofs and run layout, dot, reduction and convolution rewrites on CPU
         run: scripts/check.sh --all
       - name: Compile JAX attention text and both bytecode formats with XLA and IREE CPU
-        run: python3 tools/replay_attention.py --backend both
+        run: |
+          python3 tools/replay_attention.py --backend both
+          python3 tools/replay_roundoff.py --backend both
       - name: Test the ONNX and XLA partition with a local two-block fixture
         run: python3 tests/test_minilm.py
       - name: Exercise Qwen cache, GQA products and scalar injections with a local model

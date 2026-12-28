@@ -107,6 +107,9 @@ import Lean
 #print axioms StableHLO.Binary32.magnitude_strict
 #print axioms StableHLO.Binary32.Inside.nearest
 #print axioms StableHLO.Binary32.Sample.correct
+#print axioms StableHLO.Binary32.NearestEven.midpoint
+#print axioms StableHLO.Binary32.RoundedSum.unique
+#print axioms StableHLO.Binary32.Cancellation.schedules
 
 open Lean Elab Command
 

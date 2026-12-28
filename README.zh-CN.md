@@ -24,6 +24,10 @@ lake env lean attention-optimized/certificate.lean
 可选的分组改写改变了点积的批处理方式。Lean 证明每对输入相同，
 但 XLA 实测有 459,531 个输出发生变化，IREE 为 0。另一条提示让 XLA 的首词从 “As” 变为 “I”。
 
+即使是默认的布局改写，重新编译也可能改变下游的浮点行为。
+[八项点积反例](docs/attention.zh-CN.md#布局完全等价编译后仍可能改变选择)使 XLA 的最大输出分量下标从 0 变为 1。
+传入样本后，工具默认在检测到任何位变化时阻止发布。
+
 [接入自己的图](docs/attention.zh-CN.md) · [重放证书](examples/attention/hoist.lean) · [改写前后的图](examples/attention/) · [Qwen 实测](examples/attention/qwen.json)
 
 ## 只差一个浮点刻度，会改变下一个词吗？
@@ -203,7 +207,7 @@ python tools/replay_conv.py
 ## 证明与测试
 
 - `scripts/check.sh` 用 Lean 4.35.0 和 Python 标准库完成构建、定理依赖审计、`leanchecker` 重放、命令行测试和具体证书的内核验证，无第三方 Lean 包依赖。
-- `python3 scripts/replay.py` 用独立内核 Nanoda 检查公开定理、传递依赖和四分片校准证书，并独立导出重放 MiniLM 两份证书、GQA 七份证书和注意力图三份证书，含精确点积的舍入证明。
+- `python3 scripts/replay.py` 用独立内核 Nanoda 检查公开定理、传递依赖和四分片校准证书，并独立导出重放 MiniLM 两份证书、GQA 七份证书和注意力图五份证书，含精确点积的舍入证明。
 - `scripts/check.sh --all` 增加 [192 对布局模块](tests/differential.py) 的参考解释器差分测试，含 50 个可用单点输入复现的反例，以及 [24 对多轴点积模块](tests/dot_differential.py)、[36 条五算子融合路径](tests/test_fuse.py) 和 [30 对归约图](tools/replay_reduce.py)，并在 JAX CPU 上编译执行小规模改写前后模块。还会运行 [QKV 合并测试](tests/test_qkv.py)、[GQA 检查](tests/test_gqa.py)、[整图校验测试](tests/test_attention.py)、解释器和 XLA 对照。
 - 安装 [IREE 依赖](requirements-iree.txt)后，CI 在 XLA 和 IREE CPU 上编译三种格式的注意力图。
 - 安装[模型依赖](requirements-minilm.txt)后运行 `python3 tests/test_minilm.py` 和 `python3 tests/test_qwen.py`，用本地两层网络检查分图、替换和核验流程，无需下载模型。手动工作流的 `banking77` 和 `qwen` 选项可运行公开模型。

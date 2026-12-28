@@ -187,6 +187,51 @@ before the rewrite and used [2 heads](../examples/attention/cpu/xla_hoist.hlo)
 afterwards. The [grouped HLO](../examples/attention/cpu/xla_grouped.hlo)
 uses dot outputs `[2,182,26]` and `[2,182,64]`.
 
+### An exact layout rewrite can still change a compiled decision
+
+The [eight-term control](../tools/replay_roundoff.py) uses two batches,
+four query heads, two keys and head width eight. It applies only the
+default transpose rewrite. Run it without model weights.
+
+```sh
+python tools/replay_roundoff.py --backend both --out roundoff-run
+lake env lean roundoff-run/score.lean
+python tools/rewrite_attention.py roundoff-run/source.mlir \
+  --inputs roundoff-run/inputs.npz --backend both --out roundoff-checked
+```
+
+The last command exited 4 on the measured host, leaving no result directory.
+The first query is all ones. Its first key begins with `[2²⁴,1,−2²⁴]`,
+followed by five zeros. The second key is zero with bias 0.5. Values are
+the first two basis vectors, so the largest output component identifies
+the selected key.
+
+The [score certificate](../examples/attention/roundoff/score.lean) proves
+an exact total of 1. [Two ordered trees](../StableHLO/RoundingOrder.lean)
+give different results even without permuting the terms. With binary32
+nearest-even rounding at each addition, `(2²⁴ + 1) + (−2²⁴)` rounds the
+first sum down and returns 0. In `2²⁴ + (1 − 2²⁴)`, the inner result is
+exact and the final result is 1. The proof compares finite values and
+excludes overflow. It also proves uniqueness of the numerical value for
+a fixed tree.
+
+| [Measured programs](../examples/attention/roundoff/report.json) | Standalone transposed keys, changed elements | First score, source → hoist | Largest component, source → hoist |
+| --- | ---: | ---: | ---: |
+| StableHLO interpreter | 0 | 0 → 0 | 1 → 1 |
+| XLA CPU | 0 | 1 → 0 | **0 → 1** |
+| IREE CPU | 0 | 0 → 0 | 1 → 1 |
+
+Each column uses a separate function so diagnostic outputs stay out of
+the full graph. The full first output pair changed from approximately
+`[0.622459,0.377541]` to `[0.377541,0.622459]` on XLA. The
+[source HLO](../examples/attention/roundoff/xla_attention_source.hlo)
+contracts key axis 3 and the
+[rewritten HLO](../examples/attention/roundoff/xla_attention_hoist.hlo)
+contracts axis 2 of the transposed layout. HLO alone does not
+identify the machine accumulation trees. Lean's
+[layout theorem](../examples/attention/roundoff/hoist.lean) applies to a
+common consumer. Recompilation can change that consumer.
+
 ### Run inside Qwen2.5
 
 ```sh

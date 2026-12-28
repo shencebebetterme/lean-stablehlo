@@ -32,6 +32,11 @@ batched. Lean proves that the input pairs agree. XLA changed 459,531
 outputs and IREE changed none, each relative to its own source graph.
 On a separate prompt XLA's first word changed from “As” to “I”.
 
+Even the default layout rule can change downstream floating-point
+behavior after compilation. A [small counterexample](docs/attention.md#an-exact-layout-rewrite-can-still-change-a-compiled-decision)
+switches the largest output component from 0 to 1 on XLA. With test
+inputs the tool blocks publication on any bit difference by default.
+
 [Use your own module](docs/attention.md) · [Read the certificate](examples/attention/hoist.lean) · [Inspect the paired graphs](examples/attention/) · [Qwen measurements](examples/attention/qwen.json)
 
 ## Can one rounding step change the next token?
@@ -282,7 +287,7 @@ numerical answer.
   emitted certificates using `decide +kernel`. No external Lean packages.
 - `python3 scripts/replay.py` rechecks public library theorem roots and
   dependencies together with the four-shard certificate using Nanoda.
-  Independent exports cover two MiniLM, seven GQA and three attention
+  Independent exports cover two MiniLM, seven GQA and five attention
   certificates, including the concrete nearest-score proof.
 - `scripts/check.sh --all` adds [192 layout pairs](tests/differential.py),
   including 50 counterexamples replayed on one-hot inputs, and

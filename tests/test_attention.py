@@ -23,6 +23,7 @@ from attention_ir import Container, parse
 from check_mlir import make_ir_context, stablehlo
 from replay_attention import artifacts, fixture
 from replay_qkv import CPU, lower
+import replay_roundoff as roundoff
 import rewrite_attention as cli
 
 
@@ -219,6 +220,26 @@ class WholeGraph(unittest.TestCase):
             expected = repeat_key(x, i)[0]
             self.assertEqual(a["after_sha256"], gate.digest(np.asarray(expected).tobytes()))
             self.assertEqual(b["after_sha256"], gate.digest(i.tobytes()))
+
+    def test_roundoff_control_tracks_actual_backend_decision(self):
+        stored = ROOT / "examples/attention/roundoff"
+        arrays = roundoff.fixture()
+        proof = roundoff.certificate(*arrays[:2])
+        self.assertEqual((stored / "score.lean").read_text(), proof)
+        wrong = arrays[1].copy()
+        wrong[0, 0, 0, 1] = 2
+        with self.assertRaisesRegex(ValueError, "kernel replay"):
+            roundoff.certificate(arrays[0], wrong)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "operands.npz"
+            np.savez(path, **{f"arg{i}": x for i, x in enumerate(arrays)})
+            output = Path(tmp) / "result"
+            code, _, report = command(stored / "source.mlir", "--inputs", path, "--out", output)
+            # Optimized accumulation orders vary across host CPUs.
+            self.assertIn(code, (0, 4), report)
+            self.assertEqual(code == 0, report["execution"]["equal_bytes"])
+            self.assertEqual(code == 0, output.exists())
+            self.assertEqual(report["stages"][0]["sites"][0]["theorem"], "Correct")
 
     def test_runtime_difference_is_not_silently_published(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -1,5 +1,6 @@
 import StableHLO.GQAInline
 import StableHLO.Binary32
+import StableHLO.RoundingOrder
 import StableHLO.Intervention
 import StableHLO.GQAExample
 
@@ -52,6 +53,21 @@ example : Finite 0x7f7fffff ∧ Finite 0xff7fffff ∧ ¬Finite 0x7f800000 ∧
 example : ¬Inside (3 * 2 ^ 148) 1 ∧ ¬Inside (3 * 2 ^ 148) 2 := by decide +kernel
 example : (Sample.mk [(0x3f800000, 0x3f800000)] 1 1 0x3f800000).Correct :=
   Sample.correct _ (by decide +kernel)
+
+-- At 2²⁴+1 the lower neighbor is even. The upper neighbor is just as
+-- close, but the finite nearest-even result is unique up to signed zero.
+example : ¬NearestEven (scaled 0x4b800000 + scaled 0x3f800000) 0x4b800001 := by
+  intro odd
+  have even : NearestEven (scaled 0x4b800000 + scaled 0x3f800000) 0x4b800000 :=
+    .midpoint (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact (by decide +kernel : scaled 0x4b800000 ≠ scaled 0x4b800001) (even.unique odd)
+example (c : Nat) : ¬RoundedAdd 0x7f7fffff 0x7f7fffff c := by
+  intro overflow
+  exact (by decide +kernel : ¬scaled 0x7f7fffff + scaled 0x7f7fffff ≤ scaled 0x7f7fffff)
+    overflow.2.2.2.1
+example (c : Nat) : ¬RoundedAdd 0x7fc00000 0 c := by
+  intro nan
+  exact (by decide +kernel : ¬Finite 0x7fc00000) nan.1
 end StableHLO.Binary32
 
 def moveKeys : HoistRequest := ⟨1, 2, 7, 26, 64, .grouped⟩

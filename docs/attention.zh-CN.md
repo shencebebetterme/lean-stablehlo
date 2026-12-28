@@ -153,6 +153,40 @@ XLA 优化后的 HLO 中，转置从 [14 个头](../examples/attention/cpu/xla_s
 减为 [2 个头](../examples/attention/cpu/xla_hoist.hlo)。
 [分组 HLO](../examples/attention/cpu/xla_grouped.hlo) 的点积输出为 `[2,182,26]` 和 `[2,182,64]`。
 
+### 布局完全等价，编译后仍可能改变选择
+
+[八项点积对照](../tools/replay_roundoff.py)用两个批次、四个查询头、两个键、宽度八，只做默认的提前转置。无需模型权重。
+
+```sh
+python tools/replay_roundoff.py --backend both --out roundoff-run
+lake env lean roundoff-run/score.lean
+python tools/rewrite_attention.py roundoff-run/source.mlir \
+  --inputs roundoff-run/inputs.npz --backend both --out roundoff-checked
+```
+
+在实测主机上，最后一条命令返回 4，未创建结果目录。
+第一个查询全为 1，第一个键的前三项为 `[2²⁴,1,−2²⁴]`，后五项为零。第二个键全零，偏置为 0.5。
+值向量取前两个标准基向量，最大输出分量的下标直接指出选中了哪个键。
+
+[分数证书](../examples/attention/roundoff/score.lean)证明精确总和为 1。
+[两棵保持输入顺序的树](../StableHLO/RoundingOrder.lean)给出不同的结果。
+每次加法都按 binary32 最近偶数舍入时，`(2²⁴ + 1) + (−2²⁴)` 的第一次加法恰好处于中点，舍入后最终得到 0。
+`2²⁴ + (1 − 2²⁴)` 的括号内结果可精确表示，最后得到 1。
+证明比较有限数值，排除溢出，并证明固定树的数值结果唯一。
+
+| [实测程序](../examples/attention/roundoff/report.json) | 单独输出转置的键，变化元素数 | 第一个分数，源图 → 提前转置 | 最大分量下标，源图 → 提前转置 |
+| --- | ---: | ---: | ---: |
+| StableHLO 解释器 | 0 | 0 → 0 | 1 → 1 |
+| XLA CPU | 0 | 1 → 0 | **0 → 1** |
+| IREE CPU | 0 | 0 → 0 | 1 → 1 |
+
+三列分别运行三个独立函数，避免给完整图增加诊断输出。XLA 的完整图中，首对输出约从
+`[0.622459,0.377541]` 变为 `[0.377541,0.622459]`。
+[源图 HLO](../examples/attention/roundoff/xla_attention_source.hlo)沿键的轴 3 收缩，
+[改写后 HLO](../examples/attention/roundoff/xla_attention_hoist.hlo)沿转置后布局的轴 2 收缩。
+仅凭 HLO 无法确定机器实际采用的累加树。[布局证明](../examples/attention/roundoff/hoist.lean)
+适用于相同的下游求值函数，重新编译可能改变这一函数。
+
 ### 接入 Qwen2.5 的 24 层注意力
 
 ```sh

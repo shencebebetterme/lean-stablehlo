@@ -108,6 +108,9 @@ def main():
     ):
         result = verify("examples/attention", module, ["checked", "Region0.checked", *specific])
         print(f"Attention {module}: {result} (independent export)")
+    for module, extra in (("hoist", ["Region0.checked", "Region0.preserved"]), ("score", [])):
+        result = verify("examples/attention/roundoff", module, ["checked", *extra])
+        print(f"Roundoff {module}: {result} (independent export)")
 
 
 if __name__ == "__main__":
