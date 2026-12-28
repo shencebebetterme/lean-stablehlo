@@ -227,6 +227,32 @@ theorem mismatch (r : Request) (atK : Nat) (old new : Int8)
   rw [eq, pulse_at, pulse_at, ew, ev]
   exact fun bad => ok.2.2 (Int8.toInt_inj.mp bad)
 
+/-- With a zero offset, even a wrong precomputed sum has no effect. -/
+theorem centered (u : Fin d → UInt8) (v : Row d) (cap : d ≤ 65535) (t : Schedule Int)
+    (ok : dotInputs u v t) (total : Int) : execute 128 t total = affine u 128 v := by
+  let sums := Schedule.ordered (List.ofFn fun i => (v i).toInt)
+  have hs : sumInputs v sums := by simp [sumInputs, sums]
+  have eq := (affine_exact u 128 v cap t sums ok hs).2.2.2
+  have zero : 128 - ((128 : UInt8).toNat : Int) = 0 := by decide +kernel
+  simpa only [execute, zero, Int.zero_mul] using eq
+
+def MachineMismatch (r : Request) (atK : Nat) (old new : Int8) : Prop :=
+  r.Formed ∧ ∃ k : Fin r.depth, k.val = atK ∧
+    ∀ w v : Row r.depth, w k = old → v (order r.swaps k) = new →
+      let u := pulse (order r.swaps k)
+      ∀ (a b : Schedule Int), dotInputs (u ∘ order r.swaps) w a → dotInputs u v b →
+        ∀ (before after : Int), execute 128 a before ≠ execute 128 b after
+
+/-- The coefficient witness distinguishes both compiled arithmetic trees
+    for every permitted reduction schedule, even if both sums are stale. -/
+theorem Mismatch.machine {r : Request} {atK : Nat} {old new : Int8}
+    (bad : r.Mismatch atK old new) : r.MachineMismatch atK old new := by
+  obtain ⟨formed, k, eq, witness⟩ := bad
+  refine ⟨formed, k, eq, ?_⟩
+  intro w v hw hv u a b ha hb before after
+  rw [centered _ _ formed.2.2.1 _ ha, centered _ _ formed.2.2.1 _ hb]
+  exact witness w v hw hv
+
 private theorem constant_zero (w : Row d) : dot (fun _ => signed 128) w = 0 := by
   have z : (signed 128).toInt = 0 := by decide +kernel
   simp only [dot, products, z, Int.zero_mul]

@@ -13,6 +13,7 @@ lake env lean -DwarningAsError=true tests/Reduction.lean
 lake env lean -DwarningAsError=true tests/QKV.lean
 lake env lean -DwarningAsError=true tests/GQA.lean
 lake env lean -DwarningAsError=true tests/Gather.lean
+lake env lean -DwarningAsError=true examples/gather/Saturation.lean
 lake env leanchecker StableHLO
 python3 tests/test_cli.py
 if [[ ${1:-} == --all ]]; then
@@ -25,6 +26,7 @@ if [[ ${1:-} == --all ]]; then
     python3 tests/test_qkv.py
     python3 tests/test_gqa.py
     python3 tests/test_attention.py
+    python3 tests/test_gather.py
     python3 tests/differential.py
     python3 tests/dot_differential.py
     python3 tools/replay_qkt.py
@@ -33,4 +35,5 @@ if [[ ${1:-} == --all ]]; then
     python3 tools/replay_conv.py
     python3 tools/replay_qkv.py
     python3 tools/replay_gqa.py
+    python3 tools/replay_gather.py
 fi

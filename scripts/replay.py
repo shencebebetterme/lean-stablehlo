@@ -111,6 +111,10 @@ def main():
     for module, extra in (("hoist", ["Region0.checked", "Region0.preserved"]), ("score", [])):
         result = verify("examples/attention/roundoff", module, ["checked", *extra])
         print(f"Roundoff {module}: {result} (independent export)")
+    for module, extra in (("packed", []), ("stale", ["machine"]), ("wrong_sum", []),
+                          ("Saturation", ["saturated"])):
+        result = verify("examples/gather", module, ["checked", *extra])
+        print(f"Gather {module}: {result} (independent export)")
 
 
 if __name__ == "__main__":

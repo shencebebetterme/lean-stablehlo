@@ -17,3 +17,6 @@ __pycache__/
 *.vmfb
 /roundoff-run/
 /roundoff-checked/
+/gather-run/
+/gather-checked/
+/qwen-gather/

@@ -180,6 +180,21 @@ finite nearest-even relation. Any two evaluations of one tree agree
 on the numerical result. Two different trees can produce 0 and 1
 on the [same eight-term input](../examples/attention/roundoff/score.lean).
 
+## Activation orders and packed integer parameters
+
+[Gather](../StableHLO/Gather.lean) proves that moving coefficient `i` to
+slot `p[i]` removes a bijective activation Gather. Its schedule theorem
+allows independent zero-padded reductions up to K = 65,535. The
+[byte verifier](../StableHLO/GatherBuffer.lean) checks every dense index,
+row-major coefficient and little-endian signed row sum. A coefficient
+mismatch yields a distinguishing pulse for every allowed reduction tree.
+A wrong sum is visible even when all signed activations vanish.
+
+The [compiler gate](gather.md) first replays a conditional theorem and
+then runs the extracted data predicate on the actual buffers using
+compiled Lean. A [four-term counterexample](../examples/gather/Saturation.lean)
+shows why a signed 16-bit pair saturation would violate the contract.
+
 ## Trust boundary
 
 Lean checks theorems about these definitions. The library imports only Lean's

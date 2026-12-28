@@ -110,7 +110,7 @@ def check_op(op, nested=False):
         check_op(inner, nested=True)
 
 
-def parse(data, ctx):
+def parse(data, ctx, *, validate_op=check_op):
     container = Container.detect(data)
     if container.kind == "portable":
         module = stablehlo.deserialize_portable_artifact(ctx, data)
@@ -144,7 +144,7 @@ def parse(data, ctx):
     require(ops and ops[-1].operation.name == "func.return" and not len(ops[-1].attributes),
             "expected a plain func.return")
     for op in ops[:-1]:
-        check_op(op)
+        validate_op(op)
     return container, module, ops[:-1]
 
 

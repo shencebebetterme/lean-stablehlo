@@ -118,6 +118,7 @@ import Lean
 #print axioms StableHLO.Gather.Request.Packed.in_bounds
 #print axioms StableHLO.Gather.Request.correct
 #print axioms StableHLO.Gather.Request.mismatch
+#print axioms StableHLO.Gather.Request.Mismatch.machine
 #print axioms StableHLO.Gather.Request.wrong_total
 
 open Lean Elab Command

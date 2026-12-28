@@ -223,6 +223,13 @@ inside the affine projection wrapper, checks actual ONNX partition boundaries
 and records the CPU compiler's optimized HLO. Its offline tests use
 `requirements-minilm.txt` and `python3 tests/test_minilm.py`.
 
+For static activation permutations, the [Gather packing CLI](gather.md)
+accepts a standalone shared-input projection module and a weight archive.
+It validates both a new program and a new parameter ABI, including every
+stored row sum. `python3 tools/replay_gather.py --backend both` exercises
+the StableHLO interpreter, XLA and IREE on a three-cycle, stale weights and
+a corrupted sum. Use `requirements-iree.txt` for this combination.
+
 ## Grouped-query attention
 
 [The cache and GQA gate](qwen.md#check-your-own-mlir) verifies the final
