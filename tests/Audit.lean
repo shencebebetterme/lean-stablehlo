@@ -26,6 +26,13 @@ import Lean
 #print axioms StableHLO.Path.check_axes_limit_irrelevant
 #print axioms StableHLO.Path.check_axes_complete
 #print axioms StableHLO.Path.check_distinguishes
+#print axioms StableHLO.Broadcast.pull_eq_iff
+#print axioms StableHLO.Path.composeAxes_iff
+#print axioms StableHLO.Path.composeAxes_pull
+#print axioms StableHLO.Path.composeAxes_append
+#print axioms StableHLO.Path.fusion_iff
+#print axioms StableHLO.Path.fuse_in_context
+#print axioms StableHLO.Path.fuse_shorter
 
 open Lean Elab Command
 

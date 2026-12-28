@@ -32,4 +32,16 @@ example : transpose cycle (transpose cycle numbered) ≠ numbered := by
 example : (Index.encode Index.scalar).val = 0 := by decide
 example (j : Index [2, 0, 3]) : False := Fin.elim0 j.encode
 
+-- The output stays a cube in either direction. Using the forward
+-- permutation for the broadcast would map [0,1] to [1,2] instead of [2,0].
+def broadcastCycle (dims : List Nat) : Request :=
+  ⟨[2, 2], [.broadcastInDim cube [0, 1], .transpose cube [1, 2, 0]],
+    [.broadcastInDim cube dims]⟩
+
+example : (broadcastCycle [2, 0]).Equivalent :=
+  Request.equivalent_of_result _ 0 (by decide +kernel)
+
+example : (broadcastCycle [1, 2]).Different [0, 0, 1] [1, 0] [0, 1] :=
+  Request.different_of_result _ 0 _ _ _ (by decide +kernel)
+
 end Examples
