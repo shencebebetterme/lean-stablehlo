@@ -1,6 +1,6 @@
-# lean-stablehlo
+# Lean StableHLO
 
-[简体中文](README.zh-CN.md) · [How the proofs work](docs/model.md) · [CLI and CI](docs/validator.md)
+[简体中文](README.zh-CN.md) · [How the proofs work](docs/model.md) · [CLI and CI](docs/validator.md) · [Lean Portfolio](https://github.com/shencebebetterme/lean-portfolio)
 
 This Lean 4 project checks static StableHLO rewrites, produces
 coordinates for failures and emits Lean source certificates that the kernel
