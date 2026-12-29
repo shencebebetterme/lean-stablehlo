@@ -2,7 +2,7 @@
 
 [简体中文](README.zh-CN.md) · [How the proofs work](docs/model.md) · [CLI and CI](docs/validator.md) · [Lean Portfolio](https://github.com/shencebebetterme/lean-portfolio)
 
-This Lean 4 project checks static StableHLO rewrites, produces
+This Lean 4 project checks static StableHLO rewrites and dynamic shape profiles, produces
 coordinates for failures and emits Lean source certificates that the kernel
 can replay. It accepts JAX-exported MLIR pairs or JSON requests. Given one module,
 it can also propose a checked dot or convolution layout change, broadcast
@@ -11,25 +11,32 @@ reduction or grouped-query attention rewrite.
 
 ## Does every deployed shape pass the export guards?
 
-Both widths 8 and 20 pass a [JAX export](examples/profile/export.mlir)
-that reshapes `[b, 4*k]`, adds a broadcast bias and slices the first two
-blocks. A dense deployment range also admits **[1, 9]**, which fails.
-[Lean proves](StableHLO/Profile.lean) that three probes suffice for the
-entire arithmetic grid. It also proves the sliced result reads the same
-in-bounds data and bias offsets. JAX CPU rejected 93 of 105 test shapes
-and matched NumPy exactly on the other 12.
+A [JAX export](examples/profile/export.mlir) reshapes `[b, 4*k]`, adds a
+broadcast bias and slices the first two blocks. The endpoints 8 and 20
+both pass. A dense range between them admits **[1, 9]**, which fails.
+[Lean proves](StableHLO/Profile.lean) three probes decide the entire
+arithmetic grid. It checks signed guards, inferred output shape and
+agreement of two independent indexing formulas for every output coordinate.
 
 ```sh
 lake build
-python3 tools/check_profile.py examples/profile/aligned.json
-python3 tools/check_profile.py examples/profile/dense.json   # expected exit 1
-lake env lean examples/profile/dense.lean
+p=examples/profile
+python3 tools/check_profile.py --verify-lean "$p/aligned.lean" "$p/aligned.json"
+python3 tools/check_profile.py --verify-lean "$p/dense.lean" "$p/dense.json"  # exit 1
+# With requirements-mlir.txt installed
+python3 tools/check_profile.py --mlir "$p/export.mlir" --verify-lean "$p/aligned-mlir.lean" "$p/aligned.json"
 ```
 
-Use `--mlir examples/profile/export.mlir` with the [MLIR dependencies](requirements-mlir.txt)
-to check the source against the supported JAX template. JSON alone trusts
-the source. The proof assumes deployment enforces the given profile.
-[Contract, limits and replay](docs/profile.md) · [Positive proof](examples/profile/aligned.lean)
+`--verify-lean` compares deterministic certificate bytes, including raw
+input digests, and runs only the regenerated proof. A mismatch exits 2.
+JSON alone trusts the supplied source. With `--mlir`, the reader traces
+the actual assertion operands and checks the full JAX template. The
+[CPU differential test](tests/profile_differential.py) covers 118 shapes
+across three exports and refuses 14 mutated graphs. Deployment must enforce
+the grid and layout. General graph semantics and backend numerics remain
+outside the proof.
+
+[Contract, limits and replay](docs/profile.md) · [Positive proof](examples/profile/aligned-mlir.lean) · [Counterexample](examples/profile/dense-mlir.lean)
 
 ## Rewrite an exported JAX attention graph
 

@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 import tempfile
 
 
@@ -83,6 +84,22 @@ def verify(directory, module, requested):
     return match[0]
 
 
+def replay_profile(module, expected, requested):
+    # Never send the supplied profile certificate to Lean. Regenerate from a
+    # single JSON snapshot and export only the verified template in isolation.
+    fixture = ROOT / "examples/profile"
+    result = subprocess.run(
+        [sys.executable, "tools/check_profile.py", "--emit-lean", fixture / f"{module}.json"],
+        cwd=ROOT, capture_output=True)
+    if (result.returncode != expected or result.stderr or
+            result.stdout != (fixture / f"{module}.lean").read_bytes()):
+        raise SystemExit(f"Profile {module}: certificate mismatch or replay failed: "
+                         f"{result.stderr.decode(errors='replace')}")
+    with tempfile.TemporaryDirectory() as tmp:
+        (Path(tmp) / f"{module}.lean").write_bytes(result.stdout)
+        return verify(tmp, module, requested)
+
+
 def main():
     out = invoke("lean", "-DwarningAsError=true", "tests/ReplayRoots.lean")
     roots = sorted(out.decode().splitlines())
@@ -93,8 +110,11 @@ def main():
     print(f"{MODULE}: confirmed {len(roots)} theorem records including generated lemmas")
     print("Calibration: confirmed the generated four-shard proof")
     print(f"Nanoda: {result} (including transitive dependencies)")
-    for module, requested in (("aligned", ["checked"]), ("dense", ["witness", "shape", "checked"])):
-        result = verify("examples/profile", module, requested)
+    for module, expected, requested in (
+        ("aligned", 0, ["count", "checked", "operational", "reads"]),
+        ("dense", 1, ["count", "witness", "shape", "cause", "checked", "failure", "operational"]),
+    ):
+        result = replay_profile(module, expected, requested)
         print(f"Profile {module}: {result} (independent export)")
     for module, extra in (("fused", "preserved"), ("swapped", "rejected")):
         result = verify("examples/minilm", module, ["checked", extra])

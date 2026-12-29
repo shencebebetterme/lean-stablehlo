@@ -149,6 +149,10 @@ import Lean
 #print axioms StableHLO.Profile.Request.iff_probes
 #print axioms StableHLO.Profile.Request.inputs
 #print axioms StableHLO.Profile.Request.reject
+#print axioms StableHLO.Profile.Exported.guard_iff
+#print axioms StableHLO.Profile.Request.safe_iff_runs
+#print axioms StableHLO.Profile.Request.iff_executes
+#print axioms StableHLO.Profile.Request.same_reads
 
 open Lean Elab Command
 

@@ -2,26 +2,30 @@
 
 [English](README.md) · [证明模型](docs/model.md) · [命令行与 CI](docs/validator.md) · [Lean 项目目录](https://github.com/shencebebetterme/lean-portfolio/blob/main/README.zh-CN.md)
 
-本项目用 Lean 4 检查 StableHLO 图改写，给出能复现错误的坐标，并能导出由 Lean 内核独立重放的证明。可以比较 JAX 导出的两份 MLIR 或检查算子属性 JSON，也能从一份 MLIR 自动生成并验证点积及卷积的转置消除、广播融合、整数投影合并、激活 Gather 消除、分片归约与分组查询注意力改写。
+本项目用 Lean 4 检查 StableHLO 图改写与动态形状约束，给出能复现错误的坐标，并能导出由 Lean 内核独立重放的证明。可以比较 JAX 导出的两份 MLIR 或检查算子属性 JSON，也能从一份 MLIR 自动生成并验证点积及卷积的转置消除、广播融合、整数投影合并、激活 Gather 消除、分片归约与分组查询注意力改写。
 
 ## 部署范围内的每个形状都能通过导出约束吗？
 
 [JAX 导出图](examples/profile/export.mlir)将 `[b, 4*k]` 重排为三维张量，广播相加偏置，再切出前两个块。
 宽度 8 和 20 都合法，但保留两端之间的所有整数就会放进 **[1, 9]**，违反整除约束。
 [Lean 证明](StableHLO/Profile.lean)只需检查三个点就能判定整个等差网格，
-并证明切片输出读取的数据和偏置位置一致且不越界。实测 105 种形状中，
-JAX CPU 拒绝了 93 种，其余 12 种的输出与 NumPy 逐项相同。
+并验证有符号断言、输出形状推导，以及每个输出位置的两种独立寻址公式取值相同且不越界。
 
 ```sh
 lake build
-python3 tools/check_profile.py examples/profile/aligned.json
-python3 tools/check_profile.py examples/profile/dense.json   # 预期退出码 1
-lake env lean examples/profile/dense.lean
+p=examples/profile
+python3 tools/check_profile.py --verify-lean "$p/aligned.lean" "$p/aligned.json"
+python3 tools/check_profile.py --verify-lean "$p/dense.lean" "$p/dense.json"  # 预期退出码 1
+# 安装 requirements-mlir.txt 后
+python3 tools/check_profile.py --mlir "$p/export.mlir" --verify-lean "$p/aligned-mlir.lean" "$p/aligned.json"
 ```
 
-安装 [MLIR 依赖](requirements-mlir.txt)后，添加 `--mlir examples/profile/export.mlir`
-可核对受支持的 JAX 导出模板。只传 JSON 时，源约束由调用者保证。证明假设部署端执行给定的形状范围和布局，
-未覆盖任意动态图或后端数值行为。[使用方法与边界](docs/profile.md) · [通过证书](examples/profile/aligned.lean)
+`--verify-lean` 逐字节核对含原始输入摘要的证书，只执行重新生成的证明，错配退出码为 2。
+只传 JSON 时，源约束由调用者保证。指定 `--mlir` 时，读取器追踪真实断言的操作数，再比较完整 JAX 模板。
+[CPU 差分测试](tests/profile_differential.py)覆盖三个导出的 118 种形状，还拒绝了 14 份变异图。
+证明假设部署端执行给定的形状范围和布局，未覆盖任意动态图或后端数值行为。
+
+[使用方法与边界](docs/profile.zh-CN.md) · [通过证书](examples/profile/aligned-mlir.lean) · [反例证书](examples/profile/dense-mlir.lean)
 
 ## 改写 JAX 导出的完整注意力图
 

@@ -11,7 +11,7 @@ structure Axis where
 
 def Axis.value (a : Axis) (i : Nat) := a.first + a.step * i
 
-structure Layout where
+@[ext] structure Layout where
   block : Nat
   bias : Nat
   rows : Nat
@@ -108,5 +108,103 @@ theorem Request.inputs {r : Request} (ok : r.Preserves) {i j row col : Nat}
     exact Nat.lt_of_lt_of_le (Nat.add_lt_add_left hc _) bound
   · simp only [Layout.inputs]
     split <;> omega
+
+/-- Arithmetic of the assertion predicates in the public wrapper. The final
+three comparisons use signed differences, interpreted as mathematical integers.
+When C = 1 the remainder test is implicit and always true. -/
+def Exported.Assertions (e : Exported) (b w : Nat) : Prop :=
+  let k := w / e.layout.block
+  1 ≤ b ∧ w % e.layout.block = 0 ∧ 1 ≤ k ∧
+  (0 : Int) ≤ -(b : Int) + e.maxBatch ∧
+  (0 : Int) ≤ (k : Int) + -(e.minBlocks : Int) ∧
+  (0 : Int) ≤ -(k : Int) + e.maxBlocks
+
+theorem Exported.guard_iff (e : Exported) (b w : Nat) (pos : 0 < e.layout.block) :
+    e.Guard b w ↔ e.Assertions b w := by
+  simp only [Guard, Assertions, Nat.dvd_iff_mod_eq_zero]
+  omega
+
+/-- Simulate shape inference for the proposed deployment on the actual bias
+input of width d. Check reshape element count, bias input type, broadcast,
+then the exclusive slice limit. Return the inferred output shape. -/
+def Layout.output (l : Layout) (b w d : Nat) : Option (Nat × Nat × Nat) :=
+  if 0 < l.block ∧ (w / l.block) * l.block = w ∧ l.bias = d ∧
+     (d = 1 ∨ d = l.block) ∧ l.rows ≤ w / l.block then
+    some (b, l.rows, l.block)
+  else none
+
+def Request.Runs (r : Request) (b w : Nat) : Prop :=
+  r.source.Assertions b w ∧
+  r.target.output b w r.source.layout.bias =
+    some (b, r.source.layout.rows, r.source.layout.block)
+
+/-- The conservative layout equality follows from checking the input type and
+inferred result shape. The operational statement assumes no layout equality. -/
+theorem Request.safe_iff_runs (r : Request) (b w : Nat) : r.Safe b w ↔ r.Runs b w := by
+  constructor
+  · rintro ⟨guard, ⟨pos, d, bias, rows⟩, eq⟩
+    refine ⟨(r.source.guard_iff b w guard.2.2.1).mp guard, ?_⟩
+    rw [← eq, Layout.output, ite_eq_left ⟨pos, Nat.div_mul_cancel d, rfl, bias, rows⟩]
+  · rintro ⟨guards, out⟩
+    unfold Layout.output at out
+    split at out
+    · rename_i h
+      obtain ⟨pos, count, input, bias, rows⟩ := h
+      obtain ⟨_, shape⟩ := Prod.mk.inj (Option.some.inj out)
+      obtain ⟨height, width⟩ := Prod.mk.inj shape
+      have eq := Layout.ext width input height
+      rw [← input] at bias
+      have dvd : r.target.block ∣ w :=
+        ⟨w / r.target.block, by rw [Nat.mul_comm, count]⟩
+      exact ⟨(r.source.guard_iff b w (width ▸ pos)).mpr guards, ⟨pos, dvd, bias, rows⟩, eq⟩
+    · contradiction
+
+def Request.Executes (r : Request) : Prop :=
+  ∀ i j : Nat, i ≤ r.batch.steps → j ≤ r.width.steps →
+    r.Runs (r.batch.value i) (r.width.value j)
+
+theorem Request.iff_executes (r : Request) : r.Preserves ↔ r.Executes :=
+  ⟨fun h i j hi hj => (r.safe_iff_runs ..).mp (h i j hi hj),
+   fun h i j hi hj => (r.safe_iff_runs ..).mpr (h i j hi hj)⟩
+
+/-- Source: index the [batch,k,C] reshape in row-major order. The prefix
+slice has zero starts and unit strides, and singleton bias axes read zero. -/
+def Layout.reshaped (l : Layout) (w n row col : Nat) : Nat × Nat :=
+  ((n * (w / l.block) + row) * l.block + col, if l.bias = 1 then 0 else col)
+
+/-- Deployment: index the original matrix directly and repeat bias columns. -/
+def Layout.direct (l : Layout) (w n row col : Nat) : Nat × Nat :=
+  (n * w + (row * l.block + col), col % l.bias)
+
+def Request.SameReads (r : Request) : Prop :=
+  ∀ i j n row col : Nat, i ≤ r.batch.steps → j ≤ r.width.steps →
+    n < r.batch.value i → row < r.target.rows → col < r.target.block →
+    let w := r.width.value j
+    let offsets := r.target.direct w n row col
+    offsets = r.source.layout.reshaped w n row col ∧
+    offsets.1 < r.batch.value i * w ∧ offsets.2 < r.source.layout.bias
+
+/-- Both indexing formulas agree on every output coordinate of every admitted
+shape, including the batch stride and singleton broadcasts. -/
+theorem Request.same_reads {r : Request} (ok : r.Preserves) : r.SameReads := by
+  intro i j n row col hi hj hn hr hc
+  obtain ⟨_, ⟨_, dvd, bias, _⟩, eq⟩ := ok i j hi hj
+  obtain ⟨_, _, within, biasBound⟩ := Request.inputs ok hi hj hr hc
+  have repeatBias : col % r.target.bias = (r.target.inputs row col).2 := by
+    simp only [Layout.inputs]
+    split
+    · rename_i one
+      rw [one, Nat.mod_one]
+    · rename_i other
+      rw [bias.resolve_left other, Nat.mod_eq_of_lt hc]
+  refine ⟨?_, ?_, ?_⟩
+  · rw [← eq, Layout.direct, Layout.reshaped, Nat.add_mul, Nat.mul_assoc,
+        Nat.div_mul_cancel dvd, Nat.add_assoc, repeatBias]
+    rfl
+  · have bound := Nat.mul_le_mul_right (r.width.value j) hn
+    rw [Nat.succ_mul] at bound
+    exact Nat.lt_of_lt_of_le (Nat.add_lt_add_left within _) bound
+  · simp only [Layout.direct, repeatBias, ← eq]
+    exact biasBound
 
 end StableHLO.Profile
