@@ -4,6 +4,25 @@
 
 本项目用 Lean 4 检查 StableHLO 图改写，给出能复现错误的坐标，并能导出由 Lean 内核独立重放的证明。可以比较 JAX 导出的两份 MLIR 或检查算子属性 JSON，也能从一份 MLIR 自动生成并验证点积及卷积的转置消除、广播融合、整数投影合并、激活 Gather 消除、分片归约与分组查询注意力改写。
 
+## 部署范围内的每个形状都能通过导出约束吗？
+
+[JAX 导出图](examples/profile/export.mlir)将 `[b, 4*k]` 重排为三维张量，广播相加偏置，再切出前两个块。
+宽度 8 和 20 都合法，但保留两端之间的所有整数就会放进 **[1, 9]**，违反整除约束。
+[Lean 证明](StableHLO/Profile.lean)只需检查三个点就能判定整个等差网格，
+并证明切片输出读取的数据和偏置位置一致且不越界。实测 105 种形状中，
+JAX CPU 拒绝了 93 种，其余 12 种的输出与 NumPy 逐项相同。
+
+```sh
+lake build
+python3 tools/check_profile.py examples/profile/aligned.json
+python3 tools/check_profile.py examples/profile/dense.json   # 预期退出码 1
+lake env lean examples/profile/dense.lean
+```
+
+安装 [MLIR 依赖](requirements-mlir.txt)后，添加 `--mlir examples/profile/export.mlir`
+可核对受支持的 JAX 导出模板。只传 JSON 时，源约束由调用者保证。证明假设部署端执行给定的形状范围和布局，
+未覆盖任意动态图或后端数值行为。[使用方法与边界](docs/profile.md) · [通过证书](examples/profile/aligned.lean)
+
 ## 改写 JAX 导出的完整注意力图
 
 [命令行工具](tools/rewrite_attention.py)直接接受 StableHLO 文本、MLIR 字节码或 JAX 导出的可移植模块。

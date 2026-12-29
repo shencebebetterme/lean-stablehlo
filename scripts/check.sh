@@ -22,8 +22,10 @@ for module in Small Weights Activation Byte; do
 done
 lake env leanchecker StableHLO
 python3 tests/test_cli.py
+python3 tests/test_profile.py
 if [[ ${1:-} == --all ]]; then
     export JAX_PLATFORMS=cpu
+    python3 tests/profile_differential.py
     python3 tests/test_mlir.py
     python3 tests/test_fold.py
     python3 tests/test_fuse.py

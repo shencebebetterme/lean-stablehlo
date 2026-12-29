@@ -146,6 +146,10 @@ import Lean
 #print axioms StableHLO.Projection.activation_delta
 #print axioms StableHLO.Projection.weight_delta
 
+#print axioms StableHLO.Profile.Request.iff_probes
+#print axioms StableHLO.Profile.Request.inputs
+#print axioms StableHLO.Profile.Request.reject
+
 open Lean Elab Command
 
 /- Check the transitive axioms of all library theorems (including private

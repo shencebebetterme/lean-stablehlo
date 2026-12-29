@@ -1,0 +1,6 @@
+{
+  "source": {"max_batch": 3, "min_blocks": 2, "max_blocks": 5, "block": 4, "bias": 4, "rows": 2},
+  "batch": {"first": 1, "step": 1, "steps": 2},
+  "width": {"first": 8, "step": 1, "steps": 12},
+  "target": {"block": 4, "bias": 4, "rows": 2}
+}

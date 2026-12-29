@@ -93,6 +93,9 @@ def main():
     print(f"{MODULE}: confirmed {len(roots)} theorem records including generated lemmas")
     print("Calibration: confirmed the generated four-shard proof")
     print(f"Nanoda: {result} (including transitive dependencies)")
+    for module, requested in (("aligned", ["checked"]), ("dense", ["witness", "shape", "checked"])):
+        result = verify("examples/profile", module, requested)
+        print(f"Profile {module}: {result} (independent export)")
     for module, extra in (("fused", "preserved"), ("swapped", "rejected")):
         result = verify("examples/minilm", module, ["checked", extra])
         print(f"MiniLM {module}: {result} (independent export)")

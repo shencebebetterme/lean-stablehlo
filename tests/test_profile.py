@@ -1,0 +1,62 @@
+"""Offline profile CLI, certificate and mutation tests."""
+
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+FIX = ROOT / "examples/profile"
+
+
+class Profiles(unittest.TestCase):
+    def invoke(self, code, *args):
+        proc = subprocess.run([sys.executable, "tools/check_profile.py", *args],
+                              cwd=ROOT, text=True, capture_output=True)
+        self.assertEqual(proc.returncode, code, proc.stderr)
+        return proc.stdout
+
+    def test_certificates(self):
+        for name, code in (("aligned", 0), ("dense", 1)):
+            cert = self.invoke(code, "--emit-lean", FIX / f"{name}.json")
+            self.assertEqual(cert, (FIX / f"{name}.lean").read_text())
+        rejected = json.loads(self.invoke(1, FIX / "dense.json"))
+        self.assertEqual(rejected["witness"], [1, 9])
+
+    def test_failures(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "request.json"
+            for field, key, value, reason in [
+                ("batch", "steps", 3, "batch_range"), ("width", "steps", 4, "block_range"),
+                ("target", "block", 3, "reshape"), ("target", "bias", 2, "broadcast"),
+                ("target", "rows", 3, "slice"), ("target", "rows", 1, "layout_changed"),
+            ]:
+                data = json.loads((FIX / "aligned.json").read_text())
+                data[field][key] = value
+                path.write_text(json.dumps(data))
+                self.assertEqual(json.loads(self.invoke(1, path))["reason"], reason)
+            for bad in (True, 0, -1, 2**31, "1"):
+                data["width"]["step"] = bad
+                path.write_text(json.dumps(data))
+                self.assertEqual(self.invoke(2, "--emit-lean", path), "")
+            path.write_text('{"width":1,"width":2}')
+            self.invoke(2, path)
+
+    def test_singleton_and_large_grid(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "request.json"
+            data = json.loads((FIX / "aligned.json").read_text())
+            data["width"].update(step=3, steps=0)
+            path.write_text(json.dumps(data))
+            self.invoke(0, path)
+            data["source"].update(max_batch=10**9, max_blocks=10**8)
+            data["batch"]["steps"] = 10**9 - 1
+            data["width"].update(step=4, steps=10**8 - 2)
+            path.write_text(json.dumps(data))
+            self.assertEqual(json.loads(self.invoke(0, path))["shapes"], 99999999000000000)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -9,6 +9,28 @@ it can also propose a checked dot or convolution layout change, broadcast
 fusion, integer projection packing, activation Gather elimination, shard
 reduction or grouped-query attention rewrite.
 
+## Does every deployed shape pass the export guards?
+
+Both widths 8 and 20 pass a [JAX export](examples/profile/export.mlir)
+that reshapes `[b, 4*k]`, adds a broadcast bias and slices the first two
+blocks. A dense deployment range also admits **[1, 9]**, which fails.
+[Lean proves](StableHLO/Profile.lean) that three probes suffice for the
+entire arithmetic grid. It also proves the sliced result reads the same
+in-bounds data and bias offsets. JAX CPU rejected 93 of 105 test shapes
+and matched NumPy exactly on the other 12.
+
+```sh
+lake build
+python3 tools/check_profile.py examples/profile/aligned.json
+python3 tools/check_profile.py examples/profile/dense.json   # expected exit 1
+lake env lean examples/profile/dense.lean
+```
+
+Use `--mlir examples/profile/export.mlir` with the [MLIR dependencies](requirements-mlir.txt)
+to check the source against the supported JAX template. JSON alone trusts
+the source. The proof assumes deployment enforces the given profile.
+[Contract, limits and replay](docs/profile.md) · [Positive proof](examples/profile/aligned.lean)
+
 ## Rewrite an exported JAX attention graph
 
 The [attention tool](tools/rewrite_attention.py) accepts StableHLO text,
