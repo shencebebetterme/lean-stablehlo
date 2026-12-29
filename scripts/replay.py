@@ -100,6 +100,21 @@ def replay_profile(module, expected, requested):
         return verify(tmp, module, requested)
 
 
+def replay_window(module, expected, requested):
+    # Export only fresh issuer output, even for a signed refusal.
+    fixture = ROOT / "examples/window"
+    with tempfile.TemporaryDirectory() as tmp:
+        proof = Path(tmp) / f"{module}.lean"
+        result = subprocess.run(
+            [sys.executable, "-S", "tools/check_window.py", fixture / f"{module}.json", "--write", proof],
+            cwd=ROOT, capture_output=True)
+        if (result.returncode != expected or result.stderr or
+                proof.read_bytes() != (fixture / proof.name).read_bytes()):
+            raise SystemExit(f"Window {module}: certificate mismatch or replay failed: "
+                             f"{result.stderr.decode(errors='replace')}")
+        return verify(tmp, module, ["WindowReplay." + name for name in requested])
+
+
 def main():
     out = invoke("lean", "-DwarningAsError=true", "tests/ReplayRoots.lean")
     roots = sorted(out.decode().splitlines())
@@ -116,6 +131,13 @@ def main():
     ):
         result = replay_profile(module, expected, requested)
         print(f"Profile {module}: {result} (independent export)")
+    for module, expected, requested in (
+        ("wrapped", 0, ["checked", "result"]),
+        ("saturated", 0, ["checked", "result", "optimal"]),
+        ("omitted", 1, ["rejected", "replayed", "mismatch", "differing", "codes", "masked"]),
+    ):
+        result = replay_window(module, expected, requested)
+        print(f"Window {module}: {result} (independent export)")
     for module, extra in (("fused", "preserved"), ("swapped", "rejected")):
         result = verify("examples/minilm", module, ["checked", extra])
         print(f"MiniLM {module}: {result} (independent export)")

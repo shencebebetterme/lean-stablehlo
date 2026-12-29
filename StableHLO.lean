@@ -19,3 +19,4 @@ import StableHLO.DivMul
 import StableHLO.Reciprocal
 import StableHLO.ProjectionDelta
 import StableHLO.Profile
+import StableHLO.Window

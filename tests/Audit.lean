@@ -154,6 +154,19 @@ import Lean
 #print axioms StableHLO.Profile.Request.iff_executes
 #print axioms StableHLO.Profile.Request.same_reads
 
+#print axioms StableHLO.Window.Axis.guard_iff
+#print axioms StableHLO.Window.Plan.guard_iff
+#print axioms StableHLO.Window.Plan.specialize_iff
+#print axioms StableHLO.Window.signed32_exact
+#print axioms StableHLO.Window.Plan.machine
+#print axioms StableHLO.Window.Plan.probe_iff
+#print axioms StableHLO.Window.Origin.code_injective
+#print axioms StableHLO.Window.Plan.in_bounds
+#print axioms StableHLO.Window.Plan.provenance
+#print axioms StableHLO.Window.sound
+#print axioms StableHLO.Window.inequivalent
+#print axioms StableHLO.Window.least
+
 open Lean Elab Command
 
 /- Check the transitive axioms of all library theorems (including private

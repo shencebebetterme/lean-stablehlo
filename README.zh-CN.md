@@ -31,6 +31,30 @@ python3 tools/check_profile.py --mlir "$p/export.mlir" --verify-lean "$p/aligned
 
 [使用方法与边界](docs/profile.zh-CN.md) · [通过证书](examples/profile/aligned-mlir.lean) · [反例证书](examples/profile/dense-mlir.lean)
 
+## 缓存值全相同，动态写入也可能错位吗？
+
+转置部署图漏掉了写行的负索引修正。起点为 `[-1, 7]` 时，源图从 `[1, 2]` 写入，
+部署图却从 `[0, 2]` 写入。XLA CPU 实测 **26 个输出值全部相同**。
+给输入元素逐个编号后，更新后的缓存和读取窗口一共暴露出 **18 个来源错误**。
+这份[刻意构造的错误图](examples/window/omitted.json)在写行区间的两个端点都能通过检查。
+
+```sh
+lake build
+p=examples/window
+python3 -S tools/check_window.py "$p/wrapped.json" --verify "$p/wrapped.lean"
+python3 -S tools/check_window.py "$p/omitted.json" --verify "$p/omitted.lean"  # 预期退出码 1
+# 安装 requirements-mlir.txt 后
+out=$(mktemp -d)
+python3 tools/capture_window.py --specialize "$p/omitted.json" --out "$out"
+python3 -S tools/check_window.py "$out/specialized.json" --verify "$out/specialized.lean"
+```
+
+[Lean 证明](StableHLO/Window.lean)对全部允许起点和任意输入值，四项符号判断中哪些必须保留。
+把一项判断从写列移到写行后，[CPU 遍历](tests/window_differential.py)的 **4,320 种**起点组合全部通过。
+范围限定于固定的二维 i32 图族，信任实测记录、完整模板匹配和部署端对有符号区间的执行。
+
+[证明与复采](docs/window.zh-CN.md) · [拒绝证书](examples/window/omitted.lean) · [四项都可省略的证明](examples/window/saturated.lean)
+
 ## 改写 JAX 导出的完整注意力图
 
 [命令行工具](tools/rewrite_attention.py)直接接受 StableHLO 文本、MLIR 字节码或 JAX 导出的可移植模块。
@@ -264,9 +288,9 @@ python tools/replay_conv.py
 ## 证明与测试
 
 - `scripts/check.sh` 用 Lean 4.35.0 和 Python 标准库完成构建、定理依赖审计、`leanchecker` 重放、命令行测试和具体证书的内核验证，无第三方 Lean 包依赖。
-- `python3 scripts/replay.py` 用独立内核 Nanoda 检查公开定理、传递依赖和四分片校准证书，并独立导出重放 MiniLM 两份证书、GQA 七份证书、注意力图五份证书、Gather 七份证书和逐对饱和检测七份证书，含具体数值与部署反例。
+- `python3 scripts/replay.py` 用独立内核 Nanoda 检查公开定理、传递依赖和四分片校准证书，并独立导出重放动态窗口三份证书、MiniLM 两份证书、GQA 七份证书、注意力图五份证书、Gather 七份证书和逐对饱和检测七份证书，含具体数值与部署反例。
 - `scripts/check.sh --all` 增加 [192 对布局模块](tests/differential.py) 的参考解释器差分测试，含 50 个可用单点输入复现的反例，以及 [24 对多轴点积模块](tests/dot_differential.py)、[36 条五算子融合路径](tests/test_fuse.py) 和 [30 对归约图](tools/replay_reduce.py)，并在 JAX CPU 上编译执行小规模改写前后模块。还会运行 [QKV 合并测试](tests/test_qkv.py)、[GQA 检查](tests/test_gqa.py)、[整图校验测试](tests/test_attention.py)、解释器和 XLA 对照。
 - 安装 [IREE 依赖](requirements-iree.txt)后，CI 在 XLA 和 IREE CPU 上编译三种格式的注意力图、Gather 示例与逐对饱和检测。
 - 安装[模型依赖](requirements-minilm.txt)后运行 `python3 tests/test_minilm.py` 和 `python3 tests/test_qwen.py`，用本地两层网络检查分图、替换和核验流程，无需下载模型。`python3 tests/test_qwen_gather.py` 还会覆盖四组整数投影并重查剥离参数的真实模块。手动工作流的 `banking77` 和 `qwen` 选项可运行公开模型。
 
-模型手工对应 [StableHLO 1.13.5 规范](https://github.com/openxla/stablehlo/blob/v1.13.5/docs/spec.md)。当前范围包括静态、非量化的 `reshape`、`transpose`、`broadcast_in_dim`，末端 `dot_general` 的有序操作数访问，首轴上的 `concatenate` 和部分精确 `reduce` 运算，使用单位步幅 `slice` 的整数投影合并、这些投影之前的末轴置换 `gather`、`dynamic_update_slice` 的缓存更新、分组注意力操作数，以及使用相同求值规则的稠密二维 `convolution`。投影使用普通整数张量，尚不支持 StableHLO 量化元素类型。这是独立项目，与 OpenXLA 无隶属关系。
+模型手工对应 [StableHLO 1.13.5 规范](https://github.com/openxla/stablehlo/blob/v1.13.5/docs/spec.md)。当前范围包括静态、非量化的 `reshape`、`transpose`、`broadcast_in_dim`，末端 `dot_general` 的有序操作数访问，首轴上的 `concatenate` 和部分精确 `reduce` 运算，使用单位步幅 `slice` 的整数投影合并、这些投影之前的末轴置换 `gather`、`dynamic_update_slice` 的缓存更新与后续 `dynamic_slice` 读取、分组注意力操作数，以及使用相同求值规则的稠密二维 `convolution`。投影使用普通整数张量，尚不支持 StableHLO 量化元素类型。这是独立项目，与 OpenXLA 无隶属关系。

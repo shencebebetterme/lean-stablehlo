@@ -1,0 +1,225 @@
+{
+  "format": "jax-window-v1",
+  "backend": "cpu",
+  "jax": "0.8.2",
+  "jaxlib": "0.8.2",
+  "intervals": [
+    [
+      -6,
+      5
+    ],
+    [
+      0,
+      8
+    ],
+    [
+      -9,
+      -5
+    ],
+    [
+      0,
+      5
+    ]
+  ],
+  "starts": [
+    -2,
+    8,
+    -8,
+    4
+  ],
+  "original": [
+    [
+      1,
+      -2,
+      3
+    ],
+    [
+      4,
+      5,
+      6
+    ],
+    [
+      7,
+      8,
+      9
+    ],
+    [
+      10,
+      11,
+      12
+    ],
+    [
+      13,
+      14,
+      15
+    ]
+  ],
+  "patch": [
+    [
+      -2147483648,
+      2147483647
+    ],
+    [
+      91,
+      92
+    ],
+    [
+      81,
+      82
+    ],
+    [
+      71,
+      72
+    ],
+    [
+      61,
+      62
+    ]
+  ],
+  "source": {
+    "stablehlo": "module @jit_window attributes {mhlo.num_partitions = 1 : i32, mhlo.num_replicas = 1 : i32} {\n  func.func public @main(%arg0: tensor<5x3xi32>, %arg1: tensor<5x2xi32>, %arg2: tensor<i32>, %arg3: tensor<i32>, %arg4: tensor<i32>, %arg5: tensor<i32>) -> (tensor<5x3xi32> {jax.result_info = \"result[0]\"}, tensor<1x2xi32> {jax.result_info = \"result[1]\"}) {\n    %c = stablehlo.constant dense<0> : tensor<i32>\n    %0 = stablehlo.compare  LT, %arg2, %c,  SIGNED : (tensor<i32>, tensor<i32>) -> tensor<i1>\n    %c_0 = stablehlo.constant dense<5> : tensor<i32>\n    %1 = stablehlo.add %arg2, %c_0 : tensor<i32>\n    %2 = stablehlo.select %0, %1, %arg2 : tensor<i1>, tensor<i32>\n    %c_1 = stablehlo.constant dense<0> : tensor<i32>\n    %3 = stablehlo.compare  LT, %arg3, %c_1,  SIGNED : (tensor<i32>, tensor<i32>) -> tensor<i1>\n    %c_2 = stablehlo.constant dense<3> : tensor<i32>\n    %4 = stablehlo.add %arg3, %c_2 : tensor<i32>\n    %5 = stablehlo.select %3, %4, %arg3 : tensor<i1>, tensor<i32>\n    %6 = stablehlo.dynamic_update_slice %arg0, %arg1, %2, %5 : (tensor<5x3xi32>, tensor<5x2xi32>, tensor<i32>, tensor<i32>) -> tensor<5x3xi32>\n    %c_3 = stablehlo.constant dense<0> : tensor<i32>\n    %7 = stablehlo.compare  LT, %arg4, %c_3,  SIGNED : (tensor<i32>, tensor<i32>) -> tensor<i1>\n    %c_4 = stablehlo.constant dense<5> : tensor<i32>\n    %8 = stablehlo.add %arg4, %c_4 : tensor<i32>\n    %9 = stablehlo.select %7, %8, %arg4 : tensor<i1>, tensor<i32>\n    %c_5 = stablehlo.constant dense<0> : tensor<i32>\n    %10 = stablehlo.compare  LT, %arg5, %c_5,  SIGNED : (tensor<i32>, tensor<i32>) -> tensor<i1>\n    %c_6 = stablehlo.constant dense<3> : tensor<i32>\n    %11 = stablehlo.add %arg5, %c_6 : tensor<i32>\n    %12 = stablehlo.select %10, %11, %arg5 : tensor<i1>, tensor<i32>\n    %13 = stablehlo.dynamic_slice %6, %9, %12, sizes = [1, 2] : (tensor<5x3xi32>, tensor<i32>, tensor<i32>) -> tensor<1x2xi32>\n    return %6, %13 : tensor<5x3xi32>, tensor<1x2xi32>\n  }\n}\n",
+    "words": {
+      "cache": [
+        [
+          1,
+          -2147483648,
+          2147483647
+        ],
+        [
+          4,
+          91,
+          92
+        ],
+        [
+          7,
+          81,
+          82
+        ],
+        [
+          10,
+          71,
+          72
+        ],
+        [
+          13,
+          61,
+          62
+        ]
+      ],
+      "view": [
+        [
+          -2147483648,
+          2147483647
+        ]
+      ]
+    },
+    "probe": {
+      "cache": [
+        [
+          0,
+          15,
+          16
+        ],
+        [
+          3,
+          17,
+          18
+        ],
+        [
+          6,
+          19,
+          20
+        ],
+        [
+          9,
+          21,
+          22
+        ],
+        [
+          12,
+          23,
+          24
+        ]
+      ],
+      "view": [
+        [
+          15,
+          16
+        ]
+      ]
+    }
+  },
+  "target": {
+    "stablehlo": "module @jit_window attributes {mhlo.num_partitions = 1 : i32, mhlo.num_replicas = 1 : i32} {\n  func.func public @main(%arg0: tensor<5x3xi32>, %arg1: tensor<5x2xi32>, %arg2: tensor<i32>, %arg3: tensor<i32>, %arg4: tensor<i32>, %arg5: tensor<i32>) -> (tensor<5x3xi32> {jax.result_info = \"result[0]\"}, tensor<1x2xi32> {jax.result_info = \"result[1]\"}) {\n    %c = stablehlo.constant dense<0> : tensor<i32>\n    %0 = stablehlo.maximum %arg2, %c : tensor<i32>\n    %c_0 = stablehlo.constant dense<0> : tensor<i32>\n    %1 = stablehlo.maximum %arg3, %c_0 : tensor<i32>\n    %c_1 = stablehlo.constant dense<0> : tensor<i32>\n    %2 = stablehlo.maximum %arg4, %c_1 : tensor<i32>\n    %c_2 = stablehlo.constant dense<0> : tensor<i32>\n    %3 = stablehlo.maximum %arg5, %c_2 : tensor<i32>\n    %4 = stablehlo.transpose %arg0, dims = [1, 0] : (tensor<5x3xi32>) -> tensor<3x5xi32>\n    %5 = stablehlo.transpose %arg1, dims = [1, 0] : (tensor<5x2xi32>) -> tensor<2x5xi32>\n    %6 = stablehlo.dynamic_update_slice %4, %5, %1, %0 : (tensor<3x5xi32>, tensor<2x5xi32>, tensor<i32>, tensor<i32>) -> tensor<3x5xi32>\n    %7 = stablehlo.dynamic_slice %6, %3, %2, sizes = [2, 1] : (tensor<3x5xi32>, tensor<i32>, tensor<i32>) -> tensor<2x1xi32>\n    %8 = stablehlo.transpose %6, dims = [1, 0] : (tensor<3x5xi32>) -> tensor<5x3xi32>\n    %9 = stablehlo.transpose %7, dims = [1, 0] : (tensor<2x1xi32>) -> tensor<1x2xi32>\n    return %8, %9 : tensor<5x3xi32>, tensor<1x2xi32>\n  }\n}\n",
+    "words": {
+      "cache": [
+        [
+          1,
+          -2147483648,
+          2147483647
+        ],
+        [
+          4,
+          91,
+          92
+        ],
+        [
+          7,
+          81,
+          82
+        ],
+        [
+          10,
+          71,
+          72
+        ],
+        [
+          13,
+          61,
+          62
+        ]
+      ],
+      "view": [
+        [
+          -2147483648,
+          2147483647
+        ]
+      ]
+    },
+    "probe": {
+      "cache": [
+        [
+          0,
+          15,
+          16
+        ],
+        [
+          3,
+          17,
+          18
+        ],
+        [
+          6,
+          19,
+          20
+        ],
+        [
+          9,
+          21,
+          22
+        ],
+        [
+          12,
+          23,
+          24
+        ]
+      ],
+      "view": [
+        [
+          15,
+          16
+        ]
+      ]
+    }
+  }
+}

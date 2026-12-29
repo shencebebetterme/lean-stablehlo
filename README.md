@@ -42,6 +42,35 @@ outside the proof.
 
 [Contract, limits and replay](docs/profile.md) · [Positive proof](examples/profile/aligned-mlir.lean) · [Counterexample](examples/profile/dense-mlir.lean)
 
+## Can equal cache values hide a bad dynamic write?
+
+A transposed JAX deployment omits a negative row correction. At start
+`[-1, 7]` the source writes at `[1, 2]` and the deployment writes at
+`[0, 2]`. On XLA CPU all **26 output words agree**. Running both graphs
+with unique input IDs reveals **18 wrong origins** across the updated
+cache and its read window. This [deliberately faulty graph](examples/window/omitted.json)
+passes both endpoints of the allowed write-row interval.
+
+```sh
+lake build
+p=examples/window
+python3 -S tools/check_window.py "$p/wrapped.json" --verify "$p/wrapped.lean"
+python3 -S tools/check_window.py "$p/omitted.json" --verify "$p/omitted.lean"  # exit 1
+# With requirements-mlir.txt installed
+out=$(mktemp -d)
+python3 tools/capture_window.py --specialize "$p/omitted.json" --out "$out"
+python3 -S tools/check_window.py "$out/specialized.json" --verify "$out/specialized.lean"
+```
+
+[Lean proves](StableHLO/Window.lean) exactly which of four sign tests are
+necessary for every permitted start and arbitrary payloads. Moving one
+test from the write column to the write row fixes all **4,320** start
+tuples in the [CPU sweep](tests/window_differential.py). This covers a
+fixed rank-two i32 graph family, assuming accurate captures, exact template
+matching and enforcement of the signed intervals.
+
+[Proof and recapture](docs/window.md) · [Verified refusal](examples/window/omitted.lean) · [Removing all four tests](examples/window/saturated.lean)
+
 ## Rewrite an exported JAX attention graph
 
 The [attention tool](tools/rewrite_attention.py) accepts StableHLO text,
@@ -370,7 +399,7 @@ numerical answer.
   emitted certificates using `decide +kernel`. No external Lean packages.
 - `python3 scripts/replay.py` rechecks public library theorem roots and
   dependencies together with the four-shard certificate using Nanoda.
-  Independent exports cover two MiniLM, seven GQA, five attention,
+  Independent exports cover three dynamic windows, two MiniLM, seven GQA, five attention,
   seven Gather and seven census certificates, including numerical and deployment counterexamples.
 - `scripts/check.sh --all` adds [192 layout pairs](tests/differential.py),
   including 50 counterexamples replayed on one-hot inputs, and
@@ -399,7 +428,7 @@ leading-axis `concatenate` and `reduce` with selected exact operations,
 integer projection packing with unit-stride `slice`, bijective last-axis
 `gather`, saturating adjacent products and their signed-remainder decoder,
 cache updates via
-`dynamic_update_slice`, grouped attention operands and dense 2-D
+`dynamic_update_slice` followed by `dynamic_slice`, grouped attention operands and dense 2-D
 `convolution` with a common evaluator. The projection model uses ordinary
 integer tensors. StableHLO quantized element types are outside its scope. This project is
 independent of OpenXLA.
