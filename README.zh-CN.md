@@ -1,8 +1,12 @@
 # Lean StableHLO · StableHLO 图改写
 
-[English](README.md) · [证明模型](docs/model.md) · [命令行与 CI](docs/validator.md) · [Lean 项目目录](https://github.com/shencebebetterme/lean-portfolio/blob/main/README.zh-CN.md)
+[English](README.md) · [证明模型](docs/model.md) · [命令行与 CI](docs/validator.md) · [LeanFactory](https://github.com/shencebebetterme/LeanFactory/blob/main/README.zh-CN.md)
 
 本项目用 Lean 4 检查 StableHLO 图改写与动态形状约束，给出能复现错误的坐标，并能导出由 Lean 内核独立重放的证明。可以比较 JAX 导出的两份 MLIR 或检查算子属性 JSON，也能从一份 MLIR 自动生成并验证点积及卷积的转置消除、广播融合、整数投影合并、激活 Gather 消除、分片归约与分组查询注意力改写。
+
+对部署范围，形状检查器判断所有允许的形状是否都满足导出约束。失败时返回具体形状，通过时可证明模型中的两种布局读取相同的输入元素。
+
+[复验命令与证明](https://github.com/shencebebetterme/LeanFactory/blob/main/PROJECTS.md#lean-stablehlo)
 
 ## 部署范围内的每个形状都能通过导出约束吗？
 

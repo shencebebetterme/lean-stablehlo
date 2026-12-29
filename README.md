@@ -1,6 +1,6 @@
 # Lean StableHLO
 
-[简体中文](README.zh-CN.md) · [How the proofs work](docs/model.md) · [CLI and CI](docs/validator.md) · [Lean Portfolio](https://github.com/shencebebetterme/lean-portfolio)
+[简体中文](README.zh-CN.md) · [How the proofs work](docs/model.md) · [CLI and CI](docs/validator.md) · [LeanFactory](https://github.com/shencebebetterme/LeanFactory)
 
 This Lean 4 project checks static StableHLO rewrites and dynamic shape profiles, produces
 coordinates for failures and emits Lean source certificates that the kernel
@@ -8,6 +8,10 @@ can replay. It accepts JAX-exported MLIR pairs or JSON requests. Given one modul
 it can also propose a checked dot or convolution layout change, broadcast
 fusion, integer projection packing, activation Gather elimination, shard
 reduction or grouped-query attention rewrite.
+
+For a deployment profile, the shape checker tests whether every admitted shape satisfies the export guards. It returns a concrete failing shape or proves that the modeled layouts read the same input elements.
+
+[Replay a proof](https://github.com/shencebebetterme/LeanFactory/blob/main/PROJECTS.md#lean-stablehlo)
 
 ## Does every deployed shape pass the export guards?
 
