@@ -1,6 +1,56 @@
 # Lean StableHLO
 
+Check StableHLO rewrites and deployment shapes against exported constraints. A failed check can pinpoint a shape or a source coordinate.
+
 [简体中文](README.zh-CN.md) · [How the proofs work](docs/model.md) · [CLI and CI](docs/validator.md) · [LeanFactory](https://github.com/shencebebetterme/LeanFactory)
+
+> **All 26 output values matched on XLA CPU. Eighteen came from different input coordinates.**
+
+Before dropping a negative-index adjustment from a transposed JAX cache update, compare the origins of its outputs. This [deliberately faulty deployment](examples/window/omitted.json) skips the write-row adjustment and passes at both ends of `[-4, 0]`. Giving each input element a unique ID exposes the error inside the interval.
+
+## Can equal cache values hide a bad dynamic write?
+
+Verify the [original policy](examples/window/wrapped.json) and the counterexample offline from the repository root. Use the [pinned Lean toolchain](lean-toolchain) and Python 3.10+ with the standard library alone.
+
+```sh
+lake build StableHLO.Window
+p=examples/window
+python3 -S tools/check_window.py "$p/wrapped.json" \
+  --verify "$p/wrapped.lean"
+
+# Counterexample, expected exit 1
+python3 -S tools/check_window.py "$p/omitted.json" \
+  --verify "$p/omitted.lean"
+```
+
+The [checker](tools/check_window.py) returns 0 for the first record. The second returns 1 with `negative_start`, zero `word_mismatches` and 18 `origin_mismatches`. For write start `[-1, 7]`, twelve cache cells and all six cells in the read window change origin.
+
+| [Counterexample](examples/window/omitted.lean) | Source | Deployment |
+|---|---|---|
+| Effective write start | `[1, 2]` | `[0, 2]` |
+| Value at cache `[0, 2]` | 11 | 11 |
+| Origin of that value | Original cache `[0, 2]`, ID 2 | Patch `[0, 0]`, ID 20 |
+
+[Lean](StableHLO/Window.lean) checks both observations and uses this cell to refute the claim that the rewrite preserves every admitted start and payload. Exit 1 with `observation_mismatch` establishes only that a record disagrees with its own model. Input, certificate or tool errors return 2.
+
+### Which sign test should stay?
+
+The [CPU sweep](tests/window_differential.py) found wrong origins for 2,592 of 4,320 start tuples. Repeated input values hid 1,944 of those failures. Moving one test from the write column to the write row made all 4,320 cases pass.
+
+[Lean proves](StableHLO/Window.lean) exactly which of four sign tests are necessary for arbitrary payloads in this fixed rank-two i32 graph family. Applying the proof requires accurate captures, exact template matching and enforcement of the signed intervals.
+
+To recompile and verify this fix, use Python 3.13 with the [JAX CPU dependencies](requirements-mlir.txt).
+
+```sh
+p=examples/window
+out=$(mktemp -d)
+python3 tools/capture_window.py --specialize "$p/omitted.json" --out "$out"
+python3 -S tools/check_window.py "$out/specialized.json" --verify "$out/specialized.lean"
+```
+
+[Proof and recapture](docs/window.md) · [Verified refusal](examples/window/omitted.lean) · [Removing all four tests](examples/window/saturated.lean)
+
+## Other rewrites and shape checks
 
 This Lean 4 project checks static StableHLO rewrites and dynamic shape profiles, produces
 coordinates for failures and emits Lean source certificates that the kernel
@@ -41,35 +91,6 @@ the grid and layout. General graph semantics and backend numerics remain
 outside the proof.
 
 [Contract, limits and replay](docs/profile.md) · [Positive proof](examples/profile/aligned-mlir.lean) · [Counterexample](examples/profile/dense-mlir.lean)
-
-## Can equal cache values hide a bad dynamic write?
-
-A transposed JAX deployment omits a negative row correction. At start
-`[-1, 7]` the source writes at `[1, 2]` and the deployment writes at
-`[0, 2]`. On XLA CPU all **26 output words agree**. Running both graphs
-with unique input IDs reveals **18 wrong origins** across the updated
-cache and its read window. This [deliberately faulty graph](examples/window/omitted.json)
-passes both endpoints of the allowed write-row interval.
-
-```sh
-lake build
-p=examples/window
-python3 -S tools/check_window.py "$p/wrapped.json" --verify "$p/wrapped.lean"
-python3 -S tools/check_window.py "$p/omitted.json" --verify "$p/omitted.lean"  # exit 1
-# With requirements-mlir.txt installed
-out=$(mktemp -d)
-python3 tools/capture_window.py --specialize "$p/omitted.json" --out "$out"
-python3 -S tools/check_window.py "$out/specialized.json" --verify "$out/specialized.lean"
-```
-
-[Lean proves](StableHLO/Window.lean) exactly which of four sign tests are
-necessary for every permitted start and arbitrary payloads. Moving one
-test from the write column to the write row fixes all **4,320** start
-tuples in the [CPU sweep](tests/window_differential.py). This covers a
-fixed rank-two i32 graph family, assuming accurate captures, exact template
-matching and enforcement of the signed intervals.
-
-[Proof and recapture](docs/window.md) · [Verified refusal](examples/window/omitted.lean) · [Removing all four tests](examples/window/saturated.lean)
 
 ## Rewrite an exported JAX attention graph
 
@@ -339,7 +360,7 @@ python tools/split_reduce.py "$src" > "$demo/parts.mlir"
 python tools/split_reduce.py "$src" --candidate examples/mlir/reduce_local_calibration.mlir \
     --emit-lean > "$demo/Calibration.lean"
 lake env lean "$demo/Calibration.lean"
-python tools/replay_reduce.py
+python tools/replay_reduce.py --all
 ```
 
 The [certificate](examples/Calibration.lean) covers every legal reduction
@@ -368,7 +389,11 @@ type checking. Lean rejects it. The same synthetic sample changes at
 **790,906 positions**, including `[0,0,0,1]` where 30 becomes 40.
 
 ```sh
-python tools/fold_conv.py examples/mlir/conv_stem.mlir
+demo=$(mktemp -d)
+src=examples/mlir/conv_stem.mlir
+python tools/fold_conv.py "$src" > "$demo/folded.mlir"
+python tools/fold_conv.py "$src" --candidate "$demo/folded.mlir" --emit-lean > "$demo/Stem.lean"
+lake env lean "$demo/Stem.lean"
 python tools/replay_conv.py
 ```
 

@@ -1,6 +1,56 @@
 # Lean StableHLO · StableHLO 图改写
 
+核验 StableHLO 图改写和部署形状约束，用具体的反例形状或输入坐标定位错误。
+
 [English](README.md) · [证明模型](docs/model.md) · [命令行与 CI](docs/validator.md) · [LeanFactory](https://github.com/shencebebetterme/LeanFactory/blob/main/README.zh-CN.md)
+
+> **两张图在 XLA CPU 上的 26 个输出值逐一相等，其中 18 个却来自不同的输入位置。**
+
+把 JAX 缓存转置后再写入时，先核对每个输出的来源，再决定能否删掉负索引修正。这份[故意漏掉写行修正的部署图](examples/window/omitted.json)在区间 `[-4, 0]` 的两个端点都能通过。给输入元素逐个编号，就能看出区间内部的错位。
+
+## 缓存值全相同，动态写入也可能错位吗？
+
+在仓库根目录用[指定的 Lean 工具链](lean-toolchain)和 Python 3.10+ 离线核验[保留修正的记录](examples/window/wrapped.json)和反例。这里仅需 Python 标准库。
+
+```sh
+lake build StableHLO.Window
+p=examples/window
+python3 -S tools/check_window.py "$p/wrapped.json" \
+  --verify "$p/wrapped.lean"
+
+# 反例，预期退出码 1
+python3 -S tools/check_window.py "$p/omitted.json" \
+  --verify "$p/omitted.lean"
+```
+
+[检查器](tools/check_window.py)对第一份记录返回 0。第二份返回 1，报告 `negative_start`，其中 `word_mismatches` 为 0，`origin_mismatches` 为 18。写入起点为 `[-1, 7]` 时，缓存有 12 处来源变化，读取窗口的 6 处来源全部改变。
+
+| [反例](examples/window/omitted.lean) | 源图 | 部署图 |
+|---|---|---|
+| 修正并限制到边界后的写入起点 | `[1, 2]` | `[0, 2]` |
+| 缓存 `[0, 2]` 的值 | 11 | 11 |
+| 该值的来源 | 原缓存 `[0, 2]`，编号 2 | 写入块 `[0, 0]`，编号 20 |
+
+[Lean](StableHLO/Window.lean)核验两份实测结果，证明这次改写无法对所有允许起点和任意输入值保持等价。若返回 1 并报告 `observation_mismatch`，则仅能确认记录与自身模型不符。输入格式、证书或工具错误返回 2。
+
+### 哪个判断必须保留？
+
+[CPU 测试](tests/window_differential.py)遍历了 4,320 种起点组合，其中 2,592 种有来源错位，重复的输入值掩盖了其中 1,944 种。把一项判断从写列移到写行后，4,320 种组合全部通过。
+
+[Lean](StableHLO/Window.lean)证明了在这类固定的二维 i32 图中，对任意输入值，四项符号判断中哪些必须保留。应用证明时，假设采集准确、图与模板完全匹配、部署端遵守声明的有符号区间。
+
+要重新编译并核验这项修正，使用 Python 3.13 和 [JAX CPU 依赖](requirements-mlir.txt)。
+
+```sh
+p=examples/window
+out=$(mktemp -d)
+python3 tools/capture_window.py --specialize "$p/omitted.json" --out "$out"
+python3 -S tools/check_window.py "$out/specialized.json" --verify "$out/specialized.lean"
+```
+
+[证明与复采](docs/window.zh-CN.md) · [拒绝证书](examples/window/omitted.lean) · [四项都可省略的证明](examples/window/saturated.lean)
+
+## 其他图改写与形状检查
 
 本项目用 Lean 4 检查 StableHLO 图改写与动态形状约束，给出能复现错误的坐标，并能导出由 Lean 内核独立重放的证明。可以比较 JAX 导出的两份 MLIR 或检查算子属性 JSON，也能从一份 MLIR 自动生成并验证点积及卷积的转置消除、广播融合、整数投影合并、激活 Gather 消除、分片归约与分组查询注意力改写。
 
@@ -30,30 +80,6 @@ python3 tools/check_profile.py --mlir "$p/export.mlir" --verify-lean "$p/aligned
 证明假设部署端执行给定的形状范围和布局，未覆盖任意动态图或后端数值行为。
 
 [使用方法与边界](docs/profile.zh-CN.md) · [通过证书](examples/profile/aligned-mlir.lean) · [反例证书](examples/profile/dense-mlir.lean)
-
-## 缓存值全相同，动态写入也可能错位吗？
-
-转置部署图漏掉了写行的负索引修正。起点为 `[-1, 7]` 时，源图从 `[1, 2]` 写入，
-部署图却从 `[0, 2]` 写入。XLA CPU 实测 **26 个输出值全部相同**。
-给输入元素逐个编号后，更新后的缓存和读取窗口一共暴露出 **18 个来源错误**。
-这份[刻意构造的错误图](examples/window/omitted.json)在写行区间的两个端点都能通过检查。
-
-```sh
-lake build
-p=examples/window
-python3 -S tools/check_window.py "$p/wrapped.json" --verify "$p/wrapped.lean"
-python3 -S tools/check_window.py "$p/omitted.json" --verify "$p/omitted.lean"  # 预期退出码 1
-# 安装 requirements-mlir.txt 后
-out=$(mktemp -d)
-python3 tools/capture_window.py --specialize "$p/omitted.json" --out "$out"
-python3 -S tools/check_window.py "$out/specialized.json" --verify "$out/specialized.lean"
-```
-
-[Lean 证明](StableHLO/Window.lean)对全部允许起点和任意输入值，四项符号判断中哪些必须保留。
-把一项判断从写列移到写行后，[CPU 遍历](tests/window_differential.py)的 **4,320 种**起点组合全部通过。
-范围限定于固定的二维 i32 图族，信任实测记录、完整模板匹配和部署端对有符号区间的执行。
-
-[证明与复采](docs/window.zh-CN.md) · [拒绝证书](examples/window/omitted.lean) · [四项都可省略的证明](examples/window/saturated.lean)
 
 ## 改写 JAX 导出的完整注意力图
 
@@ -109,7 +135,7 @@ Qwen2.5 第 7 层的注意力输出投影含 **401,408 对权重，只有一对�
 同一张图只在一次预填充调用中用错权重，两个编译器都把首词从 “The” 改成了 “France”。
 若后端让原始 u8 和 i8 相乘并逐对饱和到有符号 16 位，可选的 Lean 检查会找出 **715 对**有风险的系数。激活先减 128 后，此风险对数降至 0。
 
-[复现 Qwen 实验](docs/qwen-gather.zh-CN.md) · [无需模型的示例](docs/gather.zh-CN.md) · [XLA HLO 与 IREE Flow](examples/gather/qwen/) · [实测报告](examples/gather/qwen/summary.json)
+[复现 Qwen 实验](docs/qwen-gather.zh-CN.md) · [无需模型的示例](docs/gather.zh-CN.md#无需下载模型) · [XLA HLO 与 IREE Flow](examples/gather/qwen/) · [实测报告](examples/gather/qwen/summary.json)
 
 ## 只差一个浮点刻度，会改变下一个词吗？
 
@@ -174,7 +200,7 @@ lake env lean /tmp/QKT.lean
 
 ## 复现不会触发形状错误的误优化
 
-当键数量恰好等于深度时，删除转置却忘记更新 RHS 收缩轴，模型仍可能通过类型检查。
+当键数量恰好等于深度时，[删除转置却忘记更新 RHS 收缩轴](examples/qkt-wrong.json)，模型仍可能通过类型检查。
 
 ```sh
 .lake/build/bin/shlo-check examples/qkt-wrong.json   # 预期退出码 1
@@ -211,7 +237,7 @@ python tools/fold_transpose.py --emit-lean examples/mlir/qkt_before.mlir > /tmp/
 python tools/fold_transpose.py examples/mlir/swap_free_axes.mlir  # 预期退出码 1
 ```
 
-最后一个候选能通过 MLIR 类型检查，但改写会对调两个等长的自由轴。Lean 发现操作数读取位置不同，工具拒绝输出错误的改写。
+最后一个候选能通过 MLIR 类型检查，但改写会对调两个等长的自由轴。Lean 发现操作数读取位置不同，工具拒绝输出错误的改写。详见[候选生成条件](docs/validator.md#generating-a-candidate)。
 
 ## 从一份 JAX 模块生成广播融合改写
 
@@ -272,7 +298,7 @@ python tools/replay_conv.py
 
 把输出中两个长度为 112 的轴交换，MLIR 仍能通过类型检查，Lean 会拒绝改写。固定合成图像和滤波器后，JAX CPU 测得 **790,906** 个位置的值改变，其中 `[0,0,0,1]` 从 30 变成 40。该数字只描述这一组测试输入。
 
-若输入高、宽和通道数恰好都为 2，读错通道轴也能通过类型检查。[单点反例](StableHLO/ConvExample.lean)在 Lean、JAX CPU 和参考解释器上均得到原图和正确改写输出 1、错误改写输出 0。24 组轴排列均用 JAX CPU 对照独立整数计算。固定版本参考解释器执行一种非常规布局的原图时异常退出，因此这组测试中解释器只执行改写后的标准布局。详见[范围与复现说明](docs/convolution.md)。
+若输入高、宽和通道数恰好都为 2，读错通道轴也能通过类型检查。[单点反例](StableHLO/ConvExample.lean)在 Lean、JAX CPU 和参考解释器上均得到原图和正确改写输出 1、错误改写输出 0。[24 组轴排列](tests/test_conv.py)均用 JAX CPU 对照独立整数计算。固定版本参考解释器执行一种非常规布局的原图时异常退出，因此这组测试中解释器只执行改写后的标准布局。详见[范围与复现说明](docs/convolution.md)。
 
 ## 其他案例
 
@@ -289,7 +315,7 @@ python tools/replay_conv.py
 
 - `scripts/check.sh` 用 Lean 4.35.0 和 Python 标准库完成构建、定理依赖审计、`leanchecker` 重放、命令行测试和具体证书的内核验证，无第三方 Lean 包依赖。
 - `python3 scripts/replay.py` 用独立内核 Nanoda 检查公开定理、传递依赖和四分片校准证书，并独立导出重放动态窗口三份证书、MiniLM 两份证书、GQA 七份证书、注意力图五份证书、Gather 七份证书和逐对饱和检测七份证书，含具体数值与部署反例。
-- `scripts/check.sh --all` 增加 [192 对布局模块](tests/differential.py) 的参考解释器差分测试，含 50 个可用单点输入复现的反例，以及 [24 对多轴点积模块](tests/dot_differential.py)、[36 条五算子融合路径](tests/test_fuse.py) 和 [30 对归约图](tools/replay_reduce.py)，并在 JAX CPU 上编译执行小规模改写前后模块。还会运行 [QKV 合并测试](tests/test_qkv.py)、[GQA 检查](tests/test_gqa.py)、[整图校验测试](tests/test_attention.py)、解释器和 XLA 对照。
+- `scripts/check.sh --all` 增加 [192 对布局模块](tests/differential.py)的[参考解释器](https://openxla.org/stablehlo/reference)差分测试，含 50 个可用单点输入复现的反例，以及 [24 对多轴点积模块](tests/dot_differential.py)、[36 条五算子融合路径](tests/test_fuse.py) 和 [30 对归约图](tools/replay_reduce.py)，并在 JAX CPU 上编译执行小规模改写前后模块。还会运行 [QKV 合并测试](tests/test_qkv.py)、[GQA 检查](tests/test_gqa.py)、[整图校验测试](tests/test_attention.py)、[Gather 图与数据核验](tests/test_gather.py)及相应的解释器和 XLA 对照，另用 XLA 检查[全部 65,536 对有符号权重](tests/test_census.py)。
 - 安装 [IREE 依赖](requirements-iree.txt)后，CI 在 XLA 和 IREE CPU 上编译三种格式的注意力图、Gather 示例与逐对饱和检测。
 - 安装[模型依赖](requirements-minilm.txt)后运行 `python3 tests/test_minilm.py` 和 `python3 tests/test_qwen.py`，用本地两层网络检查分图、替换和核验流程，无需下载模型。`python3 tests/test_qwen_gather.py` 还会覆盖四组整数投影并重查剥离参数的真实模块。手动工作流的 `banking77` 和 `qwen` 选项可运行公开模型。
 
