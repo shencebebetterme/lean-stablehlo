@@ -2,7 +2,7 @@
 
 Check StableHLO rewrites and deployment shapes against exported constraints. A failed check can pinpoint a shape or a source coordinate.
 
-[简体中文](README.zh-CN.md) · [How the proofs work](docs/model.md) · [CLI and CI](docs/validator.md) · [LeanFactory](https://github.com/shencebebetterme/LeanFactory)
+[简体中文](README.zh-CN.md) · [How the proofs work](docs/model.md) · [CLI and CI](docs/validator.md) · [Hexagon paper](https://hexagonmath.org/2612.12393v1) · [BibTeX](#citation) · [LeanFactory](https://github.com/shencebebetterme/LeanFactory)
 
 > **All 26 output values matched on XLA CPU. Eighteen came from different input coordinates.**
 
@@ -457,3 +457,23 @@ cache updates via
 `convolution` with a common evaluator. The projection model uses ordinary
 integer tensors. StableHLO quantized element types are outside its scope. This project is
 independent of OpenXLA.
+
+## Citation
+
+Ce Shen. [A Complete Binary Test for Window Rewrites in lean-stablehlo](https://hexagonmath.org/2612.12393v1). Hexagon, 2026.
+
+[PDF](https://hexagonmath.org/pdf/2612.12393v1) · [Download BibTeX](https://hexagonmath.org/api/bibtex/2612.12393v1)
+
+```bibtex
+@misc{hexagon:2612.12393v1,
+  title={{A Complete Binary Test for Window Rewrites in lean-stablehlo}},
+  author={{Ce Shen}},
+  key={hexagon:2612.12393v1},
+  howpublished={Hexagon preprint hexagon:2612.12393v1},
+  year={2026},
+  note={Contributor credit: Ce Shen. Text origin: Primarily AI-generated.
+        All parts of this contribution have been checked and understood by a human.
+        Declared AI tools: OpenAI generative AI tool (AI)},
+  url={https://hexagonmath.org/2612.12393v1}
+}
+```

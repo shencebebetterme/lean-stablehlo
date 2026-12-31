@@ -2,7 +2,7 @@
 
 核验 StableHLO 图改写和部署形状约束，用具体的反例形状或输入坐标定位错误。
 
-[English](README.md) · [证明模型](docs/model.md) · [命令行与 CI](docs/validator.md) · [LeanFactory](https://github.com/shencebebetterme/LeanFactory/blob/main/README.zh-CN.md)
+[English](README.md) · [证明模型](docs/model.md) · [命令行与 CI](docs/validator.md) · [Hexagon 论文](https://hexagonmath.org/2612.12393v1) · [BibTeX](#引用) · [LeanFactory](https://github.com/shencebebetterme/LeanFactory/blob/main/README.zh-CN.md)
 
 > **两张图在 XLA CPU 上的 26 个输出值逐一相等，其中 18 个却来自不同的输入位置。**
 
@@ -320,3 +320,23 @@ python tools/replay_conv.py
 - 安装[模型依赖](requirements-minilm.txt)后运行 `python3 tests/test_minilm.py` 和 `python3 tests/test_qwen.py`，用本地两层网络检查分图、替换和核验流程，无需下载模型。`python3 tests/test_qwen_gather.py` 还会覆盖四组整数投影并重查剥离参数的真实模块。手动工作流的 `banking77` 和 `qwen` 选项可运行公开模型。
 
 模型手工对应 [StableHLO 1.13.5 规范](https://github.com/openxla/stablehlo/blob/v1.13.5/docs/spec.md)。当前范围包括静态、非量化的 `reshape`、`transpose`、`broadcast_in_dim`，末端 `dot_general` 的有序操作数访问，首轴上的 `concatenate` 和部分精确 `reduce` 运算，使用单位步幅 `slice` 的整数投影合并、这些投影之前的末轴置换 `gather`、`dynamic_update_slice` 的缓存更新与后续 `dynamic_slice` 读取、分组注意力操作数，以及使用相同求值规则的稠密二维 `convolution`。投影使用普通整数张量，尚不支持 StableHLO 量化元素类型。这是独立项目，与 OpenXLA 无隶属关系。
+
+## 引用
+
+Ce Shen，[《A Complete Binary Test for Window Rewrites in lean-stablehlo》](https://hexagonmath.org/2612.12393v1)，Hexagon，2026 年。
+
+[PDF](https://hexagonmath.org/pdf/2612.12393v1) · [下载 BibTeX](https://hexagonmath.org/api/bibtex/2612.12393v1)
+
+```bibtex
+@misc{hexagon:2612.12393v1,
+  title={{A Complete Binary Test for Window Rewrites in lean-stablehlo}},
+  author={{Ce Shen}},
+  key={hexagon:2612.12393v1},
+  howpublished={Hexagon preprint hexagon:2612.12393v1},
+  year={2026},
+  note={Contributor credit: Ce Shen. Text origin: Primarily AI-generated.
+        All parts of this contribution have been checked and understood by a human.
+        Declared AI tools: OpenAI generative AI tool (AI)},
+  url={https://hexagonmath.org/2612.12393v1}
+}
+```
